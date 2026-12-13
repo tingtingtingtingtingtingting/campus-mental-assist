@@ -1,0 +1,97 @@
+<!-- pages/test/test-try/test-try.wxml -->
+<view class="page-container">
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading-state">
+    <view class="loading-spinner"></view>
+    <view class="loading-text">正在加载题目...</view>
+  </view>
+
+  <!-- 答题界面 -->
+  <block wx:if="{{!isLoading && questions.length > 0}}">
+    <!-- 顶部进度条 -->
+    <view class="progress-section">
+      <view class="progress-header">
+        <view class="progress-info">
+          <text class="progress-title">{{scaleTitle}}</text>
+          <text class="progress-count">{{currentIndex + 1}} / {{questions.length}}</text>
+        </view>
+        <view class="progress-percent">{{progressPercent}}%</view>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progressPercent}}%;"></view>
+      </view>
+      <view class="progress-dots">
+        <view 
+          wx:for="{{questions}}" 
+          wx:key="index"
+          class="progress-dot {{index === currentIndex ? 'active' : ''}} {{answers[index].selectedIndex >= 0 ? 'answered' : ''}}"
+        ></view>
+      </view>
+    </view>
+
+    <!-- 题目卡片 -->
+    <view class="question-card">
+      <view class="question-number">第 {{currentIndex + 1}} 题</view>
+      <view class="question-text">{{questions[currentIndex].text}}</view>
+    </view>
+
+    <!-- 选项列表 -->
+    <view class="options-list">
+      <view 
+        wx:for="{{questions[currentIndex].options}}" 
+        wx:key="index"
+        class="option-item {{answers[currentIndex].selectedIndex === index ? 'selected' : ''}}"
+        data-index="{{index}}"
+        bindtap="selectOption"
+      >
+        <view class="option-indicator">
+          <view wx:if="{{answers[currentIndex].selectedIndex === index}}" class="indicator-check">✓</view>
+        </view>
+        <view class="option-label">{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 底部按钮 -->
+    <view class="bottom-actions">
+      <view 
+        class="nav-btn prev-btn {{currentIndex === 0 ? 'disabled' : ''}}"
+        bindtap="prevQuestion"
+      >
+        <text class="btn-icon">‹</text>
+        <text class="btn-text">上一题</text>
+      </view>
+      
+      <view 
+        wx:if="{{currentIndex < questions.length - 1}}"
+        class="nav-btn next-btn"
+        bindtap="nextQuestion"
+      >
+        <text class="btn-text">下一题</text>
+        <text class="btn-icon">›</text>
+      </view>
+      
+      <view 
+        wx:if="{{currentIndex === questions.length - 1}}"
+        class="nav-btn submit-btn {{answers[currentIndex].selectedIndex < 0 ? 'disabled' : ''}}"
+        bindtap="nextQuestion"
+      >
+        <text class="btn-text">提交测评</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 确认提交弹窗 -->
+  <view wx:if="{{showConfirm}}" class="confirm-overlay" bindtap="hideConfirm">
+    <view class="confirm-modal" catchtap="">
+      <view class="confirm-icon">📋</view>
+      <view class="confirm-title">确认提交</view>
+      <view class="confirm-content">
+        您已完成 {{questions.length}} 道题目，确认提交测评结果吗？
+      </view>
+      <view class="confirm-actions">
+        <view class="confirm-btn cancel-btn" bindtap="hideConfirm">取消</view>
+        <view class="confirm-btn confirm-btn-primary" bindtap="submitTest">确认提交</view>
+      </view>
+    </view>
+  </view>
+</view>

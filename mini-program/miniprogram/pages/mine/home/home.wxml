@@ -1,0 +1,147 @@
+<!--pages/mine/mine.wxml-->
+<view class="mine-page">
+  <view class="UCenter-bg" style="background-image: url('{{backgroundImageUrl}}')">
+    <view class="hero-overlay"></view>
+    <view class="hero-badge">PERSONAL HUB</view>
+    <view class="hero-title">我的空间</view>
+    <view class="hero-subtitle">记录状态、预约咨询、管理你的校园档案</view>
+    <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+      <image src="{{userInfo.avatarUrl || avatarUrl}}" class="png" mode="widthFix"></image>
+    </button>
+
+    <view class="nickname-section">
+      <view class="nickname-shell">
+        <text class="nickname-label">昵称</text>
+        <input type="nickname" class="nickname-input" placeholder="请输入昵称" placeholder-class="nickname-placeholder" bind:blur="onNicknameBlur" bind:input="onNicknameInput" value="{{userInfo.nickName || nickname}}"/>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-card">
+    <view class="stat-item" bindtap="goToAssessmentHistory">
+      <text class="stat-value">5</text>
+      <text class="stat-label">测评次数</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item" bindtap="goToTreeHoleHistory">
+      <text class="stat-value">6</text>
+      <text class="stat-label">树洞发帖</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item" bindtap="goToConsultBookings">
+      <text class="stat-value">3</text>
+      <text class="stat-label">咨询预约</text>
+    </view>
+  </view>
+
+  <view class="cu-list card-menu margin-top health-card">
+    <view class="cu-item">
+      <view class="content" bindtap="goToMentalStatus">
+        <view class="left-icon">
+          <text class="cuIcon-heart text-red"></text>
+        </view>
+        <view class="center-info">
+          <text class="text-grey">心理健康状态</text>
+          <text class="text-sm text-gray">最近测评：{{latestAssessment}}</text>
+        </view>
+        <view class="right-status">
+          <view class="status-tag {{mentalStatus.level}}">{{mentalStatus.label}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="cu-list menu card-menu margin-top soft-menu">
+    <view class="menu-header">
+      <text class="menu-title">我的记录</text>
+    </view>
+
+    <view class="cu-item {{menuArrow?'arrow':''}}">
+      <navigator class="content" hover-class="none" url="/pages/mine/records/collect/collect" open-type="navigate">
+        <text class="cuIcon-favorfill text-orange"></text>
+        <text class="text-grey">我的收藏</text>
+      </navigator>
+    </view>
+
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/mine/records/history/history" open-type="navigate">
+        <text class="cuIcon-emojiflashfill text-pink"></text>
+        <text class="text-grey">我的倾诉</text>
+      </navigator>
+    </view>
+
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/test/history/history" open-type="navigate">
+        <text class="cuIcon-formfill text-gray"></text>
+        <text class="text-grey">我的评测</text>
+      </navigator>
+    </view>
+  </view>
+
+  <view class="cu-list menu card-menu margin-top soft-menu">
+    <view class="menu-header">
+      <text class="menu-title">咨询服务</text>
+    </view>
+
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/consult/my-bookings/my-bookings" open-type="navigate">
+        <text class="cuIcon-time text-green"></text>
+        <text class="text-grey">我的咨询预约</text>
+      </navigator>
+    </view>
+
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/ai-consult/home/home" open-type="switchTab">
+        <text class="cuIcon-servicefill text-blue"></text>
+        <text class="text-grey">AI心理助手</text>
+      </navigator>
+    </view>
+  </view>
+
+  <view class="cu-list menu card-menu margin-top soft-menu">
+    <view class="menu-header">
+      <text class="menu-title">设置</text>
+    </view>
+
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/mine/about/about" open-type="navigate">
+        <text class="cuIcon-questionfill text-blue"></text>
+        <text class="text-grey">关于我们</text>
+      </navigator>
+    </view>
+
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/mine/advance/advance" open-type="navigate">
+        <text class="cuIcon-communityfill text-red"></text>
+        <text class="text-grey">问题反馈</text>
+      </navigator>
+    </view>
+
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/mine/active-stats/active-stats" open-type="navigate">
+        <text class="cuIcon-formfill text-blue"></text>
+        <text class="text-grey">主动填报概览</text>
+      </navigator>
+    </view>
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/mine/emotion-trend/emotion-trend" open-type="navigate">
+        <text class="cuIcon-rank text-green"></text>
+        <text class="text-grey">我的情绪变化</text>
+      </navigator>
+    </view>
+
+    <!-- <view class="cu-item">
+      <view class="content" hover-class="none" bindtap="manageSubscriptions">
+        <text class="cuIcon-notificationfill text-purple"></text>
+        <text class="text-grey">消息通知设置</text>
+        <view class="switch-wrapper">
+          <switch checked="{{subscriptionEnabled}}" bindchange="toggleSubscription"/>
+        </view>
+      </view>
+    </view> -->
+  </view>
+
+  <view class="footer-tip">
+    <text class="tip-text">© 心晴驿站青少年心理健康教育系统 V1.0</text>
+  </view>
+</view>

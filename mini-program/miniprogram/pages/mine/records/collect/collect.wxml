@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="page-header">
+    <view class="header-orb header-orb-left"></view>
+    <view class="header-orb header-orb-right"></view>
+    <view class="header-content">
+      <view class="header-badge">我的收藏</view>
+      <view class="header-title">把触动你的内容留在这里</view>
+      <view class="header-desc">收藏的每一篇文章，都是你认真照顾自己的片刻。</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading && !articleList.length}}" class="loading-state">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <view wx:elif="{{articleList.length > 0}}" class="article-list">
+    <view class="article-card" wx:for="{{articleList}}" wx:key="_id" bindtap="onItemClick" data-articleid="{{item.articleId}}">
+      <image class="article-cover" src="{{item.coverImage}}" mode="aspectFill"></image>
+      <view class="article-content">
+        <view class="article-title">{{item.title}}</view>
+        <view class="article-summary">{{item.summary}}</view>
+        <view class="article-footer">
+          <text class="article-time">收藏于 {{item.createdAtText}}</text>
+          <text class="cuIcon-right article-arrow"></text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <pagination-status
+    loading="{{pagination.loading && articleList.length > 0}}"
+    hasMore="{{pagination.hasMore}}"
+    empty="{{!articleList.length && pagination.initialized && !loading}}"
+    emptyText="{{emptyText}}"
+  />
+</view>

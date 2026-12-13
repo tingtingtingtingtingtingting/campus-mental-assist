@@ -1,0 +1,95 @@
+<view class="page-container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view class="header-title">我的咨询预约</view>
+    <view class="header-desc">管理您的心理咨询预约</view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-state">
+    <view class="loading-spinner"></view>
+    <view class="loading-text">加载中...</view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{!list.length}}" class="empty-state">
+    <view class="empty-icon">📅</view>
+    <view class="empty-text">暂无预约记录</view>
+    <view class="empty-hint">去预约一次心理咨询吧</view>
+    <button class="rebook-btn" bindtap="reBook">去预约</button>
+  </view>
+
+  <!-- 预约列表 -->
+  <view wx:else class="booking-list">
+    <view 
+      wx:for="{{list}}" 
+      wx:key="_id" 
+      class="booking-card"
+      bindtap="viewDetail"
+      data-item="{{item}}"
+    >
+      <!-- 卡片头部 -->
+      <view class="card-header">
+        <view class="card-title">{{item.topicBrief}}</view>
+        <view class="status-badge status-{{item.status}}">{{item.statusText}}</view>
+      </view>
+
+      <!-- 预约信息 -->
+      <view class="card-info">
+        <view class="info-row" wx:if="{{item.consultantName}}">
+          <text class="info-icon">👨‍🏫</text>
+          <text class="info-text">{{item.consultantName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-icon">👤</text>
+          <text class="info-text">{{item.studentName || '未知'}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-icon">📅</text>
+          <text class="info-text">{{item.preferDate}} · {{item.timeSlot}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.phone}}">
+          <text class="info-icon">📞</text>
+          <text class="info-text">{{item.phone}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-icon">💬</text>
+          <text class="info-text">{{item.consultMode === 'online' ? '在线咨询' : '线下咨询'}}</text>
+        </view>
+      </view>
+
+      <!-- 评分显示（如果已评分） -->
+      <view class="rating-display" wx:if="{{item.rating}}">
+        <view class="rating-stars">{{item.rating.starsText}}</view>
+        <text class="rating-hint" bindtap="viewRating" data-item="{{item}}">查看评价</text>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="card-actions" catchtap="stopPropagation">
+        <button 
+          wx:if="{{item.canCancel}}" 
+          class="cancel-btn" 
+          data-id="{{item._id}}"
+          bindtap="cancelBooking"
+        >取消预约</button>
+        
+        <button 
+          wx:if="{{item.canRate}}" 
+          class="rate-btn" 
+          data-item="{{item}}"
+          bindtap="openRating"
+        >服务评价</button>
+        
+        <button 
+          wx:if="{{item.status === 'done' && !item.canRate}}" 
+          class="rebook-btn-small"
+          data-id="{{item._id}}"
+          bindtap="reBook"
+        >再次预约</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部安全区 -->
+  <view class="safe-bottom"></view>
+</view>

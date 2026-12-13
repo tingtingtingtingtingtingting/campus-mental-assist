@@ -1,0 +1,191 @@
+<view class="page-container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view class="header-content">
+      <view class="header-title">心理咨询</view>
+      <view class="header-desc">专业咨询师，温暖陪伴</view>
+    </view>
+  </view>
+
+  <!-- 咨询方式选择 -->
+  <view class="consult-modes">
+    <!-- <view class="mode-card {{consultMode === 'online' ? 'active' : ''}}" bindtap="selectMode" data-mode="online">
+      <view class="mode-icon">💬</view>
+      <view class="mode-info">
+        <view class="mode-title">在线咨询</view>
+        <view class="mode-desc">随时随地，即时沟通</view>
+      </view>
+      <view class="mode-check" wx:if="{{consultMode === 'online'}}">✓</view>
+    </view> -->
+    <view class="mode-card {{consultMode === 'offline' ? 'active' : ''}}" bindtap="selectMode" data-mode="offline">
+      <view class="mode-icon">🏠</view>
+      <view class="mode-info">
+        <view class="mode-title">线下咨询</view>
+        <view class="mode-desc">面对面深度交流</view>
+      </view>
+      <view class="mode-check" wx:if="{{consultMode === 'offline'}}">✓</view>
+    </view>
+  </view>
+
+  <!-- 咨询师列表 -->
+  <view class="section-header">
+    <text class="section-title">选择咨询师</text>
+    <text class="section-more" wx:if="{{consultants.length > 3}}" bindtap="goToConsultants">查看全部 →</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loadingConsultants}}" class="consultants-loading">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 咨询师列表 -->
+  <scroll-view scroll-x class="consultants-scroll" wx:else>
+    <view class="consultants-row">
+      <view 
+        wx:for="{{consultants}}" 
+        wx:key="id" 
+        class="consultant-card {{selectedConsultant && selectedConsultant.id === item.id ? 'selected' : ''}}"
+        bindtap="selectConsultant"
+        data-consultant="{{item}}"
+      >
+        <view class="consultant-avatar-wrap">
+          <image class="consultant-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+          <view class="selected-indicator" wx:if="{{selectedConsultant && selectedConsultant.id === item.id}}">✓</view>
+        </view>
+        <view class="consultant-name">{{item.name}}</view>
+        <view class="consultant-title-text">{{item.title}}</view>
+        <view class="consultant-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+          <text class="consultant-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+        </view>
+        <view class="consultant-rating">⭐ {{item.rating}}</view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 预约表单 -->
+  <view class="booking-section">
+    <view class="section-header">
+      <text class="section-title">填写预约信息</text>
+    </view>
+    
+    <view class="booking-card">
+      <!-- 选中的咨询师信息展示 -->
+      <view class="selected-consultant-info" wx:if="{{selectedConsultant}}">
+        <view class="selected-info-header">
+          <text class="selected-info-title">已选择咨询师</text>
+          <text class="clear-btn" bindtap="clearConsultant">清除</text>
+        </view>
+        <view class="selected-consultant-detail">
+          <image class="selected-avatar" src="{{selectedConsultant.avatar}}" mode="aspectFill"></image>
+          <view class="selected-info">
+            <view class="selected-name">{{selectedConsultant.name}}</view>
+            <view class="selected-title">{{selectedConsultant.title}}</view>
+            <view class="selected-specialty">{{selectedConsultant.specialty}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 学生姓名 -->
+      <view class="form-item">
+        <view class="form-label">学生姓名 <text class="required">*</text></view>
+        <input 
+          class="form-input" 
+          type="text" 
+          maxlength="20" 
+          placeholder="请输入您的姓名" 
+          value="{{studentName}}" 
+          bindinput="onStudentName" 
+        />
+      </view>
+
+      <!-- 咨询主题 -->
+      <view class="form-item">
+        <view class="form-label">咨询主题 <text class="required">*</text></view>
+        <textarea 
+          class="form-textarea" 
+          maxlength="200" 
+          placeholder="请简述您想咨询的问题，如：学业压力、人际冲突等" 
+          value="{{topicBrief}}" 
+          bindinput="onBrief" 
+        />
+        <view class="form-hint">{{topicBrief.length}}/200</view>
+      </view>
+
+      <!-- 期望日期 -->
+      <view class="form-item">
+        <view class="form-label">期望日期 <text class="required">*</text></view>
+        <picker mode="date" value="{{preferDate}}" bindchange="onDate">
+          <view class="form-picker">
+            <text class="picker-text {{preferDate ? '' : 'placeholder'}}">{{preferDate || '请选择日期'}}</text>
+            <text class="cuIcon-right"></text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 时段偏好 -->
+      <view class="form-item">
+        <view class="form-label">时段偏好 <text class="required">*</text></view>
+        <view class="slot-options">
+          <view 
+            wx:for="{{slots}}" 
+            wx:key="*this" 
+            class="slot-item {{slotIndex === index ? 'active' : ''}}"
+            bindtap="selectSlot"
+            data-index="{{index}}"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <!-- 联系电话 -->
+      <view class="form-item">
+        <view class="form-label">联系电话 <text class="optional">(选填)</text></view>
+        <input 
+          class="form-input" 
+          type="number" 
+          maxlength="11" 
+          placeholder="便于助理回电确认" 
+          value="{{phone}}" 
+          bindinput="onPhone" 
+        />
+      </view>
+
+      <view class="summary-share">
+        <view class="share-title">AI 对话小结 <text>可选</text></view>
+        <view wx:if="{{sessionSummary}}">
+          <view class="share-preview">{{sessionSummary.text}}</view>
+          <view class="share-review" bindtap="previewSummary">查看完整小结 →</view>
+          <view class="share-control"><text>随本次预约附上这份小结</text><switch color="#4a9b91" checked="{{shareSummary}}" bindchange="toggleShareSummary" /></view>
+          <view class="share-hint">默认关闭；原始聊天记录不会一同分享。当前仅展示选择效果。</view>
+        </view>
+        <view wx:else class="share-empty">还没有对话小结。你可以直接预约，也可以先去 AI 咨询页聊聊。</view>
+      </view>
+
+      <button class="submit-btn" bindtap="submitBooking">预览预约（演示）</button>
+    </view>
+  </view>
+
+  <!-- 咨询须知 -->
+  <view class="notice-card">
+    <view class="notice-title">📋 咨询须知</view>
+    <view class="notice-list">
+      <view class="notice-item">1. 预约提交后状态为「待确认」，助理将在24小时内联系您</view>
+      <view class="notice-item">2. 正式排班以校心理中心安排为准</view>
+      <view class="notice-item">3. 如需取消预约，请提前2小时联系助理</view>
+      <view class="notice-item">4. 首次咨询建议提前10分钟到达</view>
+    </view>
+  </view>
+
+  <!-- 紧急求助 -->
+  <view class="emergency-card">
+    <view class="emergency-left">
+      <view class="emergency-icon">🚨</view>
+      <view class="emergency-content">
+        <view class="emergency-title">紧急求助</view>
+        <view class="emergency-desc">心理援助热线</view>
+      </view>
+    </view>
+    <button class="emergency-btn" bindtap="callEmergency">立即拨打</button>
+  </view>
+
+  <view class="bottom-safe"></view>
+</view>

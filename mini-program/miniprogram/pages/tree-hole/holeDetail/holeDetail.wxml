@@ -1,0 +1,59 @@
+<view class="detail-page">
+  <view class="container-content">
+    <view class="user-info">
+      <image class="user-head" src="{{topic.user.isAnonymous ? '/images/icons/avatar.png' : (topic.user.avatarUrl || '/images/icons/avatar.png')}}" mode="aspectFill"></image>
+      <view class="user-meta">
+        <view class="user-name">{{topic.user.isAnonymous ? '匿名用户' : (topic.user.nickName || '匿名用户')}}</view>
+        <view class="user-publish-time">{{topic.date}}</view>
+      </view>
+      <view wx:if="{{canManageTopic}}" class="topic-action" bindtap="onTopicAction">管理</view>
+    </view>
+
+    <view class="content">
+      <view wx:if="{{voicePlayUrl}}" class="voice-play-row">
+        <button size="mini" type="primary" bindtap="playVoice">播放语音（约 {{voiceDurationSec}} 秒）</button>
+      </view>
+      <view wx:if="{{topic.content || (topic.images && topic.images.length)}}">
+        <text class="content-text" wx:if="{{topic.content}}">{{topic.content}}</text>
+        <block wx:for="{{topic.images || []}}" wx:for-index="idx" wx:key="key">
+          <image class="content-img" src="{{item}}" mode="aspectFill" bindtap="previewImg" data-index="{{idx}}"></image>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <view class="replay-content-panel">
+    <view class="title">回复信箱</view>
+    <block wx:if="{{replays.length > 0}}">
+      <view wx:for="{{replays}}" wx:for-index="idx" wx:key="_id">
+        <view class="replay-container">
+          <view class="replay-user-info">
+            <image class="replay-user-head" src="{{item.user.isAnonymous ? '/images/icons/avatar.png' : ((item.user && item.user.avatarUrl) || '/images/icons/avatar.png')}}" mode="aspectFill"></image>
+            <view class="replay-user-meta">
+              <view class="replay-user-name">{{item.user.isAnonymous ? '匿名用户' : ((item.user && item.user.nickName) || '匿名用户')}}</view>
+              <view class="replay-user-publish-time">{{idx+1}}楼 · {{item.displayTime}}</view>
+            </view>
+          </view>
+          <view class="replay-content">
+            <view class="replay-content-text">{{item.content}}</view>
+            <view wx:if="{{item.canDelete}}" class="replay-action-row">
+              <text class="replay-delete" bindtap="onDeleteReplay" data-id="{{item._id}}">删除评论</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty-replay-state">
+      <view class="empty-replay-icon">💌</view>
+      <view class="empty-replay-title">期待你的发言</view>
+      <view class="empty-replay-desc">还没有收到回复，留下第一句鼓励或陪伴吧。</view>
+    </view>
+  </view>
+
+  <view class="fill"></view>
+
+  <view class="reply-bar {{InputBottom!=0?'cur':''}}" style="bottom:{{InputBottom}}px">
+    <input class="reply-input" id="reply-content" bindinput="bindKeyInput" bindfocus="InputFocus" bindblur="InputBlur" adjust-position="{{false}}" focus="false" maxlength="300" cursor-spacing="10" value="{{content}}" placeholder="写下你的回复吧"/>
+    <button class="reply-btn" bindtap="saveReplay" open-type="getUserInfo">回复</button>
+  </view>
+</view>

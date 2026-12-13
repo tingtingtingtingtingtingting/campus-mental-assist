@@ -1,0 +1,184 @@
+<!--pages/post/postKnowledge/postKnowledge.wxml-->
+<scroll-view scroll-y class="scrollPage" bindscrolltolower="onReachBottom" bindrefresherrefresh="onPullDownRefresh" refresher-enabled="true" refresher-triggered="{{isRefreshing}}">
+
+  <!-- 搜索框区域 -->
+  <view class="search-section">
+    <view class="search-bar">
+      <view class="search-icon-wrapper">
+        <text class="cuIcon-search search-icon"></text>
+      </view>
+      <input class="search-input" placeholder="搜索心理百科内容..." value="{{searchKeyword}}" bindinput="onSearchInput" bindconfirm="onSearch" confirm-type="search" />
+      <view wx:if="{{searchKeyword}}" class="clear-btn" bindtap="onClearSearch">
+        <text class="cuIcon-close"></text>
+      </view>
+      <view class="search-btn" bindtap="onSearch">
+        <text>搜索</text>
+      </view>
+    </view>
+    <view wx:if="{{isSearching}}" class="searching-hint">
+      <text class="cuIcon-loading2 search-loading"></text>
+      <text>搜索中...</text>
+    </view>
+  </view>
+
+  <!-- 分类导航区域 -->
+  <view class="category-section">
+    <scroll-view class="category-scroll" scroll-x enable-flex="true" scroll-with-animation="true">
+      <view class="category-list">
+        <view 
+          class="category-item {{selectedCategory === item.value ? 'active' : ''}}" 
+          wx:for="{{categories}}" 
+          wx:key="value"
+          bindtap="onCategoryChange" 
+          data-category="{{item.value}}"
+          style="{{selectedCategory === item.value ? 'background: linear-gradient(135deg, ' + item.color + ' 0%, ' + item.color + 'dd 100%);' : ''}}"
+        >
+          <text class="category-icon">{{item.icon}}</text>
+          <text class="category-text">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 热门/推荐区域 -->
+  <view wx:if="{{selectedCategory === 'all' && !searchKeyword && recommendList.length > 0}}" class="recommend-section">
+    <view class="section-header">
+      <view class="section-title">
+        <text class="cuIcon-hotfill text-orange"></text>
+        <text>热门推荐</text>
+        <view class="recommend-badge">精选</view>
+      </view>
+      <view class="more-btn" bindtap="viewMoreRecommend">
+        <text class="text-orange text-sm">查看更多</text>
+        <text class="cuIcon-right text-orange text-sm"></text>
+      </view>
+    </view>
+    <scroll-view class="recommend-scroll" scroll-x>
+      <view class="recommend-list">
+        <view class="recommend-card" wx:for="{{recommendList}}" wx:key="_id" bindtap="goToDetail" data-id="{{item._id}}">
+          <view class="recommend-cover-wrapper">
+            <image class="recommend-cover" src="{{item.coverImage}}" mode="aspectFill" />
+            <view class="recommend-overlay"></view>
+            <view class="recommend-hot">
+              <text class="cuIcon-hotfill"></text>
+              <text>{{item.viewCount}}</text>
+            </view>
+          </view>
+          <view class="recommend-content">
+            <view class="recommend-title">{{item.title}}</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 文章列表区域 -->
+  <view class="article-section">
+    <view class="section-header">
+      <view class="section-title">
+        <text class="cuIcon-article text-blue"></text>
+        <text>{{currentCategoryName}}</text>
+        <text class="article-count-text">（共{{articleList.length}}篇）</text>
+      </view>
+    </view>
+
+    <!-- 文章卡片列表 -->
+    <view class="article-list" wx:if="{{articleList.length > 0}}">
+      <view class="article-card" wx:for="{{articleList}}" wx:key="_id" bindtap="goToDetail" data-id="{{item._id}}">
+        <!-- 卡片左侧封面 -->
+        <view class="article-cover-wrapper">
+          <image class="article-cover" src="{{item.coverImage}}" mode="aspectFill" />
+          <view wx:if="{{item.isRecommend}}" class="article-recommend-badge">
+            <text class="cuIcon-starfill"></text>
+            <text>推荐</text>
+          </view>
+        </view>
+        
+        <!-- 卡片右侧内容 -->
+        <view class="article-content">
+          <!-- 标题 -->
+          <view class="article-title">{{item.title}}</view>
+          
+          <!-- 摘要 -->
+          <view class="article-summary">{{item.summary}}</view>
+          
+          <!-- 标签和元信息 -->
+          <view class="article-meta">
+            <view class="article-tags">
+              <text class="article-tag">{{item.categoryName}}</text>
+              <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="article-tag-sub">{{tag}}</text>
+            </view>
+          </view>
+          
+          <!-- 统计信息 -->
+          <view class="article-stats-row">
+            <view class="stats-left">
+              <view class="stat-item">
+                <text class="cuIcon-attentionfill text-gray"></text>
+                <text>{{item.viewCount}}</text>
+              </view>
+              <view class="stat-item">
+                <text class="cuIcon-likefill text-red"></text>
+                <text>{{item.likeCount}}</text>
+              </view>
+              <view class="stat-item">
+                <text class="cuIcon-commentfill text-blue"></text>
+                <text>{{item.commentCount || 0}}</text>
+              </view>
+            </view>
+            <view class="stats-right">
+              <text class="article-time">{{item.createTime}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 右侧箭头 -->
+        <view class="article-arrow">
+          <text class="cuIcon-right text-gray"></text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{!isLoading && articleList.length === 0}}" class="empty-state">
+      <view class="empty-icon-wrapper">
+        <text class="cuIcon-searchempty empty-icon"></text>
+      </view>
+      <view class="empty-text">{{searchKeyword ? '未找到相关文章' : '暂无内容，敬请期待'}}</view>
+      <view class="empty-hint">{{searchKeyword ? '试试其他关键词或分类' : '您可以尝试其他分类或搜索关键词'}}</view>
+      <view wx:if="{{searchKeyword}}" class="empty-action">
+        <button class="cu-btn line-blue margin-right-sm" bindtap="onClearSearch">清除搜索</button>
+        <button class="cu-btn bg-blue" bindtap="onFeedBack">反馈内容需求</button>
+      </view>
+      <view wx:if="{{!searchKeyword}}">
+        <button class="cu-btn bg-blue margin-top" bindtap="onFeedBack">反馈您想看的内容</button>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view wx:if="{{isLoading && articleList.length === 0}}" class="loading-state">
+      <view class="loading-spinner">
+        <view class="loading-ring"></view>
+        <view class="loading-ring"></view>
+        <view class="loading-ring"></view>
+      </view>
+      <view class="loading-text">加载中...</view>
+    </view>
+
+    <!-- 加载更多指示器 -->
+    <view wx:if="{{isLoading && articleList.length > 0}}" class="loading-more">
+      <text class="cuIcon-loading2 loading-icon"></text>
+      <text>加载更多...</text>
+    </view>
+
+    <!-- 没有更多了 -->
+    <view wx:if="{{!isLoading && articleList.length > 0 && noMoreData}}" class="no-more">
+      <view class="no-more-line"></view>
+      <text class="text-gray no-more-text">— 没有更多了 —</text>
+      <view class="no-more-line"></view>
+    </view>
+  </view>
+
+  <!-- 页面底部留白 -->
+  <view class="bottom-space"></view>
+</scroll-view>

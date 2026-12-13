@@ -1,0 +1,341 @@
+/* pages/test/test-try/test-try.wxss */
+
+/* 页面容器 */
+.page-container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f0f4ff 0%, #e8ecf4 100%);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 加载状态 */
+.loading-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+
+.loading-spinner {
+  width: 80rpx;
+  height: 80rpx;
+  border: 4rpx solid #e0e0e0;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 24rpx;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 进度区域 */
+.progress-section {
+  background: #fff;
+  padding: 32rpx;
+  border-radius: 0 0 32rpx 32rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.06);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.progress-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-title {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 600;
+  margin-bottom: 4rpx;
+}
+
+.progress-count {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.progress-percent {
+  font-size: 32rpx;
+  color: #667eea;
+  font-weight: 700;
+}
+
+.progress-bar {
+  height: 12rpx;
+  background: #f0f0f0;
+  border-radius: 6rpx;
+  overflow: hidden;
+  margin-bottom: 16rpx;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  border-radius: 6rpx;
+  transition: width 0.3s ease;
+}
+
+.progress-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8rpx;
+  flex-wrap: wrap;
+}
+
+.progress-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #e0e0e0;
+  transition: all 0.2s ease;
+}
+
+.progress-dot.active {
+  background: #667eea;
+  transform: scale(1.3);
+}
+
+.progress-dot.answered {
+  background: #4ECDC4;
+}
+
+/* 题目卡片 */
+.question-card {
+  background: #fff;
+  margin: 32rpx;
+  padding: 40rpx;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 32rpx rgba(102, 126, 234, 0.15);
+}
+
+.question-number {
+  font-size: 24rpx;
+  color: #667eea;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+
+.question-text {
+  font-size: 34rpx;
+  color: #1a1a1a;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* 选项列表 */
+.options-list {
+  padding: 0 32rpx;
+  flex: 1;
+}
+
+.option-item {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx 32rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.06);
+  transition: all 0.2s ease;
+  border: 2rpx solid transparent;
+}
+
+.option-item:active {
+  transform: scale(0.98);
+}
+
+.option-item.selected {
+  border-color: #667eea;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+}
+
+.option-indicator {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 3rpx solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.option-item.selected .option-indicator {
+  border-color: #667eea;
+  background: #667eea;
+}
+
+.indicator-check {
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+
+.option-label {
+  font-size: 30rpx;
+  color: #333;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.option-item.selected .option-label {
+  color: #667eea;
+  font-weight: 500;
+}
+
+/* 底部按钮 */
+.bottom-actions {
+  padding: 24rpx 32rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 20rpx;
+  background: #fff;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.nav-btn {
+  flex: 1;
+  height: 96rpx;
+  border-radius: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:active {
+  transform: scale(0.96);
+}
+
+.prev-btn {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.prev-btn.disabled {
+  opacity: 0.4;
+}
+
+.next-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, #4ECDC4 0%, #44a08d 100%);
+  color: #fff;
+}
+
+.submit-btn.disabled {
+  opacity: 0.5;
+}
+
+.btn-icon {
+  font-size: 36rpx;
+  margin: 0 8rpx;
+}
+
+.btn-text {
+  font-weight: 600;
+}
+
+/* 确认弹窗 */
+.confirm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.confirm-modal {
+  background: #fff;
+  border-radius: 32rpx;
+  padding: 48rpx;
+  margin: 0 64rpx;
+  width: 100%;
+  max-width: 600rpx;
+  text-align: center;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(50rpx); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.confirm-icon {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+.confirm-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 16rpx;
+}
+
+.confirm-content {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 40rpx;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.confirm-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.cancel-btn {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.confirm-btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}

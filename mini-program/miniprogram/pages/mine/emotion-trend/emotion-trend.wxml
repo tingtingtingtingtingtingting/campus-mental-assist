@@ -1,0 +1,49 @@
+<view class="trend-page">
+  <view class="hero">
+    <view class="hero-kicker">MY EMOTION JOURNAL</view>
+    <view class="hero-title">看见情绪的变化</view>
+    <view class="hero-desc">汇集你的对话、主动填报和树洞记录，帮你回顾最近的感受。</view>
+    <view class="demo-tag">静态演示数据 · 非心理健康评分</view>
+  </view>
+
+  <view class="card chart-card">
+    <view class="card-head">
+      <view><view class="card-title">近7天情绪压力线索</view><view class="card-subtitle">有记录的日期才显示柱形</view></view>
+    </view>
+    <view class="chart-legend">记录越靠上，表达中的压力线索越明显；不代表诊断或风险等级。</view>
+    <view class="chart">
+      <view class="chart-column" wx:for="{{chartDays}}" wx:key="day">
+        <view class="chart-track">
+          <view wx:if="{{item.hasData}}" class="chart-bar level-{{item.level}}" style="height: {{item.barHeight}}rpx"></view>
+          <view wx:else class="chart-missing">—</view>
+        </view>
+        <text class="chart-day">{{item.day}}</text>
+      </view>
+    </view>
+    <view class="chart-foot">当前来源有 {{recordCount}} 天记录 · 无记录的日期不参与判断</view>
+  </view>
+
+  <view class="card insight-card">
+    <view class="card-title">这段时间的观察</view>
+    <view class="insight-copy">演示记录中，考试相关的紧张表达出现了两次；也有相对平稳的记录。真实解读将由模型结合时间、文本与语音线索生成。</view>
+    <view class="insight-note">这里只帮助你回顾表达，不对心理状态下结论。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-head"><view class="card-title">最近记录</view><view class="count">{{recordCount}} 条样例</view></view>
+    <scroll-view class="filters" scroll-x>
+      <text class="filter {{source === 'all' ? 'selected' : ''}}" data-source="all" bindtap="setSource">全部</text>
+      <text class="filter {{source === 'ai' ? 'selected' : ''}}" data-source="ai" bindtap="setSource">AI 对话</text>
+      <text class="filter {{source === 'checkin' ? 'selected' : ''}}" data-source="checkin" bindtap="setSource">主动填报</text>
+      <text class="filter {{source === 'tree' ? 'selected' : ''}}" data-source="tree" bindtap="setSource">树洞</text>
+    </scroll-view>
+    <view wx:for="{{visibleRecords}}" wx:key="id" class="record">
+      <view class="record-dot"></view>
+      <view class="record-main"><view class="record-title">{{item.title}}</view><view class="record-detail">{{item.detail}}</view></view>
+      <view class="record-meta">{{item.day}}<text>{{item.sourceText}}</text></view>
+    </view>
+  </view>
+
+  <view class="actions"><button bindtap="goChat">继续和 AI 聊聊</button><button class="secondary" bindtap="goConsult">咨询预约</button></view>
+  <view class="privacy-note">未来教师端的查看范围由授权和个案分配控制；匿名树洞原文不会在这里自动共享。</view>
+</view>

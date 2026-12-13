@@ -1,0 +1,132 @@
+<!--pages/ai-consult/home/home.wxml-->
+<view class="container">
+  <view class="page-glow page-glow-top"></view>
+  <view class="page-glow page-glow-bottom"></view>
+  <!-- 顶部提示条 -->
+  <view class="legal-strip">
+    <text class="legal-text">AI 回复仅供情绪疏导与自助参考，不构成医疗诊断或治疗建议。如需专业帮助请使用下方「预约」。</text>
+    <button class="legal-btn" size="mini" bindtap="goConsult">预约</button>
+  </view>
+
+  <!-- 聊天消息区域 -->
+  <scroll-view class="chat-container" scroll-y enable-flex="true" scroll-top="{{scrollTop}}" scroll-into-view="{{scrollIntoView}}">
+    <view wx:for="{{messages}}" wx:key="timestamp" class="message-item {{item.type}}" id="msg-{{index}}">
+      <view class="message-avatar">
+        <image wx:if="{{item.type === 'ai'}}" src="/images/icons/avatar.png" mode="aspectFill"></image>
+        <image wx:else src="{{userInfo.avatarUrl || '/images/icons/avatar.png'}}" mode="aspectFill"></image>
+      </view>
+      <view class="message-content">
+        <view class="message-bubble {{item.type}}" bindlongpress="onLongPress" data-content="{{item.content}}">
+          <view wx:if="{{item.modality === 'voice'}}" class="voice-source">🎙 语音样例转写</view>
+          <text>{{item.content}}</text>
+        </view>
+        <view wx:if="{{item.type === 'user' && item.emotion}}" class="emotion-chip emotion-{{item.emotion.tone}}">情绪线索 · {{item.emotion.label}} <text>演示</text></view>
+        <view class="message-time">{{formatTime(item.timestamp)}}</view>
+      </view>
+    </view>
+    <view wx:if="{{sessionSummary}}" class="session-summary" id="session-summary">
+      <view class="summary-title">{{sessionSummary.title}}</view>
+      <view class="summary-copy">{{sessionSummary.text}}</view>
+      <view class="summary-foot">根据 {{sessionSummary.count}} 条学生消息生成 · 仅本机演示</view>
+      <button class="summary-book" bindtap="goConsult">带着小结去预约 →</button>
+    </view>
+    
+    <!-- 加载状态 -->
+    <view wx:if="{{isTyping}}" class="message-item ai">
+      <view class="message-avatar">
+        <image src="/images/icons/avatar.png" mode="aspectFill"></image>
+      </view>
+      <view class="message-content">
+        <view class="message-bubble ai typing">
+          <view class="typing-indicator">
+            <view class="dot"></view>
+            <view class="dot"></view>
+            <view class="dot"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 输入区域 -->
+  <view class="input-container {{messages.length <= 1 ? 'input-container--expanded' : 'input-container--compact'}}">
+    <!-- 快捷问题建议 -->
+    <view class="quick-questions" wx:if="{{!messages.length || messages.length === 1}}">
+      <view class="quick-questions-header">
+        <text class="quick-questions-title">💡 您可以问我：</text>
+      </view>
+      
+      <!-- 分类标签 -->
+      <scroll-view class="category-tabs" scroll-x>
+        <view class="tabs-wrapper">
+          <view 
+            wx:for="{{['stress', 'emotion', 'sleep', 'relationship']}}" 
+            wx:key="*this"
+            class="category-tab {{activeCategory === item ? 'active' : ''}}"
+            bindtap="switchCategory"
+            data-category="{{item}}"
+          >
+            {{quickQuestions[item].title}}
+          </view>
+        </view>
+      </scroll-view>
+      
+      <!-- 快捷问题列表 -->
+      <view class="quick-questions-list">
+        <view 
+          wx:for="{{quickQuestions[activeCategory].questions}}" 
+          wx:key="*this" 
+          class="quick-question-item"
+          bindtap="selectQuickQuestion"
+          data-question="{{item}}"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+    
+    <!-- 输入框 -->
+    <view class="voice-demo-row" bindtap="useVoiceSample">🎙 体验语音输入样例 <text>载入示例转写，不录制真实语音</text></view>
+    <view wx:if="{{inputMode === 'voice'}}" class="voice-preview">语音样例已载入，可修改文字后发送</view>
+    <view class="input-wrapper">
+      <view class="input-box">
+        <input 
+          class="message-input" 
+          placeholder="请输入您的问题..." 
+          value="{{inputValue}}" 
+          bindinput="onInputChange"
+          confirm-type="send"
+          bindconfirm="sendMessage"
+          disabled="{{isLoading}}"
+          maxlength="500"
+        />
+        <view class="input-counter">{{inputValue.length}}/500</view>
+      </view>
+      <button 
+        class="send-btn {{inputValue ? 'active' : ''}}" 
+        bindtap="sendMessage"
+        disabled="{{!inputValue || isLoading}}"
+      >
+        <text class="send-icon">📤</text>
+        <text wx:if="{{!isLoading}}">发送</text>
+        <text wx:else>发送中...</text>
+      </button>
+    </view>
+    
+    <!-- 操作按钮组 -->
+    <view class="action-buttons">
+      <view class="action-btn clear-btn" bindtap="clearChat">
+        <text class="icon">🗑️</text>
+        <text>清空对话</text>
+      </view>
+      <view class="action-btn history-btn" bindtap="goConsult">
+        <text class="icon">📋</text>
+        <text>咨询预约</text>
+      </view>
+      <view class="action-btn help-btn" bindtap="showHelp">
+        <text class="icon">❓</text>
+        <text>使用帮助</text>
+      </view>
+    </view>
+  </view>
+</view>

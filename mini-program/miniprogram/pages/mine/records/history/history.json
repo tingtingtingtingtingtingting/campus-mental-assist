@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "pagination-status": "/components/pagination-status/index"
+  },
+  "backgroundColor": "#F6F6F6",
+  "navigationBarTitleText": "倾诉历史",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black"
+}

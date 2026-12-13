@@ -1,0 +1,7 @@
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "AI咨询",
+  "navigationBarBackgroundColor": "#F6FBFB",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": false
+}

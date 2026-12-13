@@ -1,0 +1,9 @@
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "文章详情",
+  "navigationBarBackgroundColor": "#F6FBFB",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f8f9fa",
+  "enablePullDownRefresh": false,
+  "backgroundTextStyle": "dark"
+}

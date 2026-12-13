@@ -1,0 +1,119 @@
+<!--pages/post/post.wxml-->
+<scroll-view scroll-y class="scrollPage">
+
+  <view class="header-welcome">
+    <view class="welcome-orb welcome-orb-left"></view>
+    <view class="welcome-orb welcome-orb-right"></view>
+    <view class="welcome-content">
+      <view class="welcome-tag-row">
+        <view class="welcome-tag">晴语小筑</view>
+        <view class="welcome-mini-icon">✦</view>
+      </view>
+      <view class="welcome-title-row">
+        <view class="welcome-title">今天，先照顾好自己</view>
+        <view class="welcome-title-icon">☀</view>
+      </view>
+      <view class="welcome-subtitle">选择测评、咨询、百科或倾诉，找到你现在需要的支持。</view>
+      <view class="welcome-points">
+        <view class="welcome-point"><text class="welcome-point-icon">🤖</text><text>AI陪伴</text></view>
+        <view class="welcome-point"><text class="welcome-point-icon">📘</text><text>心理百科</text></view>
+        <view class="welcome-point"><text class="welcome-point-icon">🫶</text><text>即时支持</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="banner-section">
+    <swiper class="banner-swiper" indicator-dots="true" circular="true" autoplay="true" interval="5000" duration="500">
+      <swiper-item wx:for="{{bannerList}}" wx:key="*this">
+        <image src="{{item}}" mode="aspectFill" class="banner-image" />
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <view class="quick-access">
+    <view class="quick-access-item" bindtap="navigateTo" data-url="/pages/ai-consult/home/home">
+      <view class="quick-access-icon purple">🤖</view>
+      <text class="quick-access-text">AI咨询</text>
+    </view>
+    <view class="quick-access-item" bindtap="navigateTo" data-url="/pages/mine/active-stats/active-stats">
+      <view class="quick-access-icon blue">📊</view>
+      <text class="quick-access-text">主动填报</text>
+    </view>
+    <view class="quick-access-item" bindtap="navigateTo" data-url="/pages/post/postKnowledge/postKnowledge">
+      <view class="quick-access-icon pink">📖</view>
+      <text class="quick-access-text">心理百科</text>
+    </view>
+    <view class="quick-access-item" bindtap="onSOS">
+      <view class="quick-access-icon green">🆘</view>
+      <text class="quick-access-text">紧急求助</text>
+    </view>
+  </view>
+
+  <view class="today-recommend" bindtap="viewTodayRecommend">
+    <view class="recommend-badge">今日推荐</view>
+    <view class="recommend-content">
+      <view class="recommend-icon">
+        <text class="cuIcon-light"></text>
+      </view>
+      <view class="recommend-text">
+        <text class="recommend-title">{{todayRecommend.title}}</text>
+        <text class="recommend-desc">{{todayRecommend.content}}</text>
+      </view>
+      <view class="recommend-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="function-cards-section">
+    <view class="section-header">
+      <view>
+        <view class="section-title">
+          <view class="section-title-icon">⚡</view>
+          <text>功能中心</text>
+        </view>
+        <view class="section-subtitle">测评、咨询、百科与倾诉入口都在这里</view>
+      </view>
+      <view class="section-badge">清晰入口</view>
+    </view>
+    <view class="function-grid">
+      <view class="function-item" wx:for="{{postElements}}" wx:key="title" bindtap="navigateTo" data-url="{{item.url}}">
+        <image class="function-bg" src="{{item.img}}" mode="aspectFill" />
+        <view class="function-overlay"></view>
+        <view class="function-content">
+          <view class="function-top">
+            <view class="function-tag">推荐功能</view>
+            <view class="function-title-row">
+              <view class="function-title-block">
+                <view class="function-title">{{item.title}}</view>
+                <view class="function-desc">{{item.discription}}</view>
+              </view>
+              <view class="function-icon-shell">
+                <view class="function-icon">
+                  <text class="cuIcon-{{item.icon}}"></text>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="function-footer">
+            <text class="function-hint">点击进入</text>
+            <text class="function-arrow">→</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="emergency-section">
+    <view class="emergency-btn" bindtap="onSOS">
+      <view class="emergency-icon">
+        <text class="cuIcon-warnfill"></text>
+      </view>
+      <view class="emergency-text">
+        <text class="emergency-title">紧急求助</text>
+        <text class="emergency-desc">{{emergencyContact.line2}}</text>
+      </view>
+      <view class="emergency-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="cu-tabbar-height"></view>
+</scroll-view>

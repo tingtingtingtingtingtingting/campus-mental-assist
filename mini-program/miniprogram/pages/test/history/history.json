@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "pagination-status": "/components/pagination-status/index"
+  },
+  "navigationBarTitleText": "测评记录",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black"
+}

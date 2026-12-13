@@ -1,0 +1,106 @@
+<!-- pages/test/conclusion/conclusion.wxml -->
+<view class="page-container">
+  <!-- 结果卡片 -->
+  <view class="result-card">
+    <!-- 标题区 -->
+    <view class="result-header">
+      <view class="result-icon" style="background: {{levelColor}}20;">
+        <text style="font-size: 64rpx;">{{levelText.icon}}</text>
+      </view>
+      <view class="result-title">{{scaleTitle}}</view>
+      <view class="result-subtitle">您的测评报告</view>
+    </view>
+
+    <!-- 仪表盘 -->
+    <view class="gauge-section">
+      <view class="gauge-container">
+        <view class="gauge-bg">
+          <view class="gauge-fill" style="background: conic-gradient({{levelColor}} 0deg, {{levelColor}} {{scorePercent * 3.6}}deg, #e8e8e8 {{scorePercent * 3.6}}deg);"></view>
+        </view>
+        <view class="gauge-center">
+          <view class="gauge-score">{{totalScore}}</view>
+          <view class="gauge-label">总分</view>
+        </view>
+      </view>
+      <view class="gauge-range">
+        <text class="range-min">0</text>
+        <text class="range-max">{{maxScore}}</text>
+      </view>
+    </view>
+
+    <!-- 风险等级 -->
+    <view class="level-section">
+      <view class="level-badge" style="background: {{levelColor}}15; border-color: {{levelColor}};">
+        <text class="level-dot" style="background: {{levelColor}}"></text>
+        <text class="level-text" style="color: {{levelColor}};">{{statusText}}</text>
+      </view>
+      <view class="level-percent">{{scorePercent}}%</view>
+    </view>
+
+    <!-- 风险进度条 -->
+    <view class="risk-bar-section">
+      <view class="risk-bar">
+        <view class="risk-level" style="width: {{scorePercent}}%; background: {{levelColor}};"></view>
+      </view>
+      <view class="risk-labels">
+        <text>健康</text>
+        <text>轻度</text>
+        <text>中度</text>
+        <text>重度</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 详细解释 -->
+  <view class="explain-card">
+    <view class="explain-title">结果解释</view>
+    <view class="explain-desc">{{description}}</view>
+  </view>
+
+  <!-- 建议 -->
+  <view class="suggest-card">
+    <view class="suggest-icon">💡</view>
+    <view class="suggest-content">
+      <view class="suggest-title">专业建议</view>
+      <view class="suggest-text">{{suggestion}}</view>
+    </view>
+  </view>
+
+  <!-- 测评信息 -->
+  <view class="info-card">
+    <view class="info-row">
+      <text class="info-label">测评量表</text>
+      <text class="info-value">{{scaleTitle}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">测评时间</text>
+      <text class="info-value">{{testTime}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">您的得分</text>
+      <text class="info-value">{{totalScore}} / {{maxScore}}</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-section">
+    <view class="action-btn secondary-btn" bindtap="retest">
+      <text class="btn-icon">🔄</text>
+      <text class="btn-text">重新测试</text>
+    </view>
+    <view class="action-btn primary-btn" bindtap="goHome">
+      <text class="btn-icon">🏠</text>
+      <text class="btn-text">返回首页</text>
+    </view>
+  </view>
+
+  <!-- 历史记录入口 -->
+  <view class="history-entry" bindtap="goHistory">
+    <text class="entry-icon">📋</text>
+    <text class="entry-text">查看全部测评记录</text>
+    <text class="entry-arrow">›</text>
+  </view>
+
+  <!-- 底部安全区 -->
+  <view class="safe-bottom"></view>
+</view>

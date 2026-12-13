@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "pagination-status": "/components/pagination-status/index"
+  },
+  "backgroundColor": "#F6F6F6",
+  "navigationBarTitleText": "我的收藏",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black"
+}

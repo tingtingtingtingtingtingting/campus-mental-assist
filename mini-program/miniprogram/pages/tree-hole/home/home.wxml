@@ -1,0 +1,143 @@
+<view class="page-container">
+  <view class="page-header">
+    <view class="header-orb header-orb-left"></view>
+    <view class="header-orb header-orb-right"></view>
+    <view class="header-content">
+      <view class="header-topline">
+        <text class="header-topline-dot"></text>
+        <text>匿名倾诉空间</text>
+      </view>
+      <view class="header-title">心晴树洞</view>
+      <view class="header-desc">把那些难以开口的话，轻轻放在这里，也会有人认真听见。</view>
+      <view class="header-tags">
+        <view class="header-tag">匿名表达</view>
+        <view class="header-tag">情绪记录</view>
+        <view class="header-tag">驿站陪伴</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="anon-banner">
+    <view class="anon-icon">🔒</view>
+    <view class="anon-content">
+      <text class="anon-title">匿名保护</text>
+      <text class="anon-desc">您的身份信息将完全保密，请放心倾诉</text>
+    </view>
+  </view>
+
+  <view class="filter-section">
+    <view class="filter-header">
+      <text class="filter-title">内容标签</text>
+      <text class="filter-reset" bindtap="resetFilter">重置</text>
+    </view>
+    <scroll-view class="filter-scroll" scroll-x>
+      <view class="filter-list">
+        <view
+          wx:for="{{emotionTags}}"
+          wx:key="label"
+          class="filter-tag {{selectedTag === item.label ? 'active' : ''}}"
+          bindtap="selectTag"
+          data-tag="{{item.label}}"
+        >
+          <text class="tag-emoji">{{item.emoji}}</text>
+          <text class="tag-text">{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="quick-record-card">
+    <view class="record-header">
+      <text class="record-icon">🎤</text>
+      <text class="record-title">今日心情</text>
+    </view>
+    <view class="mood-selector">
+      <view
+        wx:for="{{moodOptions}}"
+        wx:key="value"
+        class="mood-item {{selectedMood === item.value ? 'active' : ''}}"
+        bindtap="selectMood"
+        data-mood="{{item.value}}"
+      >
+        <text class="mood-emoji">{{item.emoji}}</text>
+        <text class="mood-label">{{item.label}}</text>
+      </view>
+    </view>
+    <view class="record-actions">
+      <button class="action-btn voice-btn" bindtap="startRecord" wx:if="{{!isRecording}}">
+        <text class="action-icon">🎙️</text>
+        <text>语音记录</text>
+      </button>
+      <button class="action-btn voice-btn recording" wx:else>
+        <text class="action-icon animate">🎙️</text>
+        <text>录音中...{{recordTime}}</text>
+      </button>
+      <button class="action-btn text-btn" bindtap="goToPublish">
+        <text class="action-icon">✏️</text>
+        <text>文字记录</text>
+      </button>
+    </view>
+  </view>
+
+  <view class="section-header voices-header">
+    <view>
+      <text class="section-title">大家的心声</text>
+      <view class="section-subtitle">最近公开分享的片段，愿你在这里获得一点共鸣。</view>
+    </view>
+    <text class="section-count">{{totalCount}}条动态</text>
+  </view>
+
+  <view wx:if="{{topics.length}}" class="treehole-list">
+    <view wx:for="{{topics}}" wx:for-index="idx" wx:key="_id" class="treehole-item fade-in-item" style="animation-delay: {{idx * 0.06}}s;" bindtap="onItemClick" data-topicId="{{item._id}}" data-openid="{{item._openid}}">
+      <view class="treehole-accent"></view>
+      <view class="user-info">
+        <image class="user-head" src="{{item.user.isAnonymous ? '/images/icons/avatar.png' : (item.user.avatarUrl || '/images/icons/avatar.png')}}" mode="aspectFill"></image>
+        <view class="user-detail">
+          <view class="user-meta">
+            <view class="user-name">{{item.user.isAnonymous ? '匿名用户' : (item.user.nickName || '匿名用户')}}</view>
+            <view class="mood-badge" wx:if="{{item.mood}}">
+              <text>{{getMoodEmoji(item.mood)}}</text>
+              <text class="mood-badge-text">当前心情</text>
+            </view>
+          </view>
+          <view class="user-publish-time">{{item.displayDate}}</view>
+        </view>
+      </view>
+
+      <view class="content">
+        <view class="content-text">{{item.content}}</view>
+        <view class="content-tags" wx:if="{{item.tags && item.tags.length}}">
+          <view wx:for="{{item.tags}}" wx:key="*this" class="content-tag">
+            {{getTagEmoji(item)}} {{item}}
+          </view>
+        </view>
+      </view>
+
+      <view class="footer">
+        <view class="footer-tip">抱抱你，也谢谢你的分享</view>
+        <!-- <view class="like-container">
+          <view class="like-btn" bindtap="onLike" data-id="{{item._id}}">
+            <text class="like-icon">{{item.liked ? '❤️' : '🤍'}}</text>
+            <text class="like-count">{{item.likeCount || 0}}</text>
+          </view>
+          <view class="comment-btn">
+            <text class="comment-icon">💬</text>
+            <text class="comment-count">{{item.commentCount || 0}}</text>
+          </view>
+        </view> -->
+      </view>
+    </view>
+  </view>
+
+  <pagination-status
+    loading="{{pagination.loading && topics.length > 0}}"
+    hasMore="{{pagination.hasMore}}"
+    empty="{{!topics.length && pagination.initialized && !pagination.loading}}"
+    emptyText="暂时还没有公开内容，来留下第一条心声吧"
+  />
+
+  <view class="publish-button" bindtap="onPublishClick">
+    <text class="publish-icon">✏️</text>
+    <text class="publish-text">发布</text>
+  </view>
+</view>

@@ -1,0 +1,51 @@
+<view class="history-page">
+  <view class="history-header">
+    <view class="header-glow header-glow-left"></view>
+    <view class="header-glow header-glow-right"></view>
+    <view class="history-header-content">
+      <view class="history-badge">倾诉历史</view>
+      <view class="history-title">回看那些被认真写下的时刻</view>
+      <view class="history-desc">每一次倾诉都值得被温柔保存，也提醒你已经走过很远。</view>
+    </view>
+  </view>
+
+  <view wx:if="{{topics.length}}" class="history-list">
+    <view wx:for="{{topics}}" wx:for-index="idx" wx:key="_id" class="history-card fade-in-card" style="animation-delay: {{idx * 0.06}}s;" bindtap="onItemClick" data-topicId="{{item._id}}">
+      <view class="user-info">
+        <image class="user-head" src="{{item.user.avatarUrl}}" mode="aspectFill"></image>
+        <view class="user-name-time">
+          <view class="user-name">{{item.user.nickName}}</view>
+          <view class="user-publish-time">🕒 {{item.displayDate}}</view>
+        </view>
+        <view class="history-manage" catchtap="onTopicManage" data-topic-id="{{item._id}}">管理</view>
+      </view>
+      <view class="content">
+        <block wx:if="{{item.content != ''}} && {{item.images.length > 0}}">
+          <text class="content-text">{{item.content}}</text>
+          <scroll-view class="content-scroll" scroll-x="true">
+            <block wx:for="{{item.images}}" wx:key="*this">
+              <image class="content-img" src="{{item}}" mode="aspectFill"></image>
+            </block>
+          </scroll-view>
+        </block>
+        <block wx:elif="{{item.images.length > 0}}">
+          <scroll-view class="content-scroll" scroll-x="true">
+            <block wx:for="{{item.images}}" wx:key="*this">
+              <image class="content-img" src="{{item}}" mode="aspectFill"></image>
+            </block>
+          </scroll-view>
+        </block>
+        <block wx:else>
+          <text class="content-text">{{item.content}}</text>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <pagination-status
+    loading="{{pagination.loading && topics.length > 0}}"
+    hasMore="{{pagination.hasMore}}"
+    empty="{{!topics.length && pagination.initialized && !loading}}"
+    emptyText="这里还没有倾诉记录"
+  />
+</view>

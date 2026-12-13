@@ -1,0 +1,41 @@
+.pagination-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14rpx;
+  padding: 26rpx 24rpx 42rpx;
+}
+
+.pagination-state.empty {
+  padding-top: 14rpx;
+}
+
+.pagination-text {
+  font-size: 24rpx;
+  color: #9aa0ad;
+}
+
+.pagination-line {
+  width: 72rpx;
+  height: 1rpx;
+  background: rgba(154, 160, 173, 0.28);
+}
+
+.pagination-spinner {
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 50%;
+  border: 3rpx solid rgba(154, 160, 173, 0.2);
+  border-top-color: #8e96aa;
+  animation: paginationSpin 0.8s linear infinite;
+}
+
+@keyframes paginationSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "pagination-status": "/components/pagination-status/index"
+  },
+  "navigationBarTextStyle": "black",
+  "navigationBarBackgroundColor": "#FFF2F7",
+  "navigationBarTitleText": "心晴树洞"
+}

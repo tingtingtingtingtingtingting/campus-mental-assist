@@ -1,0 +1,12 @@
+<view wx:if="{{empty}}" class="pagination-state empty">
+  <text class="pagination-text">{{emptyText}}</text>
+</view>
+<view wx:elif="{{loading}}" class="pagination-state loading">
+  <text class="pagination-spinner"></text>
+  <text class="pagination-text">{{loadingText}}</text>
+</view>
+<view wx:elif="{{!hasMore}}" class="pagination-state done">
+  <text class="pagination-line"></text>
+  <text class="pagination-text">{{noMoreText}}</text>
+  <text class="pagination-line"></text>
+</view>

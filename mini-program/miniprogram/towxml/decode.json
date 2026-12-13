@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "decode": "/towxml/decode",
+    "audio-player": "/towxml/audio-player/audio-player"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "我的咨询预约",
+  "enablePullDownRefresh": true,
+  "navigationBarBackgroundColor": "#F6F6F6",
+  "navigationBarTextStyle": "black"
+}

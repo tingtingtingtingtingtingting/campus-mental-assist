@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(node *)",
+      "Bash(rg --files \"D:/project/weichatproject/miniprogram-4/miniprogram/pages\")",
+      "Bash(mkdir -p ai-consult)",
+      "Bash(mv post/aiConsultation ai-consult/home)",
+      "Bash(mv aiConsultation.js home.js)",
+      "Bash(mv aiConsultation.json home.json)",
+      "Bash(mv aiConsultation.wxml home.wxml)",
+      "Bash(mv aiConsultation.wxss home.wxss)",
+      "Bash(xargs grep -l \"db.collection\")"
+    ]
+  }
+}

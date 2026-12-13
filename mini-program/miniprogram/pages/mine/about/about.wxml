@@ -1,0 +1,10 @@
+<!--miniprogram/pages/mine/about/about.wxml-->
+<view class='margin-xl bg-white padding-xl radius shadow-lg'>
+  <view class='text-center margin-bottom text-lg  text-grey'>关于心晴驿站</view>
+  <view class='text-content'>
+    <view>欢迎使用「心晴驿站」心理健康服务小程序。</view>
+    <view class='margin-top-sm'>我们面向在校学生提供心理科普、自助测评、匿名树洞与 AI 情绪疏导等工具，帮助大家在学业与生活中更好地关照自己。</view>
+    <view class="margin-top-sm">本平台内容仅供健康教育参考，不构成医疗诊断或治疗建议；如有需要，请通过「咨询预约」或校心理中心寻求专业帮助。</view>
+    <view class='margin-top-sm'>使用中有任何问题，欢迎通过「我的—问题反馈」与我们联系。</view>
+  </view>
+</view>

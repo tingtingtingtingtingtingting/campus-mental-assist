@@ -1,0 +1,71 @@
+{
+  "pages": [
+    "pages/post/home/home",
+    "pages/test/entry/ceping/ceping",
+    "pages/consult/consult",
+    "pages/consult/presentation/consultant-presentation",
+    "pages/mine/home/home",
+    "pages/test/entry/zaixiancepin/zaixiancepin",
+    "pages/tree-hole/home/home",
+    "pages/test/home/home",
+    "pages/test/history/history",
+    "pages/post/postArticle/postArticle",
+    "pages/test/conclusion/conclusion",
+    "pages/tree-hole/publish/publish",
+    "pages/tree-hole/holeDetail/holeDetail",
+    "pages/tree-hole/reply/reply",
+    "pages/test/test-try/test-try",
+    "pages/post/postArticleDetail/postArticleDetail",
+    "pages/ai-consult/home/home",
+    "pages/post/postKnowledgeDetail/postKnowledgeDetail",
+    "pages/post/postKnowledge/postKnowledge",
+    "pages/mine/about/about",
+    "pages/mine/advance/advance",
+    "pages/mine/active-stats/active-stats",
+    "pages/mine/emotion-trend/emotion-trend",
+    "pages/consult/my-bookings/my-bookings",
+    "pages/mine/records/collect/collect",
+    "pages/mine/records/history/history"
+  ],
+  "window": {
+    "backgroundColor": "#F6F6F6",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#F6F6F6",
+    "navigationBarTitleText": "晴语小筑",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#6B7280",
+    "selectedColor": "#0F766E",
+    "backgroundColor": "#F8FAFC",
+    "borderStyle": "white",
+    "list": [
+      {
+        "selectedIconPath": "images/icons/驿站_激活.png",
+        "iconPath": "images/icons/驿站_未激活.png",
+        "pagePath": "pages/post/home/home",
+        "text": "驿站"
+      },
+      {
+        "selectedIconPath": "images/icons/business-active.png",
+        "iconPath": "images/icons/business.png",
+        "pagePath": "pages/ai-consult/home/home",
+        "text": "AI咨询"
+      },
+      {
+        "selectedIconPath": "images/icons/树洞_激活.png",
+        "iconPath": "images/icons/树洞_未激活.png",
+        "pagePath": "pages/tree-hole/home/home",
+        "text": "树洞"
+      },
+      {
+        "pagePath": "pages/mine/home/home",
+        "text": "我的",
+        "iconPath": "/images/icons/我的_未激活.png",
+        "selectedIconPath": "/images/icons/我的_激活.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2"
+}

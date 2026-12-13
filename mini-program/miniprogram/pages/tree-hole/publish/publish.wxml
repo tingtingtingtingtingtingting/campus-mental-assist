@@ -1,0 +1,81 @@
+<view class="publish-page">
+  <view class="publish-hero">
+    <view class="publish-title">{{pageTitle}}</view>
+    <view class="publish-subtitle">{{pageSubtitle}}</view>
+  </view>
+
+  <view class="content">
+    <view class="user-info">
+      <button class="avatar-button" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+        <image class="user-head" src="{{avatarUrl}}" mode="aspectFit"></image>
+      </button>
+      <input type="nickname" class="nickname-input" placeholder="请输入昵称" bind:blur="onNicknameBlur" bind:input="onNicknameInput" value="{{nickname}}"/>
+    </view>
+
+    <view class="anonymous-card">
+      <view>
+        <view class="anonymous-title">匿名发布</view>
+        <view class="anonymous-desc">开启后，本次将使用默认头像和“匿名用户”发布</view>
+      </view>
+      <switch checked="{{isAnonymous}}" bindchange="toggleAnonymous" color="#f5576c" />
+    </view>
+
+    <form bindsubmit="formSubmit">
+      <view class="text-content">
+        <view class="editor-label">文字倾诉</view>
+        <view class="text-area">
+          <textarea name="input-content" type="text" placeholder="说点什么吧~（可与图片、语音搭配使用）" focus="true" maxlength="400" placeholder-class="holder" value="{{textContent}}" bindinput="onTextInput" bindblur="getTextAreaContent"></textarea>
+        </view>
+
+        <view class="tag-section">
+          <view class="section-row">
+            <text class="section-title">内容标签</text>
+            <text class="section-desc">可选 1 个</text>
+          </view>
+          <view class="tag-list">
+            <view
+              wx:for="{{tagOptions}}"
+              wx:key="label"
+              class="tag-chip {{selectedTag === item.label ? 'active' : ''}}"
+              bindtap="selectTag"
+              data-tag="{{item.label}}"
+            >
+              <text class="tag-chip-emoji">{{item.emoji}}</text>
+              <text class="tag-chip-text">{{item.label}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="image-section">
+          <view class="section-row">
+            <text class="section-title">图片</text>
+            <text class="section-desc">最多 6 张</text>
+          </view>
+          <view class="image-grid" wx:if="{{imageFiles.length}}">
+            <view class="image-item" wx:for="{{imageFiles}}" wx:key="fileID">
+              <image class="preview-image" src="{{item.tempFilePath || item.fileID}}" mode="aspectFill" bindtap="previewImg" data-index="{{index}}"></image>
+              <view class="remove-image" bindtap="removeImg" data-index="{{index}}">×</view>
+            </view>
+          </view>
+          <view class="image-actions">
+            <button class="image-btn" type="default" bindtap="chooseImage">添加图片</button>
+            <text class="upload-tip" wx:if="{{uploadingImages}}">图片上传中，请稍候...</text>
+          </view>
+        </view>
+
+        <view class="voice-row">
+          <text class="voice-hint">按住录语音（情绪记录，最长约 60 秒）</text>
+          <view class="voice-btn-wrap">
+            <button class="voice-btn" catchtouchstart="onVoiceTouchStart" catchtouchend="onVoiceTouchEnd">按住录音</button>
+            <button class="voice-clear" type="default" size="mini" bindtap="clearVoice" wx:if="{{voiceFileId}}">清除语音</button>
+          </view>
+          <text class="voice-status">{{recordStatus}}</text>
+        </view>
+      </view>
+
+      <view class="btn-func">
+        <button class="btn" formType="submit" open-type="getUserInfo" disabled="{{uploadingImages}}">{{uploadingImages ? '图片上传中...' : (isEditMode ? '保存修改' : '发布树洞')}}</button>
+      </view>
+    </form>
+  </view>
+</view>

@@ -1,0 +1,225 @@
+<!--pages/post/postKnowledgeDetail/postKnowledgeDetail.wxml-->
+<!-- 心理百科详情页 - 与列表页风格一致 -->
+
+<!-- 骨架屏 -->
+<view class="skeleton-wrapper" wx:if="{{showSkeleton}}">
+  <!-- 标题骨架 -->
+  <view class="skeleton-title"></view>
+  
+  <!-- 作者信息骨架 -->
+  <view class="skeleton-meta">
+    <view class="skeleton-avatar"></view>
+    <view class="skeleton-info">
+      <view class="skeleton-author"></view>
+      <view class="skeleton-time"></view>
+    </view>
+  </view>
+  
+  <!-- 分割线骨架 -->
+  <view class="skeleton-divider"></view>
+  
+  <!-- 正文骨架 -->
+  <view class="skeleton-content">
+    <view class="skeleton-paragraph"></view>
+    <view class="skeleton-paragraph short"></view>
+    <view class="skeleton-paragraph"></view>
+    <view class="skeleton-paragraph medium"></view>
+  </view>
+</view>
+
+<!-- 文章详情 -->
+<scroll-view 
+  class="detail-scroll" 
+  scroll-y="true" 
+  scroll-top="{{scrollTop}}"
+  wx:if="{{!showSkeleton && article}}"
+>
+  <!-- 文章封面图 -->
+  <view class="article-cover-section">
+    <image 
+      class="article-cover" 
+      src="{{article.coverImage}}" 
+      mode="aspectFill"
+      lazy-load="true"
+    />
+    <view class="cover-overlay"></view>
+  </view>
+
+  <!-- 文章信息区域 -->
+  <view class="article-info-section">
+    <!-- 标题 -->
+    <view class="article-title">{{article.title}}</view>
+    
+    <!-- 作者信息行 -->
+    <view class="author-row">
+      <view class="author-avatar">
+        <text class="cuIcon-peoplefill text-purple"></text>
+      </view>
+      <view class="author-info">
+        <text class="author-name">{{article.author}}</text>
+      </view>
+    </view>
+    
+    <!-- 元信息行 -->
+    <view class="meta-row">
+      <!-- 发布时间 -->
+      <view class="meta-item">
+        <text class="cuIcon-timefill text-gray"></text>
+        <text class="meta-text">{{article.createTime}}</text>
+      </view>
+      
+      <!-- 阅读量 -->
+      <view class="meta-item">
+        <text class="cuIcon-attentionfill text-gray"></text>
+        <text class="meta-text">{{article.viewCount}} 阅读</text>
+      </view>
+      
+      <!-- 分类标签 -->
+      <view class="meta-tag">
+        <text class="cuIcon-tagfill text-purple"></text>
+        <text class="tag-text">{{article.categoryName}}</text>
+      </view>
+    </view>
+    
+    <!-- 分割线 -->
+    <view class="divider-line"></view>
+  </view>
+
+  <!-- 正文内容 -->
+  <view class="article-content-section">
+    <rich-text class="article-content" nodes="{{article.content}}"></rich-text>
+  </view>
+
+  <!-- 相关推荐模块 -->
+  <view class="related-section" wx:if="{{relatedArticles.length > 0}}">
+    <view class="related-header">
+      <view class="related-title">
+        <text class="cuIcon-read text-purple"></text>
+        <text>相关推荐</text>
+      </view>
+      <view class="related-badge">{{relatedArticles.length}}篇</view>
+    </view>
+    
+    <view class="related-list">
+      <view 
+        class="related-card" 
+        wx:for="{{relatedArticles}}" 
+        wx:key="_id"
+        bindtap="goToRelatedArticle"
+        data-id="{{item._id}}"
+      >
+        <!-- 推荐文章封面 -->
+        <view class="related-cover-wrapper">
+          <image 
+            class="related-cover" 
+            src="{{item.coverImage}}" 
+            mode="aspectFill"
+            lazy-load="true"
+          />
+        </view>
+        
+        <!-- 推荐文章信息 -->
+        <view class="related-info">
+          <view class="related-article-title">{{item.title}}</view>
+          <view class="related-article-meta">
+            <view class="related-views">
+              <text class="cuIcon-attentionfill text-gray"></text>
+              <text>{{item.viewCount}}</text>
+            </view>
+            <view class="related-category">{{item.categoryName}}</view>
+          </view>
+        </view>
+        
+        <!-- 箭头 -->
+        <view class="related-arrow">
+          <text class="cuIcon-right text-gray"></text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="comment-section">
+    <view class="related-header">
+      <view class="related-title">
+        <text class="cuIcon-commentfill text-blue"></text>
+        <text>评论区</text>
+      </view>
+      <view class="related-badge">{{commentCount}}条</view>
+    </view>
+    <view class="comment-editor">
+      <input class="comment-input" placeholder="写下你的想法吧" value="{{commentInput}}" bindinput="onCommentInput" maxlength="200" />
+      <button class="comment-submit" bindtap="submitComment" loading="{{commentLoading}}">发布</button>
+    </view>
+    <view wx:if="{{comments.length === 0}}" class="comment-empty">还没有评论，来抢沙发吧</view>
+    <view wx:for="{{comments}}" wx:key="_id" class="comment-item">
+      <image class="comment-avatar" src="{{item.avatarUrl || '/images/icons/avatar.png'}}" mode="aspectFill"></image>
+      <view class="comment-main">
+        <view class="comment-head">
+          <text class="comment-name">{{item.userName || '匿名用户'}}</text>
+          <text class="comment-time">{{item.timeText}}</text>
+        </view>
+        <view class="comment-text">{{item.content}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部留白（为操作栏留空间） -->
+  <view class="bottom-space"></view>
+</scroll-view>
+
+<!-- 底部固定操作栏 -->
+<view class="action-bar" wx:if="{{!showSkeleton && article}}">
+  <!-- 点赞按钮 -->
+  <view class="action-item {{isLiked ? 'active' : ''}}" bindtap="onLike">
+    <view class="action-icon-wrapper">
+      <text class="cuIcon-{{isLiked ? 'likefill' : 'like'}}"></text>
+    </view>
+    <view class="action-info">
+      <text class="action-count">{{likeCount}}</text>
+      <text class="action-label">点赞</text>
+    </view>
+  </view>
+  
+  <!-- 收藏按钮 -->
+  <view class="action-item {{isCollected ? 'active' : ''}}" bindtap="onCollect">
+    <view class="action-icon-wrapper">
+      <text class="cuIcon-{{isCollected ? 'favorfill' : 'favor'}}"></text>
+    </view>
+    <view class="action-info">
+      <text class="action-count">{{collectCount}}</text>
+      <text class="action-label">收藏</text>
+    </view>
+  </view>
+  
+  <!-- 评论按钮 -->
+  <view class="action-item">
+    <view class="action-icon-wrapper">
+      <text class="cuIcon-comment"></text>
+    </view>
+    <view class="action-info">
+      <text class="action-count">{{commentCount}}</text>
+      <text class="action-label">评论</text>
+    </view>
+  </view>
+</view>
+
+<!-- 返回顶部按钮 -->
+<view 
+  class="back-top-btn {{showBackTop ? 'show' : ''}}" 
+  bindtap="onBackTop"
+  wx:if="{{showBackTop}}"
+>
+  <text class="cuIcon-top"></text>
+</view>
+
+<!-- 空状态 -->
+<view class="empty-state" wx:if="{{!showSkeleton && !article}}">
+  <view class="empty-icon-wrapper">
+    <text class="cuIcon-creativefill text-gray"></text>
+  </view>
+  <view class="empty-text">文章不存在</view>
+  <view class="empty-hint">该文章可能已被删除或链接错误</view>
+  <view class="empty-action">
+    <button class="cu-btn bg-purple round" bindtap="goBack">返回列表</button>
+  </view>
+</view>

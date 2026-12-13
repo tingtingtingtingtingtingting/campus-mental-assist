@@ -1,0 +1,133 @@
+<view class="page-container">
+  <view class="page-header">
+    <view class="header-glow header-glow-left"></view>
+    <view class="header-glow header-glow-right"></view>
+    <view class="header-content">
+      <view class="header-badge-row">
+        <view class="header-badge">科学测评</view>
+        <view class="header-mini-tip">多维了解自己</view>
+      </view>
+      <view class="header-title-row">
+        <view>
+          <view class="header-title">心理测评</view>
+          <view class="header-desc">用更清晰的量表结果，看见你的情绪、压力与成长状态。</view>
+        </view>
+        <view class="header-star">✦</view>
+      </view>
+      <view class="header-actions">
+        <view class="header-action action-search" bindtap="toggleSearch">
+          <text class="action-emoji">🔍</text>
+          <text class="action-label">搜索量表</text>
+        </view>
+        <view class="header-action action-history" bindtap="goToHistory">
+          <text class="action-emoji">📋</text>
+          <text class="action-label">测评记录</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showSearch}}" class="search-bar">
+    <input
+      class="search-input"
+      placeholder="搜索量表名称..."
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+    />
+    <view class="search-clear" bindtap="toggleSearch">✕</view>
+  </view>
+
+  <view wx:if="{{recommendScale && showRecommend}}" class="ai-recommend-card" bindtap="goToRecommend">
+    <view class="ai-badge-row">
+      <view class="ai-badge">
+        <text class="badge-icon">🤖</text>
+        <text class="badge-text">AI智能推荐</text>
+      </view>
+    </view>
+    <view class="ai-main">
+      <view class="ai-icon-wrap" style="background: {{recommendScale.color}}20;">
+        <text class="ai-icon">{{recommendScale.icon}}</text>
+      </view>
+      <view class="ai-content">
+        <view class="ai-title">{{recommendScale.title}}</view>
+        <view class="ai-desc">{{recommendScale.description}}</view>
+        <view class="ai-meta">
+          <text class="meta-item">📝 {{recommendScale.totalQuestions}}题</text>
+          <text class="meta-item">⏱️ {{recommendScale.timeEstimate}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="ai-action">
+      <text class="action-text">开始测评</text>
+      <text class="action-arrow">→</text>
+    </view>
+  </view>
+
+  <view wx:if="{{hasTrendData}}" class="trend-card" bindtap="goToHistory">
+    <view class="trend-header">
+      <view class="trend-title">心理状态趋势</view>
+      <view class="trend-subtitle">最近7天</view>
+    </view>
+    <view class="trend-chart">
+      <view
+        wx:for="{{trendData}}"
+        wx:key="index"
+        class="trend-bar-wrap"
+      >
+        <view
+          class="trend-bar"
+          style="height: {{item.value}}%; background: {{item.value > 70 ? '#FF6B6B' : item.value > 50 ? '#FFE66D' : '#4ECDC4'}};"
+        ></view>
+        <view class="trend-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="filter-section">
+    <picker mode="selector" range="{{categoryOptions}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+      <view class="filter-chip">
+        <text class="chip-text">{{categoryOptions[categoryIndex]}}</text>
+        <text class="chip-arrow">▼</text>
+      </view>
+    </picker>
+    <view class="filter-count">共 {{filteredScales.length}} 个量表</view>
+  </view>
+
+  <view class="scale-list">
+    <view
+      wx:for="{{filteredScales}}"
+      wx:key="_id"
+      class="scale-card"
+      data-scale="{{item}}"
+      bindtap="onScaleTap"
+      style="--card-color: {{item.color}};"
+    >
+      <view class="scale-icon-wrap" style="background: {{item.color}}15;">
+        <text class="scale-icon">{{item.icon}}</text>
+      </view>
+      <view class="scale-content">
+        <view class="scale-title">{{item.title}}</view>
+        <view class="scale-desc">{{item.description}}</view>
+        <view class="scale-meta">
+          <view class="meta-tag" style="background: {{item.color}}20; color: {{item.color}};">
+            {{item.category}}
+          </view>
+          <text class="meta-text">📝 {{item.totalQuestions}}题</text>
+          <text class="meta-text">⏱️ {{item.timeEstimate}}</text>
+        </view>
+      </view>
+      <view class="scale-arrow">›</view>
+    </view>
+
+    <view wx:if="{{filteredScales.length === 0 && !isLoading}}" class="empty-state">
+      <text class="empty-icon">🔍</text>
+      <view class="empty-text">未找到相关量表</view>
+      <view class="empty-hint">试试其他关键词或筛选条件</view>
+    </view>
+  </view>
+
+  <view wx:if="{{isLoading}}" class="loading-state">
+    <view class="loading-spinner"></view>
+    <view class="loading-text">加载中...</view>
+  </view>
+</view>
