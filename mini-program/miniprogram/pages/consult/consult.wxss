@@ -434,6 +434,13 @@
 .share-review { font-size: 22rpx; color: #388b82; margin-top: 10rpx; }
 .share-control { display: flex; align-items: center; justify-content: space-between; font-size: 23rpx; color: #36575c; margin-top: 16rpx; }
 .share-hint,.share-empty { font-size: 21rpx; color: #8ba0a6; line-height: 1.5; margin-top: 12rpx; }
+.selected-summary { display: flex; align-items: center; gap: 16rpx; border-top: 1rpx solid #e6efed; margin-top: 16rpx; padding-top: 16rpx; }
+.selected-summary-main { flex: 1; min-width: 0; }
+.selected-summary-main text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #35575c; font-size: 24rpx; }
+.selected-summary-main text + text { color: #8ba0a6; font-size: 20rpx; margin-top: 5rpx; }
+.selected-summary-remove { color: #ba7976; font-size: 22rpx; padding: 12rpx; }
+.choose-summary { display: flex; justify-content: space-between; margin-top: 18rpx; padding: 19rpx 20rpx; border-radius: 16rpx; background: #e5f3f0; color: #267a6d; font-size: 23rpx; }
+.choose-summary text { color: #669e94; }
 
 /* 咨询须知 */
 .notice-card {

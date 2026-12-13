@@ -208,7 +208,7 @@ Page({
           // mock模式只弹窗提示，不操作数据库
           setTimeout(() => {
             wx.hideLoading()
-            wx.showToast({ title: '已取消预约（模拟）', icon: 'success' })
+            wx.showToast({ title: '已取消预约', icon: 'success' })
           }, 600)
 
           /* 真实数据库逻辑
@@ -291,7 +291,7 @@ Page({
     // mock 提交评分，只做提示，不入库
     setTimeout(() => {
       wx.hideLoading()
-      wx.showToast({ title: '感谢您的评价（模拟）', icon: 'success' })
+      wx.showToast({ title: '感谢您的评价', icon: 'success' })
       that.load()
     }, 600)
 

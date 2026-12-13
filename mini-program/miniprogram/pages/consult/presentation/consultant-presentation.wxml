@@ -1,8 +1,0 @@
-<view class="page">
-  <view class="card">
-    <view class="title">咨询师团队与侧联动（演示）</view>
-    <view class="p">学生端：预约单写入云库 consult_bookings，评价写入 consult_ratings；AI 疏导页可保存 ai_session_digest 供人工查阅。</view>
-    <view class="p">咨询师侧：可对接校心理中心工作台、企业微信审批或独立管理端（导出上述集合）；匹配度/效率优化可在后台用规则或模型迭代。</view>
-    <view class="p">本页可替换为真实咨询师卡片、擅长标签与可预约日历。</view>
-  </view>
-</view>

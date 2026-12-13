@@ -1,4 +1,4 @@
-const SUMMARY_KEY = 'demo_ai_consult_summary'
+const { listSummaries, getSelectedIds, setSelectedIds } = require('../../utils/sessionSummaries')
 
 Page({
   data: {
@@ -15,19 +15,22 @@ Page({
     selectedConsultant: null,
     // 咨询师加载状态
     loadingConsultants: false,
-    sessionSummary: null,
-    shareSummary: false
+    selectedSummaries: [],
+    selectedCount: 0
   },
 
   onLoad() {
     const d = new Date()
     const s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     this.setData({ preferDate: s })
+    setSelectedIds([])
     this.loadConsultants()
   },
 
   onShow() {
-    this.setData({ sessionSummary: wx.getStorageSync(SUMMARY_KEY) || null, shareSummary: false })
+    const selected = new Set(getSelectedIds())
+    const selectedSummaries = listSummaries().filter(item => selected.has(item.id))
+    this.setData({ selectedSummaries, selectedCount: selectedSummaries.length })
   },
 
   // 静态原型使用演示咨询师，后续改由 Java API 提供。
@@ -121,24 +124,25 @@ Page({
     this.setData({ slotIndex: index })
   },
 
-  // 查看咨询师详情
-  viewConsultant(e) {
-    const id = e.currentTarget.dataset.id
-    wx.navigateTo({ url: `/pages/consult/presentation/consultant-presentation?id=${id || ''}` })
-  },
-
   submitBooking() {
     this._doSubmitBooking()
   },
 
-  toggleShareSummary(e) {
-    this.setData({ shareSummary: !!e.detail.value })
+  chooseSummaries() {
+    wx.navigateTo({ url: '/pages/mine/records/summaries/summaries?mode=select' })
   },
 
-  previewSummary() {
-    const summary = this.data.sessionSummary
+  previewSummary(e) {
+    const summary = this.data.selectedSummaries.find(item => item.id === e.currentTarget.dataset.id)
     if (!summary) return
-    wx.showModal({ title: '本次对话小结（演示）', content: summary.text, showCancel: false, confirmText: '知道了' })
+    wx.showModal({ title: summary.title, content: summary.text, showCancel: false, confirmText: '知道了' })
+  },
+
+  removeSummary(e) {
+    const id = e.currentTarget.dataset.id
+    const selectedSummaries = this.data.selectedSummaries.filter(item => item.id !== id)
+    setSelectedIds(selectedSummaries.map(item => item.id))
+    this.setData({ selectedSummaries, selectedCount: selectedSummaries.length })
   },
 
   _doSubmitBooking() {
@@ -172,15 +176,11 @@ Page({
     }
     
     wx.showModal({
-      title: '预约预览 · 静态演示',
-      content: `${studentName} · ${preferDate} ${this.data.slots[this.data.slotIndex]}\n${brief}\nAI 对话小结：${this.data.shareSummary && this.data.sessionSummary ? '已选择附上' : '不附上'}\n\n当前尚未接入后端，不会提交预约或分享小结。`,
+      title: '预约信息预览',
+      content: `${studentName} · ${preferDate} ${this.data.slots[this.data.slotIndex]}\n${brief}\n已选对话小结：${this.data.selectedCount} 份\n\n预约服务暂未开放提交。`,
       showCancel: false,
       confirmText: '知道了'
     })
-  },
-
-  goToConsultants() {
-    wx.navigateTo({ url: '/pages/consult/presentation/consultant-presentation' })
   },
 
   // 紧急求助

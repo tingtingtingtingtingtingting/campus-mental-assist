@@ -3,7 +3,6 @@
     "pages/post/home/home",
     "pages/test/entry/ceping/ceping",
     "pages/consult/consult",
-    "pages/consult/presentation/consultant-presentation",
     "pages/mine/home/home",
     "pages/test/entry/zaixiancepin/zaixiancepin",
     "pages/tree-hole/home/home",
@@ -25,7 +24,8 @@
     "pages/mine/emotion-trend/emotion-trend",
     "pages/consult/my-bookings/my-bookings",
     "pages/mine/records/collect/collect",
-    "pages/mine/records/history/history"
+    "pages/mine/records/history/history",
+    "pages/mine/records/summaries/summaries"
   ],
   "window": {
     "backgroundColor": "#F6F6F6",

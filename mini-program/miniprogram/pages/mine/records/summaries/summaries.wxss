@@ -1,0 +1,24 @@
+page { background: #f5faf9; }
+.page { min-height: 100vh; padding: 28rpx 24rpx 150rpx; box-sizing: border-box; color: #263e43; }
+.heading { padding: 26rpx 8rpx 34rpx; }
+.eyebrow { color: #7ca9a1; font-size: 20rpx; letter-spacing: 3rpx; }
+.title { font-size: 43rpx; font-weight: 700; margin-top: 10rpx; }
+.subtitle { color: #7b9294; font-size: 24rpx; line-height: 1.6; margin-top: 10rpx; }
+.summary-card,.empty-card { background: #fff; border-radius: 28rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 12rpx 30rpx rgba(61,104,105,.07); }
+.summary-card.chosen { border: 2rpx solid #58ad9e; background: #fbfffd; }
+.card-top { display: flex; justify-content: space-between; align-items: center; }
+.card-date { font-size: 22rpx; color: #89a0a2; }
+.arrow { font-size: 38rpx; color: #a7b9b8; }
+.check { width: 38rpx; height: 38rpx; border: 2rpx solid #b8cdca; border-radius: 50%; text-align: center; line-height: 38rpx; color: #fff; }
+.check.checked { background: #4da692; border-color: #4da692; }
+.card-title { font-size: 30rpx; font-weight: 700; margin-top: 12rpx; }
+.card-copy { color: #627c7e; font-size: 24rpx; line-height: 1.6; margin-top: 12rpx; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-foot { display: flex; gap: 18rpx; color: #8aa2a0; font-size: 21rpx; margin-top: 18rpx; }
+.preview { color: #3a9a88; font-size: 23rpx; margin-top: 16rpx; }
+.empty-card { text-align: center; padding: 76rpx 30rpx; }
+.empty-icon { font-size: 64rpx; color: #83bbb0; }
+.empty-title { font-size: 30rpx; font-weight: 700; margin-top: 12rpx; }
+.empty-desc { color: #8a9d9f; font-size: 23rpx; margin-top: 12rpx; }
+.empty-card button { margin-top: 26rpx; background: #4aa491; color: #fff; border-radius: 18rpx; font-size: 25rpx; }
+.selection-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 20rpx 28rpx calc(env(safe-area-inset-bottom) + 20rpx); background: #fff; box-shadow: 0 -8rpx 28rpx rgba(54,88,86,.1); font-size: 25rpx; z-index: 5; }
+.selection-bar button { margin: 0; padding: 0 38rpx; background: #4aa491; color: #fff; border-radius: 18rpx; font-size: 25rpx; }

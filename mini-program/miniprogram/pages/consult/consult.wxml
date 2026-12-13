@@ -30,7 +30,6 @@
   <!-- 咨询师列表 -->
   <view class="section-header">
     <text class="section-title">选择咨询师</text>
-    <text class="section-more" wx:if="{{consultants.length > 3}}" bindtap="goToConsultants">查看全部 →</text>
   </view>
 
   <!-- 加载状态 -->
@@ -150,17 +149,17 @@
       </view>
 
       <view class="summary-share">
-        <view class="share-title">AI 对话小结 <text>可选</text></view>
-        <view wx:if="{{sessionSummary}}">
-          <view class="share-preview">{{sessionSummary.text}}</view>
-          <view class="share-review" bindtap="previewSummary">查看完整小结 →</view>
-          <view class="share-control"><text>随本次预约附上这份小结</text><switch color="#4a9b91" checked="{{shareSummary}}" bindchange="toggleShareSummary" /></view>
-          <view class="share-hint">默认关闭；原始聊天记录不会一同分享。当前仅展示选择效果。</view>
+        <view class="share-title">选择对话小结 <text>可多选</text></view>
+        <view class="share-hint">只有你选中的小结会随预约附上，原始聊天记录不会一同分享。</view>
+        <view wx:for="{{selectedSummaries}}" wx:key="id" class="selected-summary">
+          <view class="selected-summary-main" data-id="{{item.id}}" bindtap="previewSummary"><text>{{item.title}}</text><text>{{item.dateText}} · 查看</text></view>
+          <view class="selected-summary-remove" data-id="{{item.id}}" bindtap="removeSummary">移除</view>
         </view>
-        <view wx:else class="share-empty">还没有对话小结。你可以直接预约，也可以先去 AI 咨询页聊聊。</view>
+        <view wx:if="{{!selectedCount}}" class="share-empty">尚未选择小结，也可以直接预约。</view>
+        <view class="choose-summary" bindtap="chooseSummaries">{{selectedCount ? '调整选择' : '从我的小结中选择'}} <text>已选 {{selectedCount}} 份　›</text></view>
       </view>
 
-      <button class="submit-btn" bindtap="submitBooking">预览预约（演示）</button>
+      <button class="submit-btn" bindtap="submitBooking">预览预约信息</button>
     </view>
   </view>
 
@@ -168,9 +167,9 @@
   <view class="notice-card">
     <view class="notice-title">📋 咨询须知</view>
     <view class="notice-list">
-      <view class="notice-item">1. 预约提交后状态为「待确认」，助理将在24小时内联系您</view>
+      <view class="notice-item">1. 当前可先填写信息并预览，开放预约后再正式提交</view>
       <view class="notice-item">2. 正式排班以校心理中心安排为准</view>
-      <view class="notice-item">3. 如需取消预约，请提前2小时联系助理</view>
+      <view class="notice-item">3. 预约时可自行选择是否附上对话小结</view>
       <view class="notice-item">4. 首次咨询建议提前10分钟到达</view>
     </view>
   </view>

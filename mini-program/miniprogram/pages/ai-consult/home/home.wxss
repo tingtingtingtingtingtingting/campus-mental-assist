@@ -140,7 +140,11 @@ button::after {
   font-size: 20rpx;
   color: #999999;
   margin-top: 10rpx;
-  text-align: center;
+  text-align: left;
+}
+
+.message-item.user .message-time {
+  text-align: right;
 }
 
 .typing-indicator {
@@ -460,6 +464,7 @@ button::after {
 .voice-demo-row { display: flex; justify-content: space-between; gap: 12rpx; align-items: center; margin-bottom: 12rpx; padding: 14rpx 18rpx; border-radius: 16rpx; background: #edf7f7; color: #28777c; font-size: 23rpx; }
 .voice-demo-row text { color: #82999c; font-size: 19rpx; }
 .voice-preview { font-size: 20rpx; color: #7a8b95; margin-bottom: 8rpx; }
+.finish-btn { background: #e9f5f1; border-color: #c8e8dc; color: #2d8d75; }
 @media (max-width: 750rpx) {
   .message-content {
     max-width: 80%;

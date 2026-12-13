@@ -76,6 +76,18 @@
         <text class="text-grey">我的评测</text>
       </navigator>
     </view>
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/mine/records/summaries/summaries" open-type="navigate">
+        <text class="cuIcon-text text-blue"></text>
+        <text class="text-grey">我的小结</text>
+      </navigator>
+    </view>
+    <view class="cu-item">
+      <navigator class="content" hover-class="none" url="/pages/mine/emotion-trend/emotion-trend" open-type="navigate">
+        <text class="cuIcon-rank text-green"></text>
+        <text class="text-grey">我的情绪变化</text>
+      </navigator>
+    </view>
   </view>
 
   <view class="cu-list menu card-menu margin-top soft-menu">
@@ -123,13 +135,6 @@
         <text class="text-grey">主动填报概览</text>
       </navigator>
     </view>
-    <view class="cu-item">
-      <navigator class="content" hover-class="none" url="/pages/mine/emotion-trend/emotion-trend" open-type="navigate">
-        <text class="cuIcon-rank text-green"></text>
-        <text class="text-grey">我的情绪变化</text>
-      </navigator>
-    </view>
-
     <!-- <view class="cu-item">
       <view class="content" hover-class="none" bindtap="manageSubscriptions">
         <text class="cuIcon-notificationfill text-purple"></text>

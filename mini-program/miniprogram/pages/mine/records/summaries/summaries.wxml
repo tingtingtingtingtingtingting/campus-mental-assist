@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="heading">
+    <view class="eyebrow">CONVERSATION NOTES</view>
+    <view class="title">{{selectMode ? '选择对话小结' : '我的小结'}}</view>
+    <view class="subtitle">{{selectMode ? '可选择多份，预约时仅附上你选中的小结。' : '每次结束对话后，小结会保存在这里。'}}</view>
+  </view>
+
+  <view wx:if="{{!summaries.length}}" class="empty-card">
+    <view class="empty-icon">✦</view>
+    <view class="empty-title">还没有对话小结</view>
+    <view class="empty-desc">先和 AI 聊聊，结束对话后即可在这里回看。</view>
+    <button wx:if="{{!selectMode}}" bindtap="goChat">去聊聊</button>
+  </view>
+
+  <view wx:for="{{summaries}}" wx:key="id" class="summary-card {{item.selected ? 'chosen' : ''}}" data-id="{{item.id}}" bindtap="onSummaryTap">
+    <view class="card-top">
+      <view class="card-date">{{item.dateText}}</view>
+      <view wx:if="{{selectMode}}" class="check {{item.selected ? 'checked' : ''}}">{{item.selected ? '✓' : ''}}</view>
+      <view wx:else class="arrow">›</view>
+    </view>
+    <view class="card-title">{{item.title}}</view>
+    <view class="card-copy">{{item.text}}</view>
+    <view class="card-foot"><text>{{item.count}} 条发言</text><text>{{item.emotionText}}</text></view>
+    <view wx:if="{{selectMode}}" class="preview" data-id="{{item.id}}" catchtap="previewSummary">查看全文</view>
+  </view>
+
+  <view wx:if="{{selectMode}}" class="selection-bar">
+    <view>已选择 {{selectedCount}} 份</view>
+    <button bindtap="confirmSelection">确认选择</button>
+  </view>
+</view>

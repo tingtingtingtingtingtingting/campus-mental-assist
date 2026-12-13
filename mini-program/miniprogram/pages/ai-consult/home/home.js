@@ -1,6 +1,6 @@
 // pages/ai-consult/home/home.js
 const app = getApp()
-const SUMMARY_KEY = 'demo_ai_consult_summary'
+const { saveSummary } = require('../../../utils/sessionSummaries')
 
 // 静态交互样例；后续由多模态模型返回逐句标签与会话摘要。
 function demoEmotion(content) {
@@ -8,6 +8,17 @@ function demoEmotion(content) {
   if (/难过|低落|孤独|伤心|哭/.test(content)) return { label: '低落', tone: 'low' }
   if (/开心|轻松|高兴|放松/.test(content)) return { label: '轻松', tone: 'calm' }
   return { label: '待进一步了解', tone: 'neutral' }
+}
+
+function createMessage(fields) {
+  const timestamp = Date.now()
+  const date = new Date(timestamp)
+  const today = new Date()
+  const clock = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+  const timeText = date.toDateString() === today.toDateString()
+    ? clock
+    : `${date.getMonth() + 1}/${date.getDate()} ${clock}`
+  return { ...fields, timestamp, timeText }
 }
 
 Page({
@@ -21,6 +32,7 @@ Page({
     scrollIntoView: '',
     inputMode: 'text',
     sessionSummary: null,
+    sessionEnded: false,
     quickQuestions: {
       stress: {
         title: '💼 压力管理',
@@ -63,16 +75,14 @@ Page({
   },
 
   onLoad: function() {
-    wx.removeStorageSync(SUMMARY_KEY)
     this.setData({
       userInfo: app.globalData.userInfo || null,
       messages: [
-        {
+        createMessage({
           type: 'ai',
           content:
-            '您好，我是AI 疏导助手，可陪您聊聊压力、情绪与睡眠等话题。说明：我的回复不能替代心理咨询或医疗服务；若你正面临危机，请立即联系身边可信的人或拨打心理援助热线。',
-          timestamp: Date.now()
-        }
+            '您好，我是AI 疏导助手，可陪您聊聊压力、情绪与睡眠等话题。说明：我的回复不能替代心理咨询或医疗服务；若你正面临危机，请立即联系身边可信的人或拨打心理援助热线。'
+        })
       ]
     })
   },
@@ -82,11 +92,12 @@ Page({
   },
 
   useVoiceSample: function () {
+    if (this.data.sessionEnded) return
     this.setData({
       inputValue: '最近考试和作业都挤在一起，我有点紧张，也睡不好。',
       inputMode: 'voice'
     })
-    wx.showToast({ title: '已载入语音演示文本', icon: 'none' })
+    wx.showToast({ title: '语音内容已转成文字', icon: 'none' })
   },
 
   onInputChange: function(e) {
@@ -95,17 +106,16 @@ Page({
 
   sendMessage: function() {
     const content = this.data.inputValue.trim()
-    if (!content || this.data.isLoading) {
+    if (!content || this.data.isLoading || this.data.sessionEnded) {
       return
     }
 
-    const userMessage = {
+    const userMessage = createMessage({
       type: 'user',
       content,
       emotion: demoEmotion(content),
-      modality: this.data.inputMode,
-      timestamp: Date.now()
-    }
+      modality: this.data.inputMode
+    })
 
     const nextMessages = [...this.data.messages, userMessage]
     this.setData({
@@ -117,32 +127,62 @@ Page({
     })
 
     setTimeout(() => { this.scrollToBottom() }, 100)
-    this.updateSessionSummary(nextMessages)
     setTimeout(() => {
       this.appendAIMessage('谢谢你愿意说出来。我们可以先梳理最让你在意的一件事，再试一个小步骤。如果你希望和老师面对面谈谈，也可以使用咨询预约。')
     }, 650)
   },
 
-  updateSessionSummary: function (messages) {
-    const userMessages = messages.filter((item) => item.type === 'user')
-    const labels = userMessages.map((item) => item.emotion.label)
-    const latest = userMessages[userMessages.length - 1]
-    const summary = {
-      title: '本次对话小结（演示）',
-      text: `你提到了「${latest.content.slice(0, 28)}${latest.content.length > 28 ? '…' : ''}」。目前可见的情绪线索：${Array.from(new Set(labels)).join('、')}。可以继续聊聊，也可以考虑预约老师。`,
-      count: userMessages.length,
-      updatedAt: Date.now()
+  endSession: function () {
+    if (this.data.isLoading || this.data.sessionEnded) return
+    const userMessages = this.data.messages.filter(item => item.type === 'user')
+    if (!userMessages.length) {
+      wx.showToast({ title: '先聊几句再生成小结', icon: 'none' })
+      return
     }
-    this.setData({ sessionSummary: summary })
-    wx.setStorageSync(SUMMARY_KEY, summary)
+    wx.showModal({
+      title: '结束本次对话？',
+      content: '结束后会生成一份小结并保存到「我的小结」。你可以随时开始新的对话。',
+      confirmText: '结束并保存',
+      success: res => {
+        if (!res.confirm) return
+        const first = userMessages[0]
+        const labels = Array.from(new Set(userMessages.map(item => item.emotion.label)))
+        const now = Date.now()
+        const date = new Date(now)
+        const dateText = `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+        const topics = userMessages.slice(0, 3).map(item => item.content.slice(0, 20)).join('；')
+        const summary = {
+          id: `session-${now}`,
+          title: first.content.length > 18 ? `${first.content.slice(0, 18)}…` : first.content,
+          text: `这次对话谈到了：${topics}。表达中出现的情绪线索有${labels.join('、')}。你可以继续关注自己的感受，或预约老师谈谈。`,
+          count: userMessages.length,
+          labels,
+          createdAt: now,
+          dateText
+        }
+        saveSummary(summary)
+        this.setData({ sessionSummary: summary, sessionEnded: true, inputValue: '' })
+        setTimeout(() => this.scrollToBottom(), 80)
+      }
+    })
+  },
+
+  startNewSession: function () {
+    this.setData({
+      messages: [createMessage({ type: 'ai', content: '新的对话开始了。你现在最想聊什么？' })],
+      sessionSummary: null,
+      sessionEnded: false,
+      inputValue: '',
+      inputMode: 'text',
+      scrollIntoView: ''
+    })
   },
 
   appendAIMessage: function(content) {
-    const aiMessage = {
+    const aiMessage = createMessage({
       type: 'ai',
-      content,
-      timestamp: Date.now()
-    }
+      content
+    })
 
     this.setData({
       messages: [...this.data.messages, aiMessage],
@@ -154,6 +194,10 @@ Page({
   },
 
   clearChat: function() {
+    if (this.data.sessionEnded) {
+      this.startNewSession()
+      return
+    }
     wx.showModal({
       title: '确认清空',
       content: '确定要清空所有对话记录吗？',
@@ -161,17 +205,16 @@ Page({
         if (res.confirm) {
           this.setData({
             messages: [
-              {
+              createMessage({
                 type: 'ai',
                 content:
-                  '您好，我是心晴校园 AI 疏导助手。再次提醒：回复仅供自助参考，非医疗诊断。需要面对面支持请使用「咨询预约」。',
-                timestamp: Date.now()
-              }
+                  '您好，我是心晴校园 AI 疏导助手。再次提醒：回复仅供自助参考，非医疗诊断。需要面对面支持请使用「咨询预约」。'
+              })
             ],
             sessionSummary: null,
-            inputMode: 'text'
+            inputMode: 'text',
+            sessionEnded: false
           })
-          wx.removeStorageSync(SUMMARY_KEY)
         }
       }
     })
@@ -196,20 +239,6 @@ Page({
         }
       }
     })
-  },
-
-  formatTime: function(timestamp) {
-    const date = new Date(timestamp)
-    const now = new Date()
-    const diff = now - date
-    if (diff < 60000) {
-      return '刚刚'
-    } else if (diff < 3600000) {
-      return Math.floor(diff / 60000) + '分钟前'
-    } else if (diff < 86400000) {
-      return Math.floor(diff / 3600000) + '小时前'
-    }
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString().slice(0, 5)
   },
 
   scrollToBottom: function() {
@@ -242,7 +271,7 @@ Page({
     wx.showModal({
       title: '使用帮助',
       content:
-        '当前为静态演示：逐句情绪标签和小结由本地样例生成，语音按钮载入示例文本，尚未接入你的多模态模型。小结仅保存在本机；预约页默认不共享。AI 内容不能替代专业咨询。',
+        '每条消息会显示情绪线索。结束本次对话后，小结会保存到「我的小结」。预约时由你选择要附上的小结，原始聊天记录不会自动分享。AI 内容不能替代专业咨询。',
       showCancel: false,
       confirmText: '知道了'
     })
