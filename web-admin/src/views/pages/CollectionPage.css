@@ -1,0 +1,228 @@
+﻿.split-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e7eeea;
+}
+.split-tabs button,
+.detail-tabs button {
+  background: none;
+  border: 0;
+  color: #889894;
+  font-size: 12px;
+  padding: 12px 17px;
+}
+.split-tabs .selected,
+.detail-tabs .selected {
+  color: #0b8978;
+  border-bottom: 2px solid #0b8978;
+  font-weight: 700;
+}
+.list-toolbar select,
+.detail-card select {
+  border: 1px solid #e3eae6;
+  background: white;
+  border-radius: 7px;
+  padding: 8px 12px;
+  color: #70817b;
+  font-size: 13px;
+  min-width: 115px;
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #1b302d55;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+}
+.drawer-head {
+  padding: 27px 28px;
+  border-bottom: 1px solid #e9efeb;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+.drawer-head h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #2a4339;
+}
+.drawer-head p {
+  color: #a0aaa5;
+  font-size: 13px;
+  margin: 5px 0 0;
+}
+.drawer-body {
+  padding: 22px 28px 45px;
+  overflow: auto;
+}
+.detail-card {
+  border: 1px solid #e8efea;
+  border-radius: 9px;
+  padding: 17px 18px;
+  margin-bottom: 15px;
+}
+.detail-card h3 {
+  font-size: 13px;
+  margin: 0 0 13px;
+}
+.detail-card p {
+  font-size: 12px;
+  color: #60746a;
+  line-height: 1.9;
+  margin: 0 0 7px;
+}
+.detail-card small {
+  font-size: 12px;
+  color: #99a9a0;
+}
+.detail-card dl {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 12px;
+  margin: 0;
+  font-size: 13px;
+}
+.detail-card dt {
+  color: #9baba1;
+}
+.detail-card dd {
+  color: #435b4f;
+  margin: 0;
+}
+.detail-card textarea {
+  width: 100%;
+  min-height: 95px;
+  resize: vertical;
+  border: 1px solid #dde9e2;
+  border-radius: 7px;
+  padding: 10px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.detail-card select {
+  width: 100%;
+}
+.drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.detail-tabs {
+  display: flex;
+  overflow: auto;
+  border-bottom: 1px solid #e9efeb;
+  margin-bottom: 18px;
+}
+.detail-tabs button {
+  white-space: nowrap;
+  padding: 9px;
+}
+.list-toolbar select,
+.detail-card select,
+td,
+th,
+.search-box input,
+.result-count,
+.table-footer {
+  font-size: 13px;
+}
+.split-tabs {
+  gap: 20px;
+}
+.split-tabs a {
+  font-size: 15px;
+  padding: 12px 15px;
+  color: #84988d;
+}
+.split-tabs a.selected {
+  color: #0c8876;
+  border-bottom: 3px solid #0c8876;
+  font-weight: 700;
+}
+.back-link {
+  display: inline-block;
+  background: none;
+  border: 0;
+  color: #0c8876;
+  padding: 0;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.detail-page,
+.detail-grid {
+  margin-top: 20px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr);
+  gap: 20px;
+}
+.detail-dl {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 13px;
+  margin: 25px 0;
+  color: #4e665a;
+  font-size: 14px;
+}
+.detail-dl dt {
+  color: #91a197;
+}
+.detail-dl dd {
+  margin: 0;
+}
+.detail-block {
+  border-top: 1px solid #e8efeb;
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.detail-block p,
+.detail-copy {
+  line-height: 1.8;
+  color: #60746a;
+  font-size: 14px;
+}
+.detail-block small {
+  color: #8b9b91;
+  font-size: 12px;
+}
+.action-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 23px;
+}
+.action-form label,
+.form-grid label {
+  font-size: 14px;
+  color: #60786b;
+}
+.action-form select,
+.action-form textarea,
+.form-grid input,
+.form-grid textarea,
+.form-grid select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  border: 1px solid #dce8e0;
+  border-radius: 8px;
+  padding: 11px;
+  font-size: 14px;
+  background: white;
+  color: #31463c;
+}
+.action-form textarea,
+.form-grid textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+.subline {
+  display: block;
+  color: #a1afa6;
+  font-size: 12px;
+  margin-top: 3px;
+}
