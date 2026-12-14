@@ -1,4 +1,4 @@
-// const db = wx.cloud.database()
+
 // const _ = db.command
 
 // ========== 模拟3条预约数据 ==========
@@ -107,90 +107,11 @@ Page({
     })
     return
 
-    // ========= 原生数据库代码，暂时注释 =========
-    /*
-    wx.cloud.callFunction({
-      name: 'login',
-      success(openRes) {
-        const openid = openRes.result?.openid || openRes.result?.openId || ''
-        if (!openid) {
-          console.error('[我的预约] 无法获取 openid')
-          that.setData({ loading: false })
-          wx.showToast({ title: '无法获取身份', icon: 'none' })
-          return
-        }
-        db.collection('appointments')
-          .where({ openid: openid })
-          .orderBy('createdAt', 'desc')
-          .limit(50)
-          .get({
-            success(res) {
-              const rows = (res.data || []).map((row) => ({
-                ...row,
-                statusText:
-                  row.status === 'done'
-                    ? '已完成'
-                    : row.status === 'confirmed'
-                      ? '已确认'
-                      : row.status === 'cancelled'
-                        ? '已取消'
-                        : row.status === 'pending'
-                          ? '待确认'
-                          : row.status || '未知',
-                canCancel: row.status === 'pending' || row.status === 'confirmed',
-                canRate: row.status === 'done'
-              }))
-              that.setData({ list: rows, loading: false })
-              that.loadRatings(rows)
-            },
-            fail(err) {
-              console.error('[我的预约] 查询失败:', err)
-              that.setData({ loading: false })
-              wx.showToast({ title: '读取失败', icon: 'none' })
-            }
-          })
-      },
-      fail(err) {
-        console.error('[我的预约] 获取 openid 失败:', err)
-        that.setData({ loading: false })
-        wx.showToast({ title: '身份校验失败', icon: 'none' })
-      }
-    })
-    */
+    
   },
 
-  // 加载已评分记录（mock模式下不再走数据库，保留函数方便后续切回真实接口）
   loadRatings(rows) {
-    /*
-    if (!rows || rows.length === 0) return
-    const that = this
-    const doneItems = rows.filter(item => item.status === 'done')
-    if (doneItems.length === 0) return
-    db.collection('consult_ratings')
-      .where({
-        bookingId: _.in(doneItems.map(item => item._id))
-      })
-      .get({
-        success(res) {
-          const ratedMap = {}
-          ;(res.data || []).forEach(rating => {
-            ratedMap[rating.bookingId] = rating
-          })
-          const list = that.data.list.map(item => ({
-            ...item,
-            canRate: item.status === 'done' && !ratedMap[item._id],
-            rating: ratedMap[item._id] ? {
-              ...ratedMap[item._id],
-              starsText: '⭐'.repeat(ratedMap[item._id].stars)
-            } : null
-          }))
-          that.setData({ list })
-        },
-        fail(err) {
-          console.error('[评分] 加载失败:', err)
-        }
-      })
-    */
+    
   },
 
   // 取消预约
@@ -211,26 +132,7 @@ Page({
             wx.showToast({ title: '已取消预约', icon: 'success' })
           }, 600)
 
-          /* 真实数据库逻辑
-          db.collection('appointments')
-            .doc(id)
-            .update({
-              data: {
-                status: 'cancelled',
-                cancelTime: db.serverDate()
-              },
-              success: () => {
-                wx.hideLoading()
-                wx.showToast({ title: '已取消预约', icon: 'success' })
-                that.load()
-              },
-              fail: (err) => {
-                wx.hideLoading()
-                console.error('[取消预约] 失败:', err)
-                wx.showToast({ title: '取消失败，请重试', icon: 'none' })
-              }
-            })
-          */
+          
         }
       }
     })
@@ -295,29 +197,7 @@ Page({
       that.load()
     }, 600)
 
-    /* 真实数据库逻辑
-    db.collection('consult_ratings')
-      .add({
-        data: {
-          bookingId: item._id,
-          consultantId: item.consultantId || '',
-          consultantName: item.consultantName || '',
-          stars: stars,
-          comment: comment || '',
-          createdAt: db.serverDate()
-        },
-        success: () => {
-          wx.hideLoading()
-          wx.showToast({ title: '感谢您的评价', icon: 'success' })
-          that.load()
-        },
-        fail: (err) => {
-          wx.hideLoading()
-          console.error('[评分] 提交失败:', err)
-          wx.showToast({ title: '评价提交失败', icon: 'none' })
-        }
-      })
-    */
+    
   },
 
   // 查看评分详情

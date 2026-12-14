@@ -1,0 +1,36 @@
+page { background: #f3f8f4; }
+.login-page { min-height: 100vh; box-sizing: border-box; overflow: hidden; padding-bottom: calc(42rpx + env(safe-area-inset-bottom)); background: linear-gradient(180deg, #e7f4e9 0%, #f4f8f4 58%, #f7faf7 100%); }
+.login-hero { position: relative; height: 600rpx; overflow: hidden; border-radius: 0 0 76rpx 76rpx; background: linear-gradient(135deg, #1d706b 0%, #339a78 58%, #83c899 100%); box-shadow: 0 22rpx 50rpx rgba(40,122,92,.15); }
+.hero-orbit { position: absolute; border: 2rpx solid rgba(255,255,255,.13); border-radius: 50%; background: rgba(255,255,255,.07); }
+.orbit-left { width: 270rpx; height: 270rpx; left: -160rpx; bottom: -60rpx; }
+.orbit-right { width: 390rpx; height: 390rpx; right: -135rpx; top: -160rpx; }
+.hero-leaf { position: absolute; color: #dcf5df; opacity: .75; }
+.leaf-left { left: 74rpx; top: 210rpx; font-size: 32rpx; }
+.leaf-right { right: 75rpx; top: 310rpx; font-size: 45rpx; }
+.hero-content { position: relative; z-index: 1; padding: calc(88rpx + env(safe-area-inset-top)) 28rpx 0; text-align: center; color: #fff; }
+.logo-wrap { position: relative; display: flex; align-items: center; justify-content: center; width: 120rpx; height: 120rpx; margin: 0 auto; border-radius: 34rpx; border: 2rpx solid rgba(255,255,255,.42); background: rgba(255,255,255,.18); box-shadow: 0 15rpx 36rpx rgba(19,89,76,.17); }
+.logo-heart { font-size: 78rpx; line-height: 1; }
+.logo-dot { position: absolute; top: 28rpx; right: 25rpx; width: 11rpx; height: 11rpx; border-radius: 50%; background: #e9f7d1; }
+.brand-title { margin-top: 24rpx; font-size: 48rpx; font-weight: 700; letter-spacing: 5rpx; text-shadow: 0 5rpx 12rpx rgba(16,89,69,.15); }
+.brand-description { margin-top: 14rpx; font-size: 23rpx; color: rgba(255,255,255,.87); letter-spacing: 1rpx; }
+.brand-quote { margin-top: 32rpx; font-size: 25rpx; color: #e8f6e8; }
+.login-card { position: relative; z-index: 2; margin: -115rpx 36rpx 0; padding: 38rpx 40rpx 44rpx; border-radius: 34rpx; background: #fff; box-shadow: 0 24rpx 60rpx rgba(47,114,83,.13); }
+.card-ribbon { height: 70rpx; line-height: 70rpx; border-radius: 16rpx; background: linear-gradient(100deg, #287f70, #51af80); color: #fff; text-align: center; font-size: 27rpx; font-weight: 600; letter-spacing: 2rpx; box-shadow: 0 9rpx 19rpx rgba(45,133,98,.18); }
+.ribbon-spark { margin-right: 8rpx; color: #e5f8d9; }
+.card-title { margin-top: 32rpx; color: #2a4d3d; font-size: 32rpx; font-weight: 700; }
+.card-subtitle { margin-top: 8rpx; margin-bottom: 30rpx; color: #95a89b; font-size: 22rpx; }
+.field-label { color: #375b48; font-size: 25rpx; font-weight: 600; margin-bottom: 14rpx; }
+.password-label { margin-top: 29rpx; }
+.field-shell { display: flex; align-items: center; height: 92rpx; padding: 0 22rpx; box-sizing: border-box; border: 2rpx solid #e1eee6; border-radius: 18rpx; background: #f3f8f4; }
+.field-icon { width: 47rpx; flex-shrink: 0; color: #80ad92; font-size: 35rpx; line-height: 1; }
+.lock-icon { font-size: 28rpx; }
+.field-input { flex: 1; height: 88rpx; color: #244736; font-size: 27rpx; }
+.input-placeholder { color: #a5baab; }
+.visibility-toggle { color: #4d9b75; font-size: 22rpx; padding: 16rpx 0 16rpx 12rpx; }
+.login-button { height: 92rpx; line-height: 92rpx; margin-top: 46rpx; border-radius: 19rpx; color: #fff; font-size: 29rpx; font-weight: 700; letter-spacing: 2rpx; background: linear-gradient(100deg, #247d71, #4fb689); box-shadow: 0 13rpx 27rpx rgba(44,139,103,.22); }
+.login-button::after { border: 0; }
+.login-button[disabled] { opacity: .65; }
+.account-note { margin-top: 28rpx; text-align: center; color: #8da596; font-size: 21rpx; }
+.help-note { margin-top: 10rpx; text-align: center; color: #a1afa4; font-size: 21rpx; }
+.page-footer { display: flex; align-items: center; justify-content: center; gap: 16rpx; margin-top: 50rpx; color: #9bb4a1; font-size: 21rpx; }
+.footer-line { width: 30rpx; height: 2rpx; background: #bdd7c2; }

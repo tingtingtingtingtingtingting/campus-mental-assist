@@ -54,6 +54,6 @@
 
   <view class="reply-bar {{InputBottom!=0?'cur':''}}" style="bottom:{{InputBottom}}px">
     <input class="reply-input" id="reply-content" bindinput="bindKeyInput" bindfocus="InputFocus" bindblur="InputBlur" adjust-position="{{false}}" focus="false" maxlength="300" cursor-spacing="10" value="{{content}}" placeholder="写下你的回复吧"/>
-    <button class="reply-btn" bindtap="saveReplay" open-type="getUserInfo">回复</button>
+    <button class="reply-btn" bindtap="saveReplay">回复</button>
   </view>
 </view>

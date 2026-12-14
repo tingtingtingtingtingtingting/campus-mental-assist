@@ -74,7 +74,7 @@
       </view>
 
       <view class="btn-func">
-        <button class="btn" formType="submit" open-type="getUserInfo" disabled="{{uploadingImages}}">{{uploadingImages ? '图片上传中...' : (isEditMode ? '保存修改' : '发布树洞')}}</button>
+        <button class="btn" formType="submit" disabled="{{uploadingImages}}">{{uploadingImages ? '图片上传中...' : (isEditMode ? '保存修改' : '发布树洞')}}</button>
       </view>
     </form>
   </view>

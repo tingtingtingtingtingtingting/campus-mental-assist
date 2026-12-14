@@ -1,5 +1,5 @@
 const app = getApp()
-const db = wx.cloud.database()
+const db = require('../../../../utils/localData')
 const {
   createPaginationState,
   getPaginationQuery,
@@ -105,12 +105,7 @@ Page({
   },
 
   getOpenId() {
-    if (app.globalData.openid) {
-      return Promise.resolve(app.globalData.openid)
-    }
-    return new Promise((resolve) => {
-      resolve("mock_openid_001")
-    })
+    return Promise.resolve(db.currentUserId())
   },
 
   normalizeTopics(list = []) {
@@ -149,42 +144,7 @@ Page({
       })
     }, 500)
 
-    /* ========== 原真实数据库代码，注释 ==========
-    const { skip, limit } = getPaginationQuery(nextPagination)
-
-    this.getOpenId()
-      .then((openid) => db.collection('topic')
-        .where({ _openid: openid })
-        .orderBy('date', 'desc')
-        .skip(skip)
-        .limit(limit)
-        .get())
-      .then((res) => {
-        const normalized = this.normalizeTopics(res.data || [])
-        const topics = mergePageItems(this.data.topics, normalized, isRefresh)
-        const pagination = resolvePaginationState(nextPagination, normalized.length, isRefresh)
-        this.setData({
-          topics,
-          loading: false,
-          pagination
-        })
-      })
-      .catch((e) => {
-        console.error(e)
-        this.setData({
-          loading: false,
-          pagination: {
-            ...nextPagination,
-            loading: false,
-            initialized: true
-          }
-        })
-      })
-      .finally(() => {
-        wx.hideNavigationBarLoading()
-        wx.stopPullDownRefresh()
-      })
-    */
+    
   },
 
   onItemClick(event) {
@@ -223,8 +183,8 @@ Page({
   },
 
   deleteTopic(topicId) {
-    wx.cloud.callFunction({
-      name: 'delete_topic',
+    db.invoke({
+      name: 'deleteTopic',
       data: { topicId },
       success: (res) => {
         if (res.result?.code !== 200) {

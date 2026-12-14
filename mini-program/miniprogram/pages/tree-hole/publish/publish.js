@@ -1,6 +1,5 @@
 var that
-const db = wx.cloud.database()
-const analytics = require('../../../utils/analytics')
+const db = require('../../../utils/localData')
 const userProfile = require('../../../utils/userProfile')
 const { PUBLISH_TAGS } = require('../../../utils/treeHoleOptions')
 
@@ -9,7 +8,6 @@ const ANONYMOUS_NAME = '匿名用户'
 
 Page({
   data: {
-    canIUse: wx.canIUse('button.open-type.getUserInfo'),
     content: '',
     textContent: '',
     imageFiles: [],
@@ -37,7 +35,6 @@ Page({
 
   onLoad: function (options = {}) {
     that = this
-    that.jugdeUserLogin()
     that.loadUserInfo()
     if (options.topicId) {
       this.setData({
@@ -57,9 +54,9 @@ Page({
       }
       that.setData({ recordStatus: '上传语音中…' })
       const path = res.tempFilePath
-      const cloudPath = `treeHole/voice/${Date.now()}_${Math.floor(Math.random() * 10000)}.mp3`
-      wx.cloud.uploadFile({
-        cloudPath,
+      const localPath = `treeHole/voice/${Date.now()}_${Math.floor(Math.random() * 10000)}.mp3`
+      db.uploadFile({
+        localPath,
         filePath: path,
         success: (up) => {
           that.setData({
@@ -197,8 +194,8 @@ Page({
 
   uploadSingleImage(filePath) {
     return new Promise((resolve) => {
-      wx.cloud.uploadFile({
-        cloudPath: this.buildImageCloudPath(filePath),
+      db.uploadFile({
+        localPath: this.buildImageLocalPath(filePath),
         filePath,
         success: (res) => {
           resolve({
@@ -211,7 +208,7 @@ Page({
     })
   },
 
-  buildImageCloudPath(filePath) {
+  buildImageLocalPath(filePath) {
     const ext = (filePath.match(/\.[^.]+$/) || ['.png'])[0]
     return `treeHole/images/${Date.now()}_${Math.floor(Math.random() * 10000)}${ext}`
   },
@@ -235,11 +232,6 @@ Page({
 
     if (this.data.uploadingImages) {
       wx.showToast({ title: '图片仍在上传中', icon: 'none' })
-      return
-    }
-
-    if (!this.data.canIUse) {
-      this.jugdeUserLogin()
       return
     }
 
@@ -287,8 +279,8 @@ Page({
 
   updateTopic(payload) {
     wx.showLoading({ title: '保存中', mask: true })
-    wx.cloud.callFunction({
-      name: 'update_topic',
+    db.invoke({
+      name: 'updateTopic',
       data: {
         topicId: this.data.topicId,
         content: payload.content,
@@ -331,11 +323,6 @@ Page({
         voice_duration_sec: that.data.voiceDurationSec || 0
       },
       success: function() {
-        analytics.log('tree_publish', {
-          hasVoice: !!that.data.voiceFileId,
-          hasImage: payload.images.length > 0,
-          anonymous: !!payload.user.isAnonymous
-        })
         that.saveToHistoryServer(payload)
         that.setData({
           content: '',
@@ -389,22 +376,6 @@ Page({
         voice_duration_sec: that.data.voiceDurationSec || 0
       },
       fail: console.error
-    })
-  },
-
-  jugdeUserLogin: function() {
-    wx.getSetting({
-      success(res) {
-        if (res.authSetting['scope.userInfo']) {
-          wx.getUserInfo({
-            success: function(res) {
-              that.setData({
-                user: res.userInfo
-              })
-            }
-          })
-        }
-      }
     })
   },
 

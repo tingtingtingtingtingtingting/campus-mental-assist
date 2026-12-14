@@ -1,3 +1,4 @@
+const db = require('../../../utils/localData')
 const STORAGE_KEY = 'active_report_history'
 const { MOOD_OPTIONS } = require('../../../utils/treeHoleOptions')
 
@@ -79,7 +80,7 @@ Page({
     todaySubmitted: false,
     loading: true,
     isSubmitting: false,
-    sourceText: '云端记录'
+    sourceText: '本地记录'
   },
 
   onLoad() {
@@ -136,8 +137,8 @@ Page({
       }
     }
 
-    wx.cloud.callFunction({
-      name: 'active_report_list',
+    db.invoke({
+      name: 'listMoodReports',
       data: { limit: 10 },
       success: (res) => {
         const result = res.result || {}
@@ -150,7 +151,7 @@ Page({
         if (rows.length) {
           writeLocalReports(rows)
         }
-        applyRecords(rows.length ? rows : localRecords, rows.length ? '云端记录' : '本地缓存')
+        applyRecords(rows.length ? rows : localRecords, rows.length ? '本地记录' : '本地缓存')
       },
       fail: () => {
         applyRecords(localRecords, '本地缓存')
@@ -209,8 +210,8 @@ Page({
     this.setData({ isSubmitting: true })
     wx.showLoading({ title: '提交中', mask: true })
 
-    wx.cloud.callFunction({
-      name: 'active_report_submit',
+    db.invoke({
+      name: 'saveMoodReport',
       data: payload,
       success: (res) => {
         const result = res.result || {}

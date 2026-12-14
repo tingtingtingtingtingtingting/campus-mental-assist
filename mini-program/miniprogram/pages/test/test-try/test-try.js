@@ -1,6 +1,6 @@
 // pages/test/test-try/test-try.js
 const app = getApp()
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 
 // 模拟题目数据
 const MOCK_QUESTIONS = {
@@ -298,12 +298,12 @@ Page({
       mask: true
     })
     
-    // 尝试从云数据库加载
+    // 尝试从本地数据加载
     db.collection('questions').where({
       scaleId: scaleId
     }).get({
       success: function(res) {
-        console.log('[测评] 云数据库查询成功:', res.data)
+        console.log('[测评] 本地数据查询成功:', res.data)
         
         if (res.data && res.data.length > 0) {
           that.setData({
@@ -324,7 +324,7 @@ Page({
         wx.hideLoading()
       },
       fail: function(err) {
-        console.error('[测评] 云数据库查询失败:', err)
+        console.error('[测评] 本地数据查询失败:', err)
         // 使用模拟数据
         const mockQuestions = MOCK_QUESTIONS[scaleId] || MOCK_QUESTIONS['SAS']
         that.setData({
@@ -530,8 +530,8 @@ Page({
       this.updateTrendData(score)
 
       // ===== 调试日志开始 =====
-      console.log('[DEBUG-H1] 准备尝试保存到云数据库...')
-      this.saveToCloudDB(record)
+      console.log('[DEBUG-H1] 准备尝试保存到本地数据...')
+      this.saveToLocalDB(record)
       // ===== 调试日志结束 =====
     } catch(e) {
       // ===== 调试日志开始 =====
@@ -540,14 +540,14 @@ Page({
     }
   },
 
-  // 保存到云数据库
-  saveToCloudDB: function(record) {
+  // 保存到本地数据
+  saveToLocalDB: function(record) {
     // ===== 调试日志开始 =====
-    console.log('[DEBUG-H3] saveToCloudDB 被调用，record:', JSON.stringify(record))
+    console.log('[DEBUG-H3] saveToLocalDB 被调用，record:', JSON.stringify(record))
     // ===== 调试日志结束 =====
     
-    wx.cloud.callFunction({
-      name: 'login',
+    db.invoke({
+      name: 'currentUser',
       success: function(openRes) {
         const openid = openRes.result?.openid || openRes.result?.openId || ''
         
@@ -560,27 +560,27 @@ Page({
           return
         }
         
-        const db = wx.cloud.database()
+        const db = require('../../../utils/localData')
         
         // ===== 调试日志开始 =====
-        const cloudRecord = {
+        const localRecord = {
           ...record,
           userid: openid
         }
 
-        console.log('[DEBUG-H3] 准备插入云数据库，记录数据:', cloudRecord)
+        console.log('[DEBUG-H3] 准备插入本地数据，记录数据:', localRecord)
         // ===== 调试日志结束 =====
 
         db.collection('mytest').add({
-          data: cloudRecord,
+          data: localRecord,
           success: function(res) {
             // ===== 调试日志开始 =====
-            console.log('[DEBUG-H3] 云数据库插入成功，_id:', res._id)
+            console.log('[DEBUG-H3] 本地数据插入成功，_id:', res._id)
             // ===== 调试日志结束 =====
           },
           fail: function(err) {
             // ===== 调试日志开始 =====
-            console.error('[DEBUG-H3] 云数据库插入失败:', err)
+            console.error('[DEBUG-H3] 本地数据插入失败:', err)
             console.error('  - errCode:', err.errCode)
             console.error('  - errMsg:', err.errMsg)
             // ===== 调试日志结束 =====
@@ -589,7 +589,7 @@ Page({
       },
       fail: function(err) {
         // ===== 调试日志开始 =====
-        console.error('[DEBUG-H3] login 云函数调用失败:', err)
+        console.error('[DEBUG-H3] login 本地操作调用失败:', err)
         // ===== 调试日志结束 =====
       }
     })

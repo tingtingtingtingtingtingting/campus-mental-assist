@@ -1,8 +1,8 @@
 // pages/test/home/home.js
 const app = getApp()
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 
-// 模拟量表数据（当云数据库无数据时使用）
+// 模拟量表数据（当本地数据无数据时使用）
 const MOCK_SCALES = [
   {
     _id: 'scale_sas',
@@ -166,12 +166,12 @@ Page({
   loadScales: function() {
     const that = this
     
-    // 先尝试从云数据库加载
+    // 先尝试从本地数据加载
     db.collection('scales').where({
       status: 1
     }).get({
       success: function(res) {
-        console.log('[量表列表] 云数据库查询成功:', res.data)
+        console.log('[量表列表] 本地数据查询成功:', res.data)
         
         if (res.data && res.data.length > 0) {
           that.setData({
@@ -181,7 +181,7 @@ Page({
           })
         } else {
           // 使用模拟数据
-          console.log('[量表列表] 云数据库无数据，使用模拟数据')
+          console.log('[量表列表] 本地数据无数据，使用模拟数据')
           that.setData({
             scales: MOCK_SCALES,
             filteredScales: MOCK_SCALES,
@@ -193,7 +193,7 @@ Page({
         wx.hideLoading()
       },
       fail: function(err) {
-        console.error('[量表列表] 云数据库查询失败:', err)
+        console.error('[量表列表] 本地数据查询失败:', err)
         // 使用模拟数据
         that.setData({
           scales: MOCK_SCALES,

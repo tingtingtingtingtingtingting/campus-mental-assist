@@ -1,8 +1,7 @@
 // miniprogram/pages/post/postArticleDetail/postArticleDetail.js
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 const app = getApp()
 const towxml = require('../../../towxml/index')
-const analytics = require('../../../utils/analytics')
 Page({
 
   /**
@@ -44,7 +43,6 @@ Page({
             wx.showToast({ title: '文章不存在', icon: 'none' })
             return
           }
-          analytics.log('article_open', { tag: _article.tag || '', id: _article._id })
           try {
             const tag = _article.tag
             if (tag) {
@@ -72,7 +70,7 @@ Page({
             return
           }
 
-          wx.cloud.getTempFileURL({
+          db.getTempFileURL({
             fileList: [fileId],
             success: function (urlRes) {
               const u = urlRes.fileList && urlRes.fileList[0] && urlRes.fileList[0].tempFileURL

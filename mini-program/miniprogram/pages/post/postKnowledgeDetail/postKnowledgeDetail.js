@@ -1,5 +1,5 @@
 // pages/post/postKnowledgeDetail/postKnowledgeDetail.js
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 const app = getApp()
 
 const LIKED_KEY = 'likedArticles'
@@ -56,7 +56,7 @@ Page({
     commentInput: '',
     commentLoading: false,
     scrollTop: 0,
-    useCloudData: true,
+    useLocalData: true,
     likeLoading: false,
     collectLoading: false,
     viewCountTracked: false
@@ -93,14 +93,14 @@ Page({
     console.log('【加载文章】开始加载文章详情，ID:', articleId)
     this.setData({ loading: true, showSkeleton: true })
 
-    if (!this.data.useCloudData) {
+    if (!this.data.useLocalData) {
       this.loadMockArticleDetail(articleId)
       return
     }
 
     this.fetchArticleFromCollections(articleId)
       .then(({ article, source }) => {
-        console.log('【详情页】文章加载成功:', { articleId, source, cloudId: article._id })
+        console.log('【详情页】文章加载成功:', { articleId, source, localId: article._id })
         const displayArticle = buildDisplayArticle(article)
 
         this.setData({
@@ -122,7 +122,7 @@ Page({
         this.updateViewCount(articleId)
       })
       .catch(err => {
-        console.error('【加载文章失败】云数据库查询错误:', err)
+        console.error('【加载文章失败】本地数据查询错误:', err)
         this.loadMockArticleDetail(articleId)
       })
   },
@@ -134,13 +134,13 @@ Page({
           return Promise.reject(new Error('ARTICLE_NOT_FOUND'))
         }
         return {
-          article: this.normalizeCloudArticle(res.data),
+          article: this.normalizeLocalArticle(res.data),
           source: 'knowledge'
         }
       })
   },
 
-  normalizeCloudArticle(article) {
+  normalizeLocalArticle(article) {
     return {
       ...article,
       coverImage: article.coverImage || article.img || '',
@@ -167,8 +167,8 @@ Page({
       return Promise.resolve(app.globalData.openid)
     }
     return new Promise((resolve, reject) => {
-      wx.cloud.callFunction({
-        name: 'login',
+      db.invoke({
+        name: 'currentUser',
         success: (res) => {
           const openid = res.result?.openid || res.result?.openId || ''
           if (!openid) {
@@ -200,7 +200,7 @@ Page({
       isCollected: fallbackCollected
     })
 
-    if (!this.data.useCloudData || this.data.articleSource === 'mock') {
+    if (!this.data.useLocalData || this.data.articleSource === 'mock') {
       return
     }
 
@@ -232,14 +232,14 @@ Page({
 
   refreshArticleCounters(articleId) {
     const source = this.data.articleSource
-    if (!this.data.useCloudData || !source || source === 'mock') {
+    if (!this.data.useLocalData || !source || source === 'mock') {
       return Promise.resolve()
     }
 
     return db.collection(source).doc(articleId).get()
       .then(res => {
         if (!res.data) return
-        const article = this.normalizeCloudArticle(res.data)
+        const article = this.normalizeLocalArticle(res.data)
         this.setData({
           likeCount: article.likeCount || 0,
           collectCount: article.collectCount || 0,
@@ -314,7 +314,7 @@ Page({
   loadRelatedArticles(category, currentId, source) {
     console.log('【加载推荐】分类:', category, '当前文章ID:', currentId)
 
-    if (!this.data.useCloudData || source === 'mock') {
+    if (!this.data.useLocalData || source === 'mock') {
       this.loadMockRelatedArticles(category, currentId)
       return
     }
@@ -327,11 +327,11 @@ Page({
       .limit(5)
       .get()
       .then(res => {
-        const relatedArticles = (res.data || []).map(item => this.normalizeCloudArticle(item))
+        const relatedArticles = (res.data || []).map(item => this.normalizeLocalArticle(item))
         this.setData({ relatedArticles })
       })
       .catch(err => {
-        console.error('【加载推荐失败】云数据库查询错误:', err)
+        console.error('【加载推荐失败】本地数据查询错误:', err)
         this.loadMockRelatedArticles(category, currentId)
       })
   },
@@ -357,7 +357,7 @@ Page({
     })
 
     const source = this.data.articleSource
-    if (!this.data.useCloudData || !source || source === 'mock') {
+    if (!this.data.useLocalData || !source || source === 'mock') {
       return
     }
 
@@ -378,7 +378,7 @@ Page({
     const localComments = this.loadLocalComments(articleId)
     this.setData({ comments: localComments })
 
-    if (!this.data.useCloudData) return
+    if (!this.data.useLocalData) return
 
     db.collection('knowledge_comments')
       .where({ articleId })
@@ -386,13 +386,13 @@ Page({
       .limit(50)
       .get()
       .then(res => {
-        const cloudComments = (res.data || []).map(item => ({
+        const localComments = (res.data || []).map(item => ({
           ...item,
           timeText: this.formatCommentTime(item.createdAt)
         }))
-        const mergedComments = [...cloudComments]
+        const mergedComments = [...localComments]
         localComments.forEach(localItem => {
-          if (!mergedComments.some(cloudItem => cloudItem.localId && cloudItem.localId === localItem.localId)) {
+          if (!mergedComments.some(localItem => localItem.localId && localItem.localId === localItem.localId)) {
             mergedComments.push(localItem)
           }
         })
@@ -458,8 +458,8 @@ Page({
     })
     this.saveLocalComments(this.data.articleId, nextComments)
 
-    wx.cloud.callFunction({
-      name: 'login',
+    db.invoke({
+      name: 'currentUser',
       success: (openRes) => {
         const openid = openRes.result?.openid || openRes.result?.openId || ''
         db.collection('knowledge_comments').add({
@@ -505,7 +505,7 @@ Page({
       'article.likeCount': nextCount
     })
 
-    this.syncLikeToCloud(articleId, nextLiked)
+    this.syncLikeToLocal(articleId, nextLiked)
       .then(() => {
         this.syncStoredToggle(LIKED_KEY, articleId, nextLiked)
         wx.showToast({ title: nextLiked ? '点赞成功' : '已取消点赞', icon: nextLiked ? 'success' : 'none' })
@@ -540,7 +540,7 @@ Page({
       'article.collectCount': nextCount
     })
 
-    this.syncCollectToCloud(articleId, nextCollected, article)
+    this.syncCollectToLocal(articleId, nextCollected, article)
       .then(() => {
         this.syncStoredToggle(COLLECTED_KEY, articleId, nextCollected)
         wx.showToast({ title: nextCollected ? '收藏成功' : '已取消收藏', icon: nextCollected ? 'success' : 'none' })
@@ -563,8 +563,8 @@ Page({
   syncArticleCounter(field, delta) {
     const source = this.data.articleSource
     const articleId = this.data.articleId
-    if (!this.data.useCloudData || !source || source === 'mock') {
-      console.warn('跳过计数同步:', { field, delta, source, articleId, useCloudData: this.data.useCloudData })
+    if (!this.data.useLocalData || !source || source === 'mock') {
+      console.warn('跳过计数同步:', { field, delta, source, articleId, useLocalData: this.data.useLocalData })
       return Promise.resolve()
     }
     console.log('开始同步文章计数:', { source, articleId, field, delta })
@@ -581,10 +581,10 @@ Page({
     })
   },
 
-  syncLikeToCloud(articleId, isLike) {
+  syncLikeToLocal(articleId, isLike) {
     return this.syncArticleCounter('likeCount', isLike ? 1 : -1)
       .then(() => {
-        if (!this.data.useCloudData) {
+        if (!this.data.useLocalData) {
           return
         }
         return this.getOpenId().then(openid => {
@@ -610,10 +610,10 @@ Page({
       })
   },
 
-  syncCollectToCloud(articleId, isCollect, article) {
+  syncCollectToLocal(articleId, isCollect, article) {
     return this.syncArticleCounter('collectCount', isCollect ? 1 : -1)
       .then(() => {
-        if (!this.data.useCloudData) {
+        if (!this.data.useLocalData) {
           return
         }
         return this.getOpenId().then(openid => {

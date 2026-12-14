@@ -1,10 +1,8 @@
 // miniprogram/pages/mine/advance/advance.js
-const db = wx.cloud.database()
-const analytics = require('../../../utils/analytics')
+const db = require('../../../utils/localData')
 
 Page({
   data: {
-    canIUse: wx.canIUse('button.open-type.getUserInfo'),
     title: '',
     content: '',
     user: {}
@@ -36,8 +34,8 @@ Page({
   saveDataToServer: function () {
     const that = this
     wx.showLoading({ title: '提交中', mask: true })
-    wx.cloud.callFunction({
-      name: 'login',
+    db.invoke({
+      name: 'currentUser',
       success(openRes) {
         const r = openRes.result || {}
         const openid = r.openid || r.openId || ''
@@ -50,12 +48,11 @@ Page({
               createdAt: db.serverDate()
             },
             success() {
-              analytics.log('feedback_submit', {})
               that.showTipAndSwitchTab()
             },
             fail(err) {
               console.error(err)
-              wx.showToast({ title: '提交失败，请检查数据库权限', icon: 'none', duration: 3000 })
+              wx.showToast({ title: '保存失败，请稍后重试', icon: 'none', duration: 3000 })
             },
             complete() {
               wx.hideLoading()
@@ -79,22 +76,4 @@ Page({
     }, 1200)
   },
 
-  onLoad: function () {
-    this.jugdeUserLogin()
-  },
-
-  jugdeUserLogin: function () {
-    const that = this
-    wx.getSetting({
-      success(res) {
-        if (res.authSetting['scope.userInfo']) {
-          wx.getUserInfo({
-            success: function (res) {
-              that.setData({ user: res.userInfo })
-            }
-          })
-        }
-      }
-    })
-  }
 })

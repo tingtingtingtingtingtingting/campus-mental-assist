@@ -1,7 +1,6 @@
 // pages/post/post.js
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 const app = getApp()
-const analytics = require('../../../utils/analytics')
 const userProfile = require('../../../utils/userProfile')
 
 const PRIVACY_STORAGE_KEY = 'xinqing_campus_privacy_v1'
@@ -10,7 +9,7 @@ const PRIVACY_MODAL = {
   title: '隐私与用户协议摘要',
   content:
     '「心晴校园」用于校园心理健康科普、自助测评、匿名倾诉与 AI 情绪疏导等非医疗场景。\n\n' +
-    '您提交的内容将按微信云开发安全规范存储，用于提供服务与产品改进；AI 与测评结果不构成医学诊断。\n\n' +
+    '当前记录仅保存在本机；接入服务端后会在使用前说明数据处理方式。AI 与测评结果不构成医学诊断。\n\n' +
     '遇危机时请优先联系身边人、校心理中心或急救电话（110/120）。\n\n' +
     '点击「同意并继续」表示您已阅读并理解上述说明。',
   confirmText: '同意并继续',
@@ -51,7 +50,7 @@ Page({
       title: '心理百科',
       name: 'Article',
       discription: '心晴驿站心理科普',
-      img: 'cloud://a-1007-d9gnmp4sr92f08284/post_home_image/文章功能图片.jpg',
+      img: '/images/logo.png',
       icon: 'vipcard',
       url: '/pages/post/postKnowledge/postKnowledge'
     },
@@ -59,7 +58,7 @@ Page({
       title: 'AI咨询',
       name: 'AIConsultation',
       discription: '陪你梳理情绪与压力感受',
-      img: 'cloud://a-1007-d9gnmp4sr92f08284/post_home_image/音乐功能图片.JPG',
+      img: '/images/logo.png',
       icon: 'newsfill',
       url: '/pages/ai-consult/home/home'
     },
@@ -67,7 +66,7 @@ Page({
       title: '心理测评',
       name: 'Test',
       discription: '专业心理测试',
-      img: 'cloud://a-1007-d9gnmp4sr92f08284/post_home_image/知识功能图片.jpg',
+      img: '/images/logo.png',
       icon: 'list',
       url: '/pages/test/home/home'
     },
@@ -75,7 +74,7 @@ Page({
       title: '咨询预约',
       name: 'Consult',
       discription: '心理咨询预约与咨询师介绍',
-      img: 'cloud://a-1007-d9gnmp4sr92f08284/post_home_image/音乐功能图片.JPG',
+      img: '/images/logo.png',
       icon: 'peoplefill',
       url: '/pages/consult/consult'
     },
@@ -83,7 +82,7 @@ Page({
       title: '树洞',
       name: 'TreeHole',
       discription: '匿名倾诉空间',
-      img: 'cloud://a-1007-d9gnmp4sr92f08284/post_home_image/疗法功能图片.jpg',
+      img: '/images/logo.png',
       icon: 'search',
       url: '/pages/tree-hole/home/home'
     }
@@ -236,7 +235,6 @@ Page({
    */
   onShow: function () {
     this.maybeShowPrivacyNotice()
-    analytics.logPageViewOnce('post_home')
   },
 
   /**

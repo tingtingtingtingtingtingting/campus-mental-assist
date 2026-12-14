@@ -1,5 +1,6 @@
+const db = require('../../../utils/localData')
 var that
-// const db = wx.cloud.database()  // 云开发已过期，暂时注释;
+
 const app = getApp()
 const userProfile = require('../../../utils/userProfile')
 
@@ -45,8 +46,8 @@ Page({
       this.setData({ currentOpenid: app.globalData.openid })
       return
     }
-    wx.cloud.callFunction({
-      name: 'login',
+    db.invoke({
+      name: 'currentUser',
       success: (res) => {
         const openid = res.result?.openid || res.result?.openId || ''
         if (!openid) return

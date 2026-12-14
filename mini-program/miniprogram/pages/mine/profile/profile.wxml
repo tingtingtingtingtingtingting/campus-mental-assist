@@ -1,0 +1,34 @@
+<view class="edit-page">
+  <view class="edit-hero">
+    <view class="hero-orb orb-one"></view>
+    <view class="hero-orb orb-two"></view>
+    <view class="hero-kicker">PERSONAL PROFILE</view>
+    <view class="hero-title">让我们认识你</view>
+    <view class="hero-subtitle">选择喜欢的头像和昵称，装点你的心晴空间</view>
+  </view>
+
+  <view class="edit-card">
+    <view class="avatar-title">个人头像</view>
+    <button class="avatar-button" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+      <image class="avatar-image" src="{{avatarUrl}}" mode="aspectFill"></image>
+      <view class="avatar-edit">✎</view>
+    </button>
+    <view class="avatar-tip">点击头像更换</view>
+
+    <view class="form-label">昵称</view>
+    <view class="form-field">
+      <text class="field-symbol">✦</text>
+      <input type="nickname" value="{{nickname}}" bindinput="onNicknameInput" placeholder="请输入你喜欢的昵称" placeholder-class="placeholder" maxlength="20" />
+    </view>
+
+    <view class="form-label account-label">学生账号</view>
+    <view class="form-field readonly-field">
+      <text class="field-symbol">○</text>
+      <text class="account-text">{{account}}</text>
+      <text class="readonly-tag">不可修改</text>
+    </view>
+
+    <button class="save-button" bindtap="saveProfile">保存个人信息</button>
+    <view class="save-note">当前头像和昵称保存在本机</view>
+  </view>
+</view>

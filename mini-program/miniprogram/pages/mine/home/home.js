@@ -1,17 +1,16 @@
 // pages/mine/mine.js
 var app = getApp()
 const userProfile = require('../../../utils/userProfile')
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
+const { listSummaries } = require('../../../utils/sessionSummaries')
+const auth = require('../../../utils/auth')
 
 Page({
   data: {
-    userLogoSrc: "../../../images/logo.png",
     userInfo: {},
-    backgroundImageUrl: '',
-    hasUserInfo: false,
-    canIUseGetUserProfile: false,
-    avatarUrl: 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0',
+    avatarUrl: '/images/icons/avatar.png',
     nickname: '',
+    account: '',
     // 数据统计
     stats: {
       assessmentCount: 0,
@@ -21,34 +20,22 @@ Page({
     },
     // 心理健康状态
     mentalStatus: {
-      level: 'good',
-      label: '良好'
+      level: 'neutral',
+      label: '待评估'
     },
     latestAssessment: '暂无',
     // 订阅通知设置
     subscriptionEnabled: true
   },
 
-  // 获取背景图片URL
-  getBackgroundImageUrl: function() {
-    wx.cloud.getTempFileURL({
-      fileList: ['cloud://a-1007-d9gnmp4sr92f08284/mine-background/用户背景.jpg'],
-      success: res => {
-        this.setData({ backgroundImageUrl: res.fileList[0].tempFileURL });
-      },
-      fail: err => console.error('获取图片失败', err)
-    });
-  },
-
   // 获取用户统计数据
   async getUserStats() {
     try {
       const openid = await this.getOpenId()
-      const [assessmentRes, treeHoleRes, consultRes, aiChatRes] = await Promise.all([
+      const [assessmentRes, treeHoleRes, consultRes] = await Promise.all([
         db.collection('mytest').where({ userid: openid }).count(),
         db.collection('topic').where({ _openid: openid, hidden: db.command.neq(true) }).count(),
-        db.collection('appointments').where({ openid }).count(),
-        db.collection('ai_session_digest').where({ openid }).count()
+        db.collection('appointments').where({ openid }).count()
       ])
 
       this.setData({
@@ -56,7 +43,7 @@ Page({
           assessmentCount: assessmentRes.total || 0,
           treeHoleCount: treeHoleRes.total || 0,
           consultCount: consultRes.total || 0,
-          aiChatCount: aiChatRes.total || 0
+          aiChatCount: listSummaries().length
         }
       })
     } catch (error) {
@@ -85,6 +72,8 @@ Page({
             scaleName: latest.q_name
           })
         })
+      } else {
+        this.setData({ latestAssessment: '暂无测评记录', mentalStatus: { level: 'neutral', label: '待评估' } })
       }
     } catch (error) {
       console.error('获取最近测评失败:', error)
@@ -118,8 +107,8 @@ Page({
     }
 
     return new Promise((resolve, reject) => {
-      wx.cloud.callFunction({
-        name: 'login',
+      db.invoke({
+        name: 'currentUser',
         success: (res) => {
           const openid = res.result?.openid || res.result?.openId || ''
           if (!openid) {
@@ -137,54 +126,25 @@ Page({
 
   // 生命周期函数--监听页面加载
   onLoad: function(options) {
-    this.getBackgroundImageUrl();
     this.loadUserInfo();
     userProfile.syncFromLocal();
     
-    if (wx.getUserProfile) {
-      this.setData({ canIUseGetUserProfile: true })
-    }
-
     // 加载订阅设置
     this.loadSubscriptionSetting()
   },
 
   // 生命周期函数--监听页面显示
   onShow: function() {
+    const session = auth.getSession()
+    if (!session) {
+      wx.reLaunch({ url: '/pages/auth/login/login' })
+      return
+    }
+    this.setData({ account: session.account })
+    this.loadUserInfo()
     userProfile.syncFromLocal();
     this.getUserStats()
     this.getLatestAssessment()
-  },
-
-  getUserProfile(e) {
-    wx.getUserProfile({
-      desc: '用于完善会员资料',
-      success: (res) => {
-        this.setData({ userInfo: res.userInfo, hasUserInfo: true })
-        this.saveUserInfo()
-      }
-    })
-  },
-
-  getUserInfo(e) {
-    this.setData({ userInfo: e.detail.userInfo, hasUserInfo: true })
-  },
-
-  onChooseAvatar(e) {
-    const { avatarUrl } = e.detail
-    this.setData({ avatarUrl, 'userInfo.avatarUrl': avatarUrl })
-    this.saveUserInfo()
-    userProfile.syncProfile({ nickName: this.data.nickname, avatarUrl })
-  },
-
-  onNicknameInput(e) {
-    this.setData({ nickname: e.detail.value, 'userInfo.nickName': e.detail.value })
-  },
-
-  onNicknameBlur(e) {
-    this.setData({ nickname: e.detail.value, 'userInfo.nickName': e.detail.value })
-    this.saveUserInfo()
-    userProfile.syncProfile({ nickName: this.data.nickname, avatarUrl: this.data.avatarUrl })
   },
 
   loadUserInfo() {
@@ -192,24 +152,13 @@ Page({
       const savedAvatarUrl = wx.getStorageSync('userAvatarUrl')
       const savedNickname = wx.getStorageSync('userNickname')
       
-      if (savedAvatarUrl) {
-        this.setData({ avatarUrl: savedAvatarUrl, 'userInfo.avatarUrl': savedAvatarUrl })
-      }
-      
-      if (savedNickname) {
-        this.setData({ nickname: savedNickname, 'userInfo.nickName': savedNickname })
-      }
+      this.setData({
+        avatarUrl: savedAvatarUrl || '/images/icons/avatar.png',
+        nickname: savedNickname || '',
+        userInfo: { avatarUrl: savedAvatarUrl || '', nickName: savedNickname || '' }
+      })
     } catch (error) {
       console.error('加载用户信息失败:', error)
-    }
-  },
-
-  saveUserInfo() {
-    try {
-      wx.setStorageSync('userAvatarUrl', this.data.avatarUrl)
-      wx.setStorageSync('userNickname', this.data.nickname)
-    } catch (error) {
-      console.error('保存用户信息失败:', error)
     }
   },
 
@@ -261,6 +210,21 @@ Page({
     })
   },
 
+  logout() {
+    wx.showModal({
+      title: '退出登录',
+      content: '当前数据仅保存在本机。退出后会清除本机记录，确定退出吗？',
+      confirmText: '退出',
+      success: (result) => {
+        if (!result.confirm) return
+        wx.clearStorageSync()
+        app.globalData.userInfo = { nickName: '', avatarUrl: '' }
+        app.globalData.openid = ''
+        wx.reLaunch({ url: '/pages/auth/login/login' })
+      }
+    })
+  },
+
   goToAssessmentHistory() {
     wx.navigateTo({ url: '/pages/test/history/history' })
   },
@@ -276,6 +240,14 @@ Page({
   // 跳转到心理健康状态页面
   goToMentalStatus() {
     wx.navigateTo({ url: '/pages/test/history/history' })
+  },
+
+  goToProfile() {
+    wx.navigateTo({ url: '/pages/mine/profile/profile' })
+  },
+
+  goToPassword() {
+    wx.navigateTo({ url: '/pages/mine/password/password' })
   },
 
   onPullDownRefresh: function() {

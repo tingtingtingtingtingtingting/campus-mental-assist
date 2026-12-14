@@ -1,5 +1,5 @@
 const app = getApp()
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 const dbCommand = db.command
 const { MOOD_OPTIONS, EMOTION_TAGS, getMoodEmoji, getTagEmoji } = require('../../../utils/treeHoleOptions')
 const {
@@ -95,9 +95,7 @@ Page({
   },
 
   onLoad() {
-    const env = (app.globalData && app.globalData.cloudEnv) || require('../../../config/env').CLOUD_ENV
-    wx.cloud.init({ env, traceUser: true })
-
+    
     try {
       const todayMood = wx.getStorageSync('todayMood') || {}
       const today = new Date().toISOString().split('T')[0]

@@ -1,5 +1,5 @@
 // miniprogram/pages/post/post_article/post-article.js
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 const _ = db.command
 Page({
   filterTag: '',

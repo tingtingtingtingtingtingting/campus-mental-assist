@@ -1,6 +1,7 @@
+const db = require('../../../utils/localData')
 var that
 const app = getApp()
-// const db = wx.cloud.database()  // 云开发已过期，暂时注释;
+
 const userProfile = require('../../../utils/userProfile')
 
 // ========== 你的模拟数据，适配树洞详情页结构 ==========
@@ -86,7 +87,7 @@ Page({
     }
 
     // ===================== 模拟数据分支（预览用） =====================
-    // 构造页面需要的 topic 对象，和云数据库返回结构对齐
+    // 构造页面需要的 topic 对象，和本地数据返回结构对齐
     const mockTopic = {
       _openid: "mock_owner_openid",
       date: Date.now(), // 时间戳，你原有“xx分钟前”计算逻辑直接复用
@@ -158,104 +159,8 @@ Page({
       replays: mockReplays
     })
 
-    // ===================== 下面是原来云数据库代码，暂时注释 =====================
-    /*
-    // 获取话题信息
-    db.collection('topic').doc(that.data.id).get({
-      success: function(res) {
-        var tem = res.data;
-        if (!tem || tem.hidden) {
-          wx.showToast({ title: '内容已下架', icon: 'none' })
-          setTimeout(function () {
-            wx.navigateBack({ delta: 1 })
-          }, 1500)
-          return
-        }
-        var minute = 1 * 60;
-        var hour = minute * 60;
-        var day = hour * 24;
-        var halfamonth = day * 15;
-        var month = day * 30;
-        var year = month * 12;
-
-        var date = tem.date / 1000;
-        var now = new Date().getTime() / 1000;
-        var diffValue = now - date;
-        console.log(diffValue)
-        console.log(month)
-        var yearC = diffValue / year;
-        var monthC = diffValue / month;
-        var weekC = diffValue / (7 * day);
-        var dayC = diffValue / day;
-        var hourC = diffValue / hour;
-        var minC = diffValue / minute;
-
-        if (yearC >= 1) {
-          console.log(yearC)
-          tem.date = "" + parseInt(yearC) + "年前";
-        }
-        else if (monthC >= 1) {
-          console.log(monthC)
-          tem.date = "" + parseInt(monthC) + "月前";
-        }
-        else if (weekC >= 1) {
-          tem.date = "" + parseInt(weekC) + "周前";
-        }
-        else if (dayC >= 1) {
-          tem.date = "" + parseInt(dayC) + "天前";
-        }
-        else if (hourC >= 1) {
-          tem.date = "" + parseInt(hourC) + "小时前";
-        }
-        else if (minC >= 1) {
-          tem.date = "" + parseInt(minC) + "分钟前";
-        } else {
-          tem.date = "刚刚";
-        }
-
-        that.data.topic = tem;
-        console.log("************************" + tem)
-        that.setData({
-          topic: that.data.topic,
-          canManageTopic: !!that.data.currentOpenid && that.data.topic._openid === that.data.currentOpenid
-        })
-        if (tem.voice_file_id) {
-          wx.cloud.getTempFileURL({
-            fileList: [tem.voice_file_id],
-            success(r) {
-              const u = r.fileList && r.fileList[0] && r.fileList[0].tempFileURL
-              if (u) {
-                that.setData({
-                  voicePlayUrl: u,
-                  voiceDurationSec: tem.voice_duration_sec || 0
-                })
-              }
-            }
-          })
-        }
-      }
-    })
-
-    // 获取收藏情况
-    db.collection('collect')
-      .where({
-        _openid: that.data.openid,
-        topicId: that.data.id
-      })
-      .get({
-        success: function(res) {
-          if (res.data.length > 0) {
-            that.refreshLikeIcon(true)
-          } else {
-            that.refreshLikeIcon(false)
-          }
-        },
-        fail: console.error
-      })
-
-    // 获取回复列表
-    that.getReplay()
-    */
+    // ===================== 下面是原来本地数据代码，暂时注释 =====================
+    
   },
 
   onShow: function() {
@@ -276,8 +181,8 @@ Page({
       this.setData({ currentOpenid: app.globalData.openid })
       return
     }
-    wx.cloud.callFunction({
-      name: 'login',
+    db.invoke({
+      name: 'currentUser',
       success: (res) => {
         const openid = res.result?.openid || res.result?.openId || ''
         if (!openid) return
@@ -444,8 +349,8 @@ Page({
   },
 
   deleteTopic() {
-    wx.cloud.callFunction({
-      name: 'delete_topic',
+    db.invoke({
+      name: 'deleteTopic',
       data: { topicId: this.data.id },
       success: (res) => {
         if (res.result?.code !== 200) {
@@ -477,8 +382,8 @@ Page({
   },
 
   deleteReplay(replayId) {
-    wx.cloud.callFunction({
-      name: 'delete_replay',
+    db.invoke({
+      name: 'deleteReply',
       data: { replayId },
       success: (res) => {
         if (res.result?.code !== 200) {

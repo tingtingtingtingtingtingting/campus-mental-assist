@@ -1,4 +1,4 @@
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 const {
   createPaginationState,
   getPaginationQuery,
@@ -46,7 +46,7 @@ Page({
     loading: true,
     records: [],
     trend: [],
-    sourceText: '云端记录',
+    sourceText: '本地记录',
     pagination: createPaginationState(10)
   },
 
@@ -57,8 +57,8 @@ Page({
 
   getOpenId() {
     return new Promise((resolve, reject) => {
-      wx.cloud.callFunction({
-        name: 'login',
+      db.invoke({
+        name: 'currentUser',
         success: (res) => {
           const r = res.result || {}
           const openid = r.openid || r.openId || ''
@@ -121,14 +121,14 @@ Page({
         const normalized = (res.data || []).map((row, index) => normalizeRecord(row, index))
         if (normalized.length || this.data.records.length) {
           wx.setStorageSync('test_history', JSON.stringify(isRefresh ? normalized : this.data.records.concat(normalized)))
-          this.useRecords(normalized, '云端记录', isRefresh, nextPagination)
+          this.useRecords(normalized, '本地记录', isRefresh, nextPagination)
           return
         }
 
         const localBatch = isRefresh
           ? this.localRecords.slice(0, nextPagination.pageSize)
           : this.localRecords.slice(skip, skip + limit)
-        this.useRecords(localBatch, this.localRecords.length ? '本地缓存' : '云端记录', isRefresh, nextPagination)
+        this.useRecords(localBatch, this.localRecords.length ? '本地缓存' : '本地记录', isRefresh, nextPagination)
       })
       .catch((err) => {
         console.error('加载测评记录失败:', err)

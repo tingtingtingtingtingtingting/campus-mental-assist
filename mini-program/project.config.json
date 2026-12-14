@@ -43,7 +43,7 @@
     "swc": false,
     "disableSWC": true
   },
-  "appid": "touristappid",
+  "appid": "wx0326891c865fe053",
   "projectname": "campus-mental-assist-mini-program",
   "libVersion": "3.15.2",
   "condition": {
@@ -60,13 +60,7 @@
       "list": []
     },
     "miniprogram": {
-      "list": [
-        {
-          "id": -1,
-          "name": "db guide",
-          "pathName": "pages/databaseGuide/databaseGuide"
-        }
-      ]
+      "list": []
     }
   },
   "compileType": "miniprogram",

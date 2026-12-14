@@ -1,0 +1,39 @@
+<view class="login-page">
+  <view class="login-hero">
+    <view class="hero-orbit orbit-left"></view>
+    <view class="hero-orbit orbit-right"></view>
+    <view class="hero-leaf leaf-left">✦</view>
+    <view class="hero-leaf leaf-right">✧</view>
+    <view class="hero-content">
+      <view class="logo-wrap"><view class="logo-heart">♡</view><view class="logo-dot"></view></view>
+      <view class="brand-title">心晴驿站</view>
+      <view class="brand-description">多模态情绪陪伴 · 校园心理支持</view>
+      <view class="brand-quote">让每一种心情，都有被倾听的地方</view>
+    </view>
+  </view>
+
+  <view class="login-card">
+    <view class="card-ribbon"><text class="ribbon-spark">✦</text> 学生账号登录</view>
+    <view class="card-title">欢迎来到心晴空间</view>
+    <view class="card-subtitle">在这里，慢慢说，也有人认真听</view>
+
+    <view class="field-label">账号</view>
+    <view class="field-shell">
+      <view class="field-icon">○</view>
+      <input class="field-input" value="{{account}}" bindinput="onAccountInput" placeholder="请输入学生账号" placeholder-class="input-placeholder" maxlength="40" confirm-type="next" />
+    </view>
+
+    <view class="field-label password-label">密码</view>
+    <view class="field-shell">
+      <view class="field-icon lock-icon">✦</view>
+      <input class="field-input" value="{{password}}" bindinput="onPasswordInput" placeholder="请输入密码" placeholder-class="input-placeholder" password="{{!passwordVisible}}" maxlength="64" confirm-type="done" bindconfirm="submitLogin" />
+      <text class="visibility-toggle" bindtap="togglePasswordVisible">{{passwordVisible ? '隐藏' : '显示'}}</text>
+    </view>
+
+    <button class="login-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitLogin">立即登录</button>
+    <view class="account-note">首次登录请使用学校提供的账号</view>
+    <view class="help-note">忘记密码？请联系学校管理员重置</view>
+  </view>
+
+  <view class="page-footer"><text class="footer-line"></text>愿你的每一次表达，都被温柔回应<text class="footer-line"></text></view>
+</view>

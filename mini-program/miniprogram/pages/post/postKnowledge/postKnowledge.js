@@ -1,5 +1,5 @@
 // pages/post/postKnowledge/postKnowledge.js
-const db = wx.cloud.database()
+const db = require('../../../utils/localData')
 const app = getApp()
 
 // 分类配置（一级分类）
@@ -121,7 +121,8 @@ Page({
       .limit(5)
       .get()
       .then(res => {
-        const recommendList = (res.data || []).map(item => this.normalizeArticle(item)).slice(0, 5)
+        const source = (res.data || []).length ? res.data : this.getMockRecommendData()
+        const recommendList = source.map(item => this.normalizeArticle(item)).slice(0, 5)
         this.setData({ recommendList })
       })
       .catch(err => {
@@ -172,10 +173,15 @@ Page({
       .limit(pageSize)
       .get()
       .then(res => {
-        let newList = (res.data || []).map(item => this.normalizeArticle(item))
+        const source = (res.data || []).length ? res.data : this.getMockArticleData()
+        let newList = source.map(item => this.normalizeArticle(item))
 
         if (selectedCategory !== 'all') {
           newList = newList.filter(item => item.category === selectedCategory)
+        }
+        if (searchKeyword) {
+          const keyword = searchKeyword.toLowerCase()
+          newList = newList.filter(item => `${item.title} ${item.summary} ${item.tags.join(' ')}`.toLowerCase().includes(keyword))
         }
         
         // 更新数据

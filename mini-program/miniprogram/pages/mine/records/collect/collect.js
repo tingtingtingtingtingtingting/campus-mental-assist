@@ -1,4 +1,4 @@
-const db = wx.cloud.database()
+const db = require('../../../../utils/localData')
 const app = getApp()
 // const {
 //   createPaginationState,
@@ -54,12 +54,7 @@ Page({
   },
 
   getOpenId() {
-    if (app.globalData.openid) {
-      return Promise.resolve(app.globalData.openid)
-    }
-    return new Promise((resolve) => {
-      resolve("mock_openid_001")
-    })
+    return Promise.resolve(db.currentUserId())
   },
 
   normalizeArticles(list = []) {
@@ -94,61 +89,7 @@ Page({
       })
     }, 600)
 
-    /* ========= 原真实数据库分页代码，注释 =========
-    const currentPagination = isRefresh ? createPaginationState(this.data.pagination.pageSize) : this.data.pagination
-    if (!isRefresh && (!currentPagination.hasMore || currentPagination.loading)) {
-      return
-    }
-
-    const nextPagination = {
-      ...currentPagination,
-      loading: true
-    }
-
-    this.setData({
-      loading: isRefresh,
-      pagination: nextPagination,
-      emptyText: '暂无收藏文章'
-    })
-
-    const { skip, limit } = getPaginationQuery(nextPagination)
-
-    this.getOpenId()
-      .then((openid) => db.collection('knowledge_collects')
-        .where({ openid })
-        .orderBy('createdAt', 'desc')
-        .skip(skip)
-        .limit(limit)
-        .get())
-      .then((res) => {
-        const normalized = this.normalizeArticles(res.data || [])
-        const articleList = mergePageItems(this.data.articleList, normalized, isRefresh)
-        const pagination = resolvePaginationState(nextPagination, normalized.length, isRefresh)
-
-        this.setData({
-          articleList,
-          loading: false,
-          pagination
-        })
-      })
-      .catch((err) => {
-        console.error('加载收藏文章失败:', err)
-        this.setData({
-          articleList: isRefresh ? [] : this.data.articleList,
-          loading: false,
-          emptyText: '收藏文章加载失败',
-          pagination: {
-            ...nextPagination,
-            loading: false,
-            initialized: true
-          }
-        })
-        wx.showToast({
-          title: '加载失败',
-          icon: 'none'
-        })
-      })
-    */
+    
   },
 
   formatTime(timeValue) {
