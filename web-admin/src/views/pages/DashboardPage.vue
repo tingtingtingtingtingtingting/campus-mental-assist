@@ -3,35 +3,52 @@ import './DashboardPage.css'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { data } from '../../data/store'
+import { canReadRecord } from '../../data/permissions'
 import { session, canAccessStudent } from '../../data/auth'
+import BaseIcon from '../../components/BaseIcon.vue'
+import { isAdmin } from '../../data/permissions'
 const router = useRouter()
+const visibleSlots = computed(() =>
+  isAdmin()
+    ? data.schedule
+    : data.schedule.filter((item) => item.teacherId === session.user?.teacherId),
+)
+const greeting = computed(() => {
+  const hour = new Date().getHours()
+  return hour < 11 ? '早上好' : hour < 18 ? '下午好' : '晚上好'
+})
 const cards = computed(() => [
   {
     label: '待确认预约',
-    value: data.bookings.filter((x) => x.status === '待确认').length,
+    value: data.bookings.filter((x) => canReadRecord('bookings', x) && x.status === '待确认')
+      .length,
     to: 'bookings',
     filter: '待确认',
-    icon: '▧',
+    icon: 'calendar',
+    tone: 'teal',
   },
   {
     label: '紧急求助',
     value: data.emergency.filter((x) => x.status === '待接收').length,
     to: 'emergency',
     filter: '待接收',
-    icon: '!',
+    icon: 'heart',
+    tone: 'red',
   },
   {
     label: '今日随访',
-    value: data.followups.filter((x) => x.date === '今天').length,
+    value: data.followups.filter((x) => canReadRecord('followups', x) && x.date === '今天').length,
     to: 'followups',
     filter: '待进行',
-    icon: '◷',
+    icon: 'activity',
+    tone: 'amber',
   },
   {
     label: '近期有情绪记录',
     value: data.emotions.filter((x) => canAccessStudent() && x.days > 0).length,
     to: 'emotions',
-    icon: '◈',
+    icon: 'activity',
+    tone: 'blue',
   },
 ])
 function open(card) {
@@ -42,7 +59,7 @@ function open(card) {
   <div class="page-head">
     <div>
       <div class="eyebrow">今日工作概览</div>
-      <h1>早上好，{{ session.user?.name }}</h1>
+      <h1>{{ greeting }}，{{ session.user?.name }}</h1>
       <p>从最需要回应的事项开始。</p>
     </div>
   </div>
@@ -56,9 +73,8 @@ function open(card) {
   </div>
   <div class="metric-grid">
     <button v-for="card in cards" :key="card.label" class="metric-card" @click="open(card)">
-      <span class="metric-icon teal">{{ card.icon }}</span><span class="metric-label">{{
-        card.label
-      }}</span
+      <span :class="['metric-icon', card.tone]"><BaseIcon :name="card.icon" :size="20" /></span
+      ><span class="metric-label">{{ card.label }}</span
       ><strong>{{ card.value }}</strong
       ><small>查看详情 →</small>
     </button>
@@ -73,7 +89,7 @@ function open(card) {
         <RouterLink class="text-button" to="/app/schedule">查看日程 →</RouterLink>
       </div>
       <div class="timeline">
-        <div v-for="item in data.schedule.slice(0, 4)" :key="item.id" class="timeline-item">
+        <div v-for="item in visibleSlots.slice(0, 4)" :key="item.id" class="timeline-item">
           <time>{{ item.time.slice(0, 5) }}</time>
           <div class="timeline-dot"></div>
           <div>
@@ -96,7 +112,7 @@ function open(card) {
         v-for="item in data.emergency.slice(0, 2)"
         :key="item.id"
         class="urgent-item"
-        @click="router.push('/app/emergency')"
+        @click="router.push(`/app/emergency/${item.id}`)"
       >
         <div class="urgent-title">
           <span class="urgent-symbol">!</span><strong>{{ item.student }} · 主动求助</strong

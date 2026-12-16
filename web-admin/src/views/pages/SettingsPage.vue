@@ -35,8 +35,15 @@ function logout() {
       <p>维护本人资料与账号安全。</p>
     </div>
   </div>
-  <div class="settings-grid">
+  <div :class="['settings-grid', { 'settings-admin': session.user?.role === 'ADMIN' }]">
     <section class="panel">
+      <div class="settings-identity">
+        <span>{{ session.user?.name?.slice(0, 1) }}</span>
+        <div>
+          <strong>{{ session.user?.name }}</strong
+          ><small>{{ session.user?.role === 'ADMIN' ? '系统管理员' : '心理教师' }}</small>
+        </div>
+      </div>
       <h3>个人资料</h3>
       <div class="form-grid single">
         <label>姓名<input v-model="profile.name" /></label
@@ -45,7 +52,9 @@ function logout() {
             :value="session.user?.role === 'ADMIN' ? '管理员' : '心理教师'"
             readonly /></label
         ><label>联系电话<input v-model="profile.phone" /></label
-        ><label>擅长领域<input v-model="profile.specialty" /></label>
+        ><label v-if="session.user?.role !== 'ADMIN'"
+          >擅长领域<input v-model="profile.specialty"
+        /></label>
       </div>
       <button class="primary" @click="saveProfile">保存资料</button>
     </section>

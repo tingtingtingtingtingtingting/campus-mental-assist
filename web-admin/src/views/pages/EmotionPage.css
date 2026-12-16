@@ -1,155 +1,210 @@
-﻿.emotion-chart {
-  padding: 18px;
-  border: 1px solid #e8efea;
-  border-radius: 9px;
-  margin-bottom: 12px;
-}
-.emotion-chart svg {
-  width: 100%;
-  height: 160px;
-}
-.chart-labels {
-  display: flex;
-  justify-content: space-between;
-  color: #a3aea9;
-  font-size: 12px;
-}
 .emotion-summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
+
 .emotion-summary > div {
-  background: white;
-  border: 1px solid #e7eee9;
-  border-radius: 12px;
-  padding: 19px 24px;
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 15px;
+  min-height: 112px;
+  overflow: hidden;
+  padding: 24px 28px;
+  background: #fff;
+  border: 1px solid #e2eceb;
+  border-radius: 17px;
+  box-shadow: 0 13px 32px #24575b0a;
+}
+
+.emotion-summary > div::after {
+  position: absolute;
+  right: -20px;
+  top: -24px;
+  width: 100px;
+  height: 100px;
+  background: #eaf8f4;
+  border-radius: 50%;
+  content: '';
+}
+
+.emotion-summary > div:nth-child(2)::after {
+  background: #eaf2fb;
+}
+.emotion-summary > div:nth-child(3)::after {
+  background: #fff4e5;
 }
 .emotion-summary strong {
-  font-size: 30px;
-  color: #0d8b79;
+  position: relative;
+  z-index: 1;
+  color: #0b8079;
+  font-size: 36px;
+}
+.emotion-summary > div:nth-child(2) strong {
+  color: #547fc5;
+}
+.emotion-summary > div:nth-child(3) strong {
+  color: #c28a3b;
 }
 .emotion-summary span {
-  font-size: 14px;
-  color: #7e9184;
+  position: relative;
+  z-index: 1;
+  color: #647d85;
+  font-size: 15px;
 }
+
 .emotion-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(270px, 0.8fr);
-  gap: 20px;
-  margin-bottom: 20px;
-}
-.emotion-layout.lower {
-  grid-template-columns: 1fr 1fr;
-}
-.emotion-chart.large {
-  padding: 18px 24px;
-  margin: 20px 0;
-}
-.emotion-chart.large svg {
-  height: 200px;
-}
-.chart-axis {
-  display: flex;
-  justify-content: space-between;
-  color: #8da199;
-  font-size: 12px;
-}
-.chart-legend {
-  display: flex;
+  grid-template-columns: minmax(0, 1.85fr) minmax(290px, 0.7fr);
   gap: 22px;
-  margin: 14px 0 22px;
-  color: #6d8478;
-  font-size: 13px;
+  margin-bottom: 22px;
 }
-.legend-dot,
-.legend-empty {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #138a78;
-  margin-right: 6px;
+
+.emotion-layout.lower {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.legend-empty {
-  background: #e6eee9;
+.emotion-side {
+  background: linear-gradient(180deg, #fff, #f9fcfb);
 }
 .emotion-side p {
-  font-size: 14px;
-  color: #5e7669;
+  color: #526f77;
+  font-size: 15px;
   line-height: 1.8;
 }
 .emotion-side textarea {
   display: block;
   width: 100%;
-  min-height: 100px;
-  border: 1px solid #dce8e0;
-  border-radius: 8px;
-  padding: 11px;
-  margin: 13px 0;
-  font-size: 14px;
+  min-height: 110px;
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid #dce8e5;
+  border-radius: 11px;
+  font-size: 15px;
+  resize: vertical;
 }
 .observation {
+  margin-top: 17px;
+  padding-top: 15px;
   border-top: 1px solid #e8efeb;
-  margin-top: 16px;
-  padding-top: 13px;
 }
 .observation strong {
-  font-size: 13px;
+  color: #375e65;
+  font-size: 14px;
 }
 .observation small {
   margin-left: 12px;
-  color: #9aa99f;
+  color: #91a5aa;
+  font-size: 12px;
+}
+
+.source-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 16px;
+}
+.date-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  color: #82979d;
+  font-size: 14px;
+}
+.date-controls input {
+  padding: 9px 12px;
+  border: 1px solid #dce9e6;
+  border-radius: 9px;
+  color: #45646d;
+}
+.emotion-filters {
+  flex-wrap: wrap;
+}
+.source-pills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  background: #fff;
+  border: 1px solid #dce9e6;
+  border-radius: 10px;
+  color: #5e7780;
+  font-size: 14px;
+}
+.source-pills button i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.source-pills button.selected {
+  background: #eef8f5;
+  border-color: #a5d4cd;
+  color: #0b766e;
+  font-weight: 700;
+}
+.source-pills button.selected i {
+  opacity: 1;
+}
+
+.calendar-month {
+  margin-left: 8px;
+  color: #91a4a8;
+  font-size: 13px;
+  font-weight: 500;
 }
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 18px;
 }
 .calendar-grid .weekday {
-  text-align: center;
-  color: #9dad9e;
+  color: #81999e;
   font-size: 13px;
+  font-weight: 700;
+  text-align: center;
 }
 .calendar-grid button {
-  min-height: 49px;
-  border: 1px solid transparent;
-  background: #f8fbf9;
-  border-radius: 7px;
-  color: #536e5c;
   position: relative;
-  font-size: 14px;
+  min-height: 52px;
+  background: #f7faf9;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #385b63;
+  font-size: 15px;
 }
 .calendar-grid button.muted {
-  color: #c0cdc2;
+  color: #bdcbce;
 }
 .calendar-grid button.has {
-  background: #eaf6ef;
+  background: rgb(16 153 136 / var(--heat-opacity));
+  border-color: #a9d7cd;
 }
 .calendar-grid button.selected {
-  background: #0e8e7b;
-  color: white;
+  background: #0d8d81;
+  border-color: #0d8d81;
+  box-shadow: 0 5px 13px #0d8d8129;
+  color: #fff;
 }
 .calendar-grid button i {
   position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #0e8e7b;
   bottom: 5px;
   left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  background: #0e8e7b;
+  border-radius: 50%;
 }
 .calendar-grid button.selected i {
-  background: white;
+  background: #fff;
 }
+
 .emotion-record {
-  border-top: 1px solid #e7eee9;
-  padding: 15px 0;
+  padding: 18px 0;
+  border-top: 1px solid #e7eeee;
 }
 .emotion-record > div {
   display: flex;
@@ -157,40 +212,37 @@
   gap: 12px;
 }
 .emotion-record strong {
-  font-size: 15px;
+  color: #2e505a;
+  font-size: 16px;
 }
 .emotion-record time {
   margin-left: auto;
-  color: #93a69a;
-  font-size: 12px;
+  color: #93a7ac;
+  font-size: 13px;
 }
 .emotion-record p {
-  font-size: 14px;
-  color: #5d7668;
+  color: #607b82;
+  font-size: 15px;
+  line-height: 1.65;
 }
 .emotion-record small {
-  color: #8a9d90;
-  font-size: 12px;
+  color: #849aa1;
+  font-size: 13px;
 }
-.detail-empty,
-.state-panel {
-  text-align: center;
+.source-badge {
+  background: color-mix(in srgb, var(--source-color) 12%, white);
+  color: var(--source-color);
+}
+.detail-empty {
   padding: 55px 20px;
-  color: #8b9e91;
+  color: #8b9e9f;
   font-size: 14px;
+  text-align: center;
 }
-.state-panel {
-  background: white;
-  border: 1px solid #e9efe9;
-  border-radius: 11px;
-}
-.state-panel h2 {
-  color: #355c47;
-}
+
 @media (max-width: 1100px) {
   .emotion-layout,
-  .emotion-layout.lower,
-  .detail-grid {
+  .emotion-layout.lower {
     grid-template-columns: 1fr;
   }
 }
@@ -198,26 +250,4 @@
   .emotion-summary {
     grid-template-columns: 1fr;
   }
-}
-.source-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.source-pills button {
-  border: 1px solid #d9e8df;
-  border-radius: 20px;
-  background: #fff;
-  color: #698073;
-  padding: 7px 14px;
-  font-size: 13px;
-}
-
-.source-pills button.selected {
-  border-color: #95d3b9;
-  background: #e7f5ed;
-  color: #087d70;
-  font-weight: 700;
 }

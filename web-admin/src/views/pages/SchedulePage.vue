@@ -2,6 +2,13 @@
 import './SchedulePage.css'
 import { computed, reactive, ref } from 'vue'
 import { data, addItem, updateItem } from '../../data/store'
+import { session } from '../../data/auth'
+import { isAdmin } from '../../data/permissions'
+const visibleSlots = computed(() =>
+  isAdmin()
+    ? data.schedule
+    : data.schedule.filter((item) => item.teacherId === session.user?.teacherId),
+)
 const view = ref('周'),
   selected = ref(null),
   creating = ref(false)
@@ -30,6 +37,7 @@ function create() {
   if (!form.date || form.end <= form.start) return
   addItem('schedule', {
     id: `slot_${Date.now()}`,
+    teacherId: session.user?.teacherId,
     date: form.date,
     time: `${form.start}—${form.end}`,
     mode: form.mode,
@@ -81,7 +89,7 @@ function closeDrawer() {
       <strong
         >{{ d.label }} <small>周{{ d.weekday }}</small></strong
       ><button
-        v-for="slot in data.schedule.filter(
+        v-for="slot in visibleSlots.filter(
           (x) => x.date === d.key || x.date === d.label.replace('/', '月') + '日',
         )"
         :key="slot.id"
@@ -113,7 +121,7 @@ function closeDrawer() {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="slot in data.schedule" :key="slot.id">
+          <tr v-for="slot in visibleSlots" :key="slot.id">
             <td>{{ slot.date }}</td>
             <td>{{ slot.time }}</td>
             <td>{{ slot.mode }}</td>

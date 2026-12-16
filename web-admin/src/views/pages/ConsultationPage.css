@@ -1,0 +1,52 @@
+.consultation-header {
+  margin-bottom: 24px;
+}
+.consultation-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.consultation-tabs a {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 21px;
+  border: 1px solid #e3eae9;
+  border-radius: 16px;
+  background: #fff;
+  color: #435a62;
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.consultation-tabs a:hover {
+  transform: translateY(-2px);
+  border-color: #a9d8cf;
+  box-shadow: 0 12px 28px #164e4b0d;
+}
+.consultation-tabs a.selected {
+  background: #eaf7f4;
+  border-color: #7bc9ba;
+  color: #087966;
+  box-shadow: inset 0 0 0 1px #7bc9ba;
+}
+.consultation-tabs strong {
+  font-size: 17px;
+}
+.consultation-tabs small {
+  font-size: 13px;
+  color: #7b9297;
+}
+@media (max-width: 700px) {
+  .consultation-tabs {
+    grid-template-columns: 1fr;
+  }
+  .consultation-tabs a {
+    padding: 12px 16px;
+  }
+  .consultation-tabs small {
+    display: none;
+  }
+}

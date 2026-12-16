@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { data, persist } from '../../data/store'
 import { dayKey, emotionDays } from '../../data/emotions'
 import { canAccessStudent, session } from '../../data/auth'
+import { canReadRecord } from '../../data/permissions'
+import EmotionTimeline from '../../components/EmotionTimeline.vue'
 import './EmotionPage.css'
 
 const route = useRoute()
@@ -18,6 +20,8 @@ const selectedDay = ref(dayKey(0))
 const selectedSources = ref(['AI 对话', '树洞', '主动填报', '测评'])
 const observation = ref('')
 const sourceOptions = ['AI 对话', '树洞', '主动填报', '测评']
+const sourceColors = { 'AI 对话': '#168f92', 树洞: '#8b72c9', 主动填报: '#e6a64b', 测评: '#5684d6' }
+const monthLabel = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long' })
 
 const accessibleStudents = computed(() => (canAccessStudent() ? data.emotions : []))
 const student = computed(() => accessibleStudents.value.find((item) => item.id === route.params.id))
@@ -56,27 +60,15 @@ const days = computed(() =>
       selectedSources.value.includes(record.source),
     )
     if (!filteredRecords?.length) return { key: dayKey(offset), entry: null }
-    const level = Math.max(
-      ...filteredRecords.map((record) => original.sourceLevels?.[record.source] ?? original.level),
-    )
-    return { key: dayKey(offset), entry: { ...original, level, count: filteredRecords.length } }
+    return {
+      key: dayKey(offset),
+      entry: { ...original, records: filteredRecords, count: filteredRecords.length },
+    }
   }),
 )
-const segments = computed(() => {
-  const result = []
-  let points = []
-  days.value.forEach((day, index) => {
-    if (!day.entry) {
-      if (points.length) result.push(points.join(' '))
-      points = []
-      return
-    }
-    const x = 20 + (index * 560) / Math.max(1, days.value.length - 1)
-    points.push(`${x},${158 - day.entry.level * 27}`)
-  })
-  if (points.length) result.push(points.join(' '))
-  return result
-})
+const canOpenArchive = computed(() =>
+  data.students.some((item) => item.id === student.value?.id && canReadRecord('students', item)),
+)
 const selectedRecords = computed(() => {
   const entry = emotionDays[student.value?.id]?.find(
     (item) => dayKey(item.offset) === selectedDay.value,
@@ -99,6 +91,7 @@ const calendar = computed(() => {
       label: date.getDate(),
       current: date.getMonth() === today.getMonth(),
       has: !!entry,
+      count: entry?.records.length || 0,
     }
   })
 })
@@ -209,15 +202,17 @@ function saveObservation() {
         <h1>{{ student.name }}的情绪变化</h1>
         <p>{{ student.number }} · {{ student.college }} · 负责老师 {{ student.teacher }}</p>
       </div>
-      <RouterLink class="secondary" :to="`/app/students/${student.id}`">查看学生档案 →</RouterLink>
+      <RouterLink v-if="canOpenArchive" class="secondary" :to="`/app/students/${student.id}`"
+        >查看学生档案 →</RouterLink
+      >
     </div>
 
     <div class="emotion-layout">
       <section class="panel emotion-main">
         <div class="panel-head">
           <div>
-            <h3>情绪趋势</h3>
-            <p>每日情绪线索 · 无记录日期保留断点</p>
+            <h3>情绪记录时间轴</h3>
+            <p>逐条展示不同来源的记录与每日数量</p>
           </div>
           <div class="periods">
             <button
@@ -240,57 +235,14 @@ function saveObservation() {
             :class="{ selected: selectedSources.includes(item) }"
             @click="toggleSource(item)"
           >
-            {{ item }}
+            <i :style="{ background: sourceColors[item] }"></i>{{ item }}
           </button>
         </div>
-        <div class="emotion-chart large">
-          <div class="chart-axis"><span>线索较多</span><span>线索较少</span></div>
-          <svg
-            viewBox="0 0 600 180"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label="学生每日情绪线索趋势"
-          >
-            <line
-              v-for="y in [50, 104, 158]"
-              :key="y"
-              x1="20"
-              :y1="y"
-              x2="580"
-              :y2="y"
-              stroke="#e8eeeb"
-            />
-            <polyline
-              v-for="(points, index) in segments"
-              :key="index"
-              :points="points"
-              fill="none"
-              stroke="#138a78"
-              stroke-width="3.5"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-            />
-            <circle
-              v-for="(day, index) in days.filter((item) => item.entry)"
-              :key="day.key"
-              :cx="
-                20 +
-                (days.findIndex((item) => item.key === day.key) * 560) /
-                  Math.max(1, days.length - 1)
-              "
-              :cy="158 - day.entry.level * 27"
-              r="4"
-              fill="#138a78"
-            />
-          </svg>
-          <div class="chart-labels">
-            <span>{{ days[0]?.key }}</span><span>{{ days.at(-1)?.key }}</span>
-          </div>
-        </div>
-        <div class="chart-legend">
-          <span><i class="legend-dot"></i>有记录</span
-          ><span><i class="legend-empty"></i>无记录（不补零、不连线）</span>
-        </div>
+        <EmotionTimeline
+          :days="days"
+          :selected-day="selectedDay"
+          @select-day="selectedDay = $event"
+        />
         <div class="info-strip">
           AI 情绪分析仅供辅助观察，不代表医疗诊断。不同来源的强度由服务端按统一规则映射。
         </div>
@@ -314,7 +266,9 @@ function saveObservation() {
       <section class="panel">
         <div class="panel-head">
           <div>
-            <h3>情绪日历</h3>
+            <h3>
+              情绪日历 <span class="calendar-month">{{ monthLabel }}</span>
+            </h3>
             <p>选择日期查看当天记录</p>
           </div>
         </div>
@@ -329,6 +283,9 @@ function saveObservation() {
             v-for="item in calendar"
             :key="item.key"
             :class="{ selected: item.key === selectedDay, muted: !item.current, has: item.has }"
+            :style="
+              item.has ? { '--heat-opacity': Math.min(0.1 + item.count * 0.12, 0.5) } : undefined
+            "
             @click="selectedDay = item.key"
           >
             {{ item.label }}<i v-if="item.has"></i>
@@ -345,7 +302,10 @@ function saveObservation() {
         <div v-if="!selectedRecords.length" class="detail-empty">该日没有符合筛选条件的记录</div>
         <div v-for="(record, index) in selectedRecords" :key="index" class="emotion-record">
           <div>
-            <span class="badge blue">{{ record.source }}</span><strong>{{ record.label }}</strong
+            <span
+              class="badge source-badge"
+              :style="{ '--source-color': sourceColors[record.source] }"
+              >{{ record.source }}</span><strong>{{ record.label }}</strong
             ><time>{{ record.time }}</time>
           </div>
           <p>{{ record.summary }}</p>

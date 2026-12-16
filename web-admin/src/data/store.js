@@ -6,8 +6,6 @@ import {
   slots,
   notifications,
   articles,
-  treePosts,
-  reports,
   followUps,
   accounts,
   teachers,
@@ -21,8 +19,6 @@ const seed = {
   schedule: slots,
   notifications,
   articles,
-  tree: treePosts,
-  reports,
   followups: followUps,
   accounts,
   teachers,
@@ -40,6 +36,15 @@ const seed = {
   ],
 }
 const storageKey = 'campus-workspace-data-v2'
+const teacherIds = { 张老师: 'tea_001', 李老师: 'tea_002', 王老师: 'tea_003' }
+const studentIds = {
+  林同学: 'stu_001',
+  陈同学: 'stu_002',
+  周同学: 'stu_003',
+  吴同学: 'stu_004',
+  郑同学: 'stu_005',
+  张同学: 'stu_005',
+}
 const initial = (() => {
   try {
     return JSON.parse(localStorage.getItem(storageKey)) || seed
@@ -47,7 +52,18 @@ const initial = (() => {
     return seed
   }
 })()
-export const data = reactive(structuredClone(initial))
+const hydrated = structuredClone(seed)
+for (const section of Object.keys(hydrated)) {
+  if (Array.isArray(initial[section])) hydrated[section] = initial[section]
+  for (const record of hydrated[section]) {
+    if (record.student && !record.studentId) record.studentId = studentIds[record.student]
+    if (record.teacher && !record.teacherId) record.teacherId = teacherIds[record.teacher]
+    if (section === 'schedule' && !record.teacherId) record.teacherId = 'tea_001'
+    if (section === 'articles' && record.author && !record.authorId)
+      record.authorId = teacherIds[record.author]
+  }
+}
+export const data = reactive(hydrated)
 export function persist() {
   localStorage.setItem(storageKey, JSON.stringify(data))
 }

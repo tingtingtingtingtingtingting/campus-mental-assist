@@ -1,8 +1,10 @@
 ﻿<script setup>
 import './ArticlePage.css'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { data, addItem, updateItem } from '../../data/store'
+import { session } from '../../data/auth'
+import { canReadRecord } from '../../data/permissions'
 const route = useRoute(),
   router = useRouter()
 const keyword = ref(''),
@@ -10,10 +12,13 @@ const keyword = ref(''),
   draft = ref({}),
   preview = ref(false),
   commentFilter = ref('全部评论')
-const article = computed(() => data.articles.find((x) => x.id === route.params.id))
+const article = computed(() =>
+  data.articles.find((x) => x.id === route.params.id && canReadRecord('articles', x)),
+)
 const rows = computed(() =>
   data.articles.filter(
     (x) =>
+      canReadRecord('articles', x) &&
       (!keyword.value || `${x.title}${x.summary}${x.category}`.includes(keyword.value)) &&
       (status.value === '全部状态' || x.status === status.value),
   ),
@@ -22,7 +27,7 @@ watch(
   () => route.params.id,
   () => {
     draft.value = article.value
-      ? structuredClone(article.value)
+      ? structuredClone(toRaw(article.value))
       : {
           title: '',
           summary: '',
@@ -43,6 +48,8 @@ function save(nextStatus) {
   if (!draft.value.title.trim() || !draft.value.summary.trim()) return
   const record = {
     ...draft.value,
+    author: article.value?.author || session.user?.name,
+    authorId: article.value?.authorId || session.user?.teacherId,
     status: nextStatus || draft.value.status,
     updated: new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' }),
   }
@@ -103,7 +110,7 @@ function save(nextStatus) {
         </article>
       </div>
     </div></template
-  ><template v-else
+  ><template v-else-if="route.params.id === 'new' || article"
     ><button class="back-link" @click="router.push('/app/articles')">← 返回文章列表</button>
     <div v-if="article" class="article-stat-grid">
       <div
@@ -176,4 +183,9 @@ function save(nextStatus) {
       </aside>
     </div></template
   >
+  <div v-else class="state-panel">
+    <h2>无法查看这篇文章</h2>
+    <p>文章不存在，或当前账号没有访问权限。</p>
+    <RouterLink class="secondary" to="/app/articles">返回文章列表</RouterLink>
+  </div>
 </template>

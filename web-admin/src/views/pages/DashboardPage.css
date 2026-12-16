@@ -284,6 +284,81 @@
 .metric-card strong {
   font-size: 29px;
 }
+.welcome-card {
+  height: 184px;
+  border-radius: 20px;
+  padding: 30px 34px;
+  background: linear-gradient(115deg, #0a676d, #0f998f 58%, #52b5a5);
+  box-shadow: 0 18px 35px #0a777028;
+}
+.welcome-card::after {
+  content: '';
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  right: 8%;
+  top: -170px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 48px #ffffff0b,
+    0 0 0 96px #ffffff08;
+}
+.welcome-card h2 {
+  font-size: 29px;
+}
+.welcome-card p {
+  font-size: 15px;
+}
+.welcome-card button {
+  border-radius: 10px;
+  font-size: 14px;
+}
+.metric-grid {
+  gap: 16px;
+}
+.metric-card {
+  min-height: 150px;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px #24575b09;
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.metric-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px #24575b14;
+}
+.metric-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  margin-bottom: 12px;
+}
+.metric-label {
+  font-size: 14px;
+}
+.metric-card small {
+  font-size: 13px;
+}
+.timeline-item strong,
+.urgent-title strong,
+.attention-item strong {
+  font-size: 15px;
+}
+.timeline-item p,
+.urgent-item p,
+.urgent-item small,
+.attention-item small,
+.stage p {
+  font-size: 13px;
+}
+.urgent-item {
+  border-radius: 12px;
+  padding: 15px 17px;
+}
 .timeline-item strong,
 .urgent-title strong {
   font-size: 14px;

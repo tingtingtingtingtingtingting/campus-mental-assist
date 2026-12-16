@@ -72,6 +72,32 @@
   font-size: 15px;
   line-height: 2;
 }
+.article-row {
+  padding: 25px 28px;
+}
+.article-cover {
+  border-radius: 13px;
+  background: linear-gradient(145deg, #bbede5, #e6f5f7 65%, #f8e8c9);
+  color: #2e9d91;
+}
+.article-info h3 {
+  font-size: 19px;
+  color: #2b4b54;
+}
+.article-info p {
+  font-size: 15px;
+  color: #6f8790;
+  line-height: 1.55;
+}
+.article-info small,
+.article-stats {
+  font-size: 13px;
+}
+.article-stat-grid > div {
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 10px 24px #24575b08;
+}
 @media (max-width: 800px) {
   .article-row {
     align-items: flex-start;

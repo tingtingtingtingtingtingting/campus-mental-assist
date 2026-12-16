@@ -3,6 +3,7 @@ import './LoginView.css'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { signIn } from '../data/auth'
+import { homePath } from '../data/permissions'
 const router = useRouter(),
   route = useRoute()
 const account = ref(''),
@@ -23,9 +24,7 @@ function login() {
       error.value = '账号或密码错误'
       return
     }
-    router.replace(
-      typeof route.query.redirect === 'string' ? route.query.redirect : '/app/dashboard',
-    )
+    router.replace(typeof route.query.redirect === 'string' ? route.query.redirect : homePath())
   }, 250)
 }
 </script>
@@ -37,7 +36,7 @@ function login() {
     </div>
     <div class="login-layout">
       <div class="login-story">
-        <div class="eyebrow light">高校心理辅助系统 · 教师工作台</div>
+        <div class="eyebrow light">高校心理辅助系统 · 工作空间</div>
         <h1>让每一份关注，<br />都得到温柔回应。</h1>
         <p>从咨询预约到持续随访，将值得关注的线索汇聚在一处，让支持更及时、更有序。</p>
         <div class="story-line">

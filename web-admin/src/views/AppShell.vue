@@ -1,68 +1,120 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { menu } from '../data/fixtures'
+import { teacherMenu, adminMenu } from '../data/navigation'
+import { data } from '../data/store'
 import { session, signOut } from '../data/auth'
+import { consultationSections, homePath, isAdmin } from '../data/permissions'
+import BaseIcon from '../components/BaseIcon.vue'
 import DashboardPage from './pages/DashboardPage.vue'
 import EmotionPage from './pages/EmotionPage.vue'
 import SchedulePage from './pages/SchedulePage.vue'
 import ArticlePage from './pages/ArticlePage.vue'
 import CollectionPage from './pages/CollectionPage.vue'
+import ConsultationPage from './pages/ConsultationPage.vue'
+import AdminSectionPage from './pages/AdminSectionPage.vue'
 import AgentPage from './pages/AgentPage.vue'
 import SettingsPage from './pages/SettingsPage.vue'
-const route = useRoute(),
-  router = useRouter()
+import './AppShell.css'
+
+const route = useRoute()
+const router = useRouter()
 const section = computed(() => route.params.section || 'dashboard')
-const visibleMenu = computed(() => menu.filter((x) => !x.admin || session.user?.role === 'ADMIN'))
-const activeMenu = computed(() => visibleMenu.value.find((x) => x.key === section.value) || menu[0])
-const page = computed(
-  () =>
-    ({
+const visibleMenu = computed(() => (isAdmin() ? adminMenu : teacherMenu))
+const groups = computed(() => [...new Set(visibleMenu.value.map((item) => item.group))])
+const activeKey = computed(() =>
+  consultationSections.includes(section.value) ? 'bookings' : section.value,
+)
+const activeMenu = computed(
+  () => visibleMenu.value.find((item) => item.key === activeKey.value) || visibleMenu.value[0],
+)
+const emergencyCount = computed(
+  () => data.emergency.filter((item) => item.status === '待接收').length,
+)
+const unreadCount = computed(
+  () => data.notifications.filter((item) => item.status === '未读').length,
+)
+const page = computed(() => {
+  if (consultationSections.includes(section.value)) return ConsultationPage
+  if (['feedback', 'accounts', 'teachers'].includes(section.value)) return AdminSectionPage
+  return (
+    {
       dashboard: DashboardPage,
       emotions: EmotionPage,
       schedule: SchedulePage,
       articles: ArticlePage,
       agent: AgentPage,
       settings: SettingsPage,
-    })[section.value] || CollectionPage,
-)
+    }[section.value] || CollectionPage
+  )
+})
+
 function logout() {
   signOut()
   router.replace('/login')
 }
 </script>
+
 <template>
-  <div class="app-shell">
+  <div :class="['app-shell', { 'admin-shell': isAdmin() }]">
     <aside class="sidebar">
-      <div class="side-brand">
-        <div class="brand-mark">晴</div>
-        <div><strong>晴语小筑</strong><small>心理辅助工作台</small></div>
-      </div>
-      <div class="side-label">工作空间</div>
-      <nav>
-        <RouterLink
-          v-for="item in visibleMenu"
-          :key="item.key"
-          :to="`/app/${item.key}`"
-          :class="[
-            'nav-item',
-            {
-              active: section === item.key || (section === 'reports' && item.key === 'tree'),
-            },
-          ]"
-          ><span class="nav-icon">{{ item.icon }}</span
-          ><span>{{ item.label }}</span
-          ><span v-if="item.key === 'emergency'" class="nav-count">2</span></RouterLink
+      <RouterLink class="side-brand" :to="homePath()">
+        <span class="brand-mark">晴</span>
+        <span
+          ><strong>晴语小筑</strong
+          ><small>{{ isAdmin() ? '校园服务管理台' : '心理辅助工作台' }}</small></span
         >
-      </nav>
+      </RouterLink>
+
+      <div v-if="isAdmin()" class="admin-side-note">
+        <strong>管理空间</strong><span>反馈处理与账号维护</span>
+      </div>
+
+      <div class="sidebar-navigation">
+        <section v-for="group in groups" :key="group" class="nav-group">
+          <h2>{{ group }}</h2>
+          <nav :aria-label="group">
+            <RouterLink
+              v-for="item in visibleMenu.filter((entry) => entry.group === group)"
+              :key="item.key"
+              :to="`/app/${item.key}`"
+              :class="['nav-item', { active: activeKey === item.key }]"
+              :aria-current="activeKey === item.key ? 'page' : undefined"
+              :title="item.label"
+            >
+              <span class="nav-icon"><BaseIcon :name="item.icon" /></span>
+              <span class="nav-label">{{ item.label }}</span>
+              <span v-if="item.key === 'emergency' && emergencyCount" class="nav-count urgent">{{
+                emergencyCount
+              }}</span>
+              <span v-else-if="item.key === 'notifications' && unreadCount" class="nav-count">{{
+                unreadCount
+              }}</span>
+            </RouterLink>
+          </nav>
+        </section>
+      </div>
+
       <div class="sidebar-foot">
-        <div class="side-label">账户</div>
-        <button class="exit-link" @click="logout">↪　退出登录</button>
+        <div class="sidebar-profile">
+          <span class="profile-avatar">{{ session.user?.name?.slice(0, 1) }}</span>
+          <span class="profile-copy"
+            ><strong>{{ session.user?.name }}</strong
+            ><small>{{ isAdmin() ? '系统管理员' : '心理教师' }}</small></span
+          >
+        </div>
+        <button class="exit-link" @click="logout">
+          <BaseIcon name="logout" :size="18" />退出登录
+        </button>
       </div>
     </aside>
+
     <main class="main-area">
       <header class="topbar">
-        <div class="breadcrumb">工作空间 <span>/</span> {{ activeMenu.label }}</div>
+        <div class="breadcrumb">
+          <span>工作空间</span><span class="breadcrumb-slash">/</span
+          ><strong>{{ activeMenu.label }}</strong>
+        </div>
         <div class="top-actions">
           <span class="today">{{
             new Date().toLocaleDateString('zh-CN', {
@@ -71,12 +123,18 @@ function logout() {
               day: 'numeric',
               weekday: 'long',
             })
-          }}</span><RouterLink class="icon-button" to="/app/notifications" title="通知中心"
-            >♧<i></i></RouterLink
-          ><RouterLink class="avatar-button" to="/app/settings"
+          }}</span>
+          <RouterLink
+            v-if="!isAdmin()"
+            class="top-icon-link"
+            to="/app/notifications"
+            title="通知中心"
+            aria-label="通知中心"
+            ><BaseIcon name="bell" :size="20" /><i v-if="unreadCount"></i
+          ></RouterLink>
+          <RouterLink class="top-profile" to="/app/settings"
             ><span>{{ session.user?.name?.slice(0, 1) }}</span
-            ><b>{{ session.user?.name }}</b
-            >⌄</RouterLink
+            >{{ session.user?.name }}</RouterLink
           >
         </div>
       </header>

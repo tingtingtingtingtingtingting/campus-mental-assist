@@ -215,6 +215,7 @@ th,
   background: white;
   color: #31463c;
 }
+.form-error { color: #bb5d4f; font-size: 14px; margin: 12px 0 0; }
 .action-form textarea,
 .form-grid textarea {
   min-height: 105px;
@@ -225,4 +226,91 @@ th,
   color: #a1afa6;
   font-size: 12px;
   margin-top: 3px;
+}
+.related-records {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0;
+}
+.related-record {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  padding: 17px 19px;
+  border: 1px solid #e1ece9;
+  border-radius: 13px;
+  background: #f9fcfb;
+}
+.related-record:hover {
+  border-color: #9ccfc4;
+  background: #f1f9f6;
+}
+.related-record strong {
+  color: #28575b;
+  font-size: 16px;
+}
+.related-record span {
+  color: #6a8086;
+  font-size: 14px;
+}
+.related-record small {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: #088b7e;
+  font-size: 13px;
+  font-weight: 700;
+}
+.emergency-detail-block {
+  border-top: 3px solid #e6a181;
+  padding: 20px;
+  border-radius: 13px;
+  background: #fff9f6;
+}
+.emergency-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.emergency-meta span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 145px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: #fff;
+  color: #8a9393;
+  font-size: 12px;
+}
+.emergency-meta strong {
+  color: #9b5947;
+  font-size: 16px;
+}
+.detail-page .panel {
+  min-height: 280px;
+}
+.detail-dl {
+  font-size: 15px;
+}
+.detail-block p,
+.detail-copy {
+  font-size: 15px;
+}
+.action-form label,
+.form-grid label {
+  font-size: 15px;
+}
+.action-form select,
+.action-form textarea,
+.form-grid input,
+.form-grid textarea,
+.form-grid select {
+  font-size: 15px;
+  border-radius: 10px;
+}
+.split-tabs a,
+.detail-tabs button {
+  font-size: 14px;
 }

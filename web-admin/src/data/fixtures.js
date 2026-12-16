@@ -1,27 +1,3 @@
-export const menu = [
-  ['dashboard', '工作台', '▦'],
-  ['emotions', '学生情绪', '◈'],
-  ['schedule', '日程', '▤'],
-  ['bookings', '咨询预约', '▧'],
-  ['students', '学生档案', '♙'],
-  ['emergency', '紧急求助', '!'],
-  ['notifications', '通知中心', '♧'],
-  ['articles', '文章管理', '▣'],
-  ['tree', '树洞管理', '✳'],
-  ['followups', '咨询随访', '◷'],
-  ['agent', 'AI Agent', '✦'],
-  ['feedback', '问题反馈', '☰'],
-  ['settings', '个人设置', '⚙'],
-  ['accounts', '学生管理', '♙', true],
-  ['teachers', '教师管理', '♙', true],
-].map(([key, label, icon, admin]) => ({
-  key,
-  label,
-  icon,
-  admin,
-  eyebrow: admin ? '账号与组织' : '心理支持服务',
-}))
-
 export const bookings = [
   {
     id: 'bkg_001',
@@ -251,54 +227,6 @@ export const articles = [
     body: '尝试使用具体、温和的语言说明自己的感受。',
   },
 ]
-export const treePosts = [
-  {
-    id: 'tree_001',
-    content: '最近课程安排很满，想找个地方说说话…',
-    tag: '学业压力',
-    created: '今天 08:12',
-    replies: 5,
-    reports: 0,
-    lastAction: '—',
-    status: '公开',
-  },
-  {
-    id: 'tree_002',
-    content: '今天和朋友聊了聊，心情轻松了一些。',
-    tag: '日常心情',
-    created: '昨天 20:34',
-    replies: 3,
-    reports: 1,
-    lastAction: '昨天 21:02',
-    status: '公开',
-  },
-  {
-    id: 'tree_003',
-    content: '有些事情还没想明白。',
-    tag: '人际关系',
-    created: '12月11日',
-    replies: 2,
-    reports: 2,
-    lastAction: '12月12日',
-    status: '已隐藏',
-  },
-]
-export const reports = [
-  {
-    id: 'rpt_001',
-    content: '帖子 tree_003',
-    category: '不当言论',
-    created: '今天 07:52',
-    status: '待处理',
-  },
-  {
-    id: 'rpt_002',
-    content: '回复 reply_017',
-    category: '骚扰',
-    created: '昨天 16:08',
-    status: '处理中',
-  },
-]
 export const followUps = [
   {
     id: 'fu_001',
@@ -388,11 +316,4 @@ export const teachers = [
     bookings: '4项',
     status: '正常',
   },
-]
-export const emotionRecords = [
-  { id: 'e1', offset: -6, score: 3, source: 'AI 对话', label: '略感紧张', date: '7天前' },
-  { id: 'e2', offset: -5, score: 2, source: '主动填报', label: '情绪平稳', date: '6天前' },
-  { id: 'e3', offset: -3, score: 4, source: '树洞', label: '压力增多', date: '4天前' },
-  { id: 'e4', offset: -1, score: 3, source: '测评', label: '需要关注', date: '2天前' },
-  { id: 'e5', offset: 0, score: 2, source: '主动填报', label: '情绪平稳', date: '今天' },
 ]

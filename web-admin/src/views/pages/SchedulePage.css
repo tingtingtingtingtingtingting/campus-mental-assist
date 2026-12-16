@@ -73,6 +73,35 @@
 .slot-chip span {
   margin-top: 3px;
 }
+.calendar-toolbar {
+  border-radius: 15px;
+  padding: 16px 19px;
+  font-size: 14px;
+}
+.calendar-toolbar button,
+.periods button {
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 14px;
+}
+.schedule-grid {
+  gap: 9px;
+}
+.schedule-day {
+  min-height: 145px;
+  border-radius: 13px;
+  padding: 13px;
+  box-shadow: 0 7px 20px #24575b07;
+}
+.schedule-day strong {
+  font-size: 15px;
+  color: #385861;
+}
+.slot-chip {
+  border-radius: 7px;
+  padding: 9px;
+  font-size: 13px;
+}
 @media (max-width: 800px) {
   .schedule-grid {
     grid-template-columns: repeat(2, 1fr);

@@ -94,3 +94,87 @@
 .agent-answer p {
   color: #476a51;
 }
+.agent-layout {
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 22px;
+}
+.agent-main {
+  min-height: 530px;
+  background: radial-gradient(circle at 50% 20%, #e8f6f2, transparent 38%), #fff;
+}
+.agent-orb {
+  width: 78px;
+  height: 78px;
+  border-radius: 25px;
+  box-shadow: 0 17px 34px #08877832;
+}
+.agent-main h2 {
+  font-size: 26px;
+  color: #244951;
+}
+.agent-main p,
+.agent-side p {
+  font-size: 15px;
+  color: #78929a;
+}
+.agent-prompts button {
+  border-radius: 11px;
+  padding: 15px 17px;
+  font-size: 14px;
+}
+.agent-prompts button:hover {
+  border-color: #9ed4c7;
+  background: #f1faf7;
+  color: #087a70;
+}
+.agent-input {
+  border-radius: 12px;
+  padding: 7px;
+  background: #fff;
+  box-shadow: 0 8px 22px #24575b0c;
+}
+.agent-input input {
+  padding: 10px;
+  font-size: 15px;
+}
+.agent-input button {
+  border-radius: 9px;
+  padding: 10px 17px;
+  font-size: 14px;
+}
+.agent-side .rule {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.agent-answer {
+  border: 1px solid #cce8df;
+  border-radius: 13px;
+  font-size: 15px;
+}
+@media (max-width: 800px) {
+  .agent-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.agent-page-admin .agent-main {
+  background: radial-gradient(circle at 50% 20%, #eaf1fb, transparent 40%), #fff;
+}
+.agent-page-admin .agent-orb {
+  background: linear-gradient(135deg, #315d96, #82a5d0);
+  box-shadow: 0 17px 34px #315d9630;
+}
+.agent-page-admin .agent-prompts button:hover {
+  border-color: #aec6e5;
+  background: #f3f7fc;
+  color: #365f93;
+}
+.agent-page-admin .agent-input button {
+  background: #3e679b;
+}
+.agent-page-admin .agent-answer {
+  border-color: #d3e1f0;
+  background: #f1f6fc;
+}
+.agent-page-admin .agent-answer p {
+  color: #456482;
+}

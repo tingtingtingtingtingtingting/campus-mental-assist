@@ -1,10 +1,11 @@
 ﻿<script setup>
 import './CollectionPage.css'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { data, updateItem, addItem } from '../../data/store'
-import { canAccessStudent } from '../../data/auth'
-const props = defineProps({ section: String, id: String })
+import { session } from '../../data/auth'
+import { canReadRecord } from '../../data/permissions'
+const props = defineProps({ section: String, id: String, embedded: Boolean })
 const route = useRoute(),
   router = useRouter()
 const config = {
@@ -48,28 +49,6 @@ const config = {
       ['title', '事项'],
       ['type', '类型'],
       ['created', '时间'],
-      ['status', '状态'],
-    ],
-  },
-  tree: {
-    title: '树洞管理',
-    desc: '审核公开内容、回复与举报。',
-    fields: [
-      ['content', '内容摘要'],
-      ['tag', '标签'],
-      ['created', '发布时间'],
-      ['replies', '回复数'],
-      ['reports', '举报数'],
-      ['status', '状态'],
-    ],
-  },
-  reports: {
-    title: '内容举报',
-    desc: '处理针对帖子和回复的举报。',
-    fields: [
-      ['content', '被举报内容'],
-      ['category', '类别'],
-      ['created', '提交时间'],
       ['status', '状态'],
     ],
   },
@@ -123,27 +102,37 @@ const meta = computed(() => config[props.section] || config.bookings)
 const query = ref(''),
   status = ref(route.query.status || '全部状态'),
   form = ref({}),
+  formError = ref(''),
   reason = ref(''),
   action = ref(''),
   tab = ref('概览')
 const row = computed(() =>
-  data[props.section]?.find(
-    (x) => x.id === props.id && (props.section !== 'students' || canAccessStudent()),
-  ),
+  data[props.section]?.find((x) => x.id === props.id && canReadRecord(props.section, x)),
 )
 const rows = computed(() =>
   (data[props.section] || []).filter(
     (x) =>
-      (props.section !== 'students' || canAccessStudent()) &&
+      canReadRecord(props.section, x) &&
       (!query.value || Object.values(x).join(' ').includes(query.value)) &&
       (status.value === '全部状态' || x.status === status.value),
   ),
 )
 const statuses = computed(() => [...new Set((data[props.section] || []).map((x) => x.status))])
+const studentBookings = computed(() =>
+  data.bookings.filter(
+    (item) => item.studentId === row.value?.id && canReadRecord('bookings', item),
+  ),
+)
+const studentFollowups = computed(() =>
+  data.followups.filter(
+    (item) => item.studentId === row.value?.id && canReadRecord('followups', item),
+  ),
+)
 watch(
   row,
   (x) => {
-    form.value = x ? structuredClone(x) : {}
+    form.value = x ? structuredClone(toRaw(x)) : {}
+    formError.value = ''
     reason.value = ''
     action.value = ''
     tab.value = '概览'
@@ -157,6 +146,21 @@ function open(id) {
   router.push(`/app/${props.section}/${id}`)
 }
 function save() {
+  formError.value = ''
+  if (['accounts', 'teachers'].includes(props.section)) {
+    if (!form.value.name?.trim() || !form.value.number?.trim()) {
+      formError.value = '请填写姓名和学号或工号'
+      return
+    }
+    if (
+      data[props.section].some(
+        (item) => item.id !== row.value?.id && item.number === form.value.number.trim(),
+      )
+    ) {
+      formError.value = '该学号或工号已存在'
+      return
+    }
+  }
   if (!row.value) {
     const id = `${props.section}_${Date.now()}`
     addItem(props.section, { ...form.value, id, status: '正常' })
@@ -171,6 +175,7 @@ function apply() {
   const changes = { status: action.value }
   if (reason.value) changes.result = reason.value
   if (props.section === 'emergency' && action.value === '处理中') changes.handler = '张老师'
+  if (props.section === 'feedback') changes.handler = session.user?.name || '管理员'
   updateItem(props.section, row.value.id, changes)
   form.value = { ...row.value }
   action.value = ''
@@ -181,8 +186,6 @@ const actions = computed(
     ({
       bookings: ['已确认', '待学生确认改约', '已拒绝', '已完成'],
       emergency: ['处理中', '已移交', '已结束'],
-      tree: ['公开', '已隐藏'],
-      reports: ['处理中', '已处理', '已驳回'],
       followups: ['已完成', '已取消'],
       feedback: ['处理中', '已处理'],
       accounts: ['正常', '已停用'],
@@ -191,7 +194,7 @@ const actions = computed(
 )
 </script>
 <template>
-  <div class="page-head">
+  <div v-if="!embedded" class="page-head">
     <div>
       <div class="eyebrow">业务管理</div>
       <h1>{{ meta.title }}</h1>
@@ -205,14 +208,8 @@ const actions = computed(
       ＋ 新增{{ section === 'accounts' ? '学生' : '教师' }}
     </button>
   </div>
-  <div v-if="['tree', 'reports'].includes(section)" class="split-tabs">
-    <RouterLink to="/app/tree" :class="{ selected: section === 'tree' }">帖子与回复</RouterLink
-    ><RouterLink to="/app/reports" :class="{ selected: section === 'reports' }"
-      >内容举报</RouterLink
-    >
-  </div>
   <div v-if="section === 'accounts'" class="info-strip">
-    账号和基础资料与心理业务档案分开管理；资料归属始终以稳定 studentId 关联。
+    此处维护账号和基础资料。咨询记录由教师在咨询管理中查看。
   </div>
   <div v-if="!id" class="list-panel">
     <div class="list-toolbar">
@@ -233,10 +230,17 @@ const actions = computed(
         <tbody>
           <tr v-for="item in rows" :key="item.id">
             <td v-for="field in meta.fields" :key="field[0]">
-              <span v-if="field[0] === 'status'" class="badge green">{{ item.status }}</span><span
-                v-else
-                >{{ item[field[0]] ?? '—' }}</span
-              >
+              <span
+                v-if="field[0] === 'status'"
+                :class="[
+                  'badge',
+                  ['已停用', '待处理', '待接收'].includes(item.status)
+                    ? 'orange'
+                    : item.status === '处理中'
+                      ? 'blue'
+                      : 'green',
+                ]"
+                >{{ item.status }}</span><span v-else>{{ item[field[0]] ?? '—' }}</span>
             </td>
             <td><button class="text-button" @click="open(item.id)">查看详情 →</button></td>
           </tr>
@@ -262,6 +266,7 @@ const actions = computed(
           /></label>
         </div>
         <button class="primary" @click="save">创建账号</button>
+        <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
       </section></template
     ><template v-else-if="row"
       ><div class="detail-grid">
@@ -278,15 +283,36 @@ const actions = computed(
               {{ t }}
             </button>
           </div>
-          <template v-if="section === 'students' && tab !== '概览'"
-            ><p class="detail-copy">{{ tab }}记录按 studentId 展示。</p>
-            <RouterLink
-              v-if="tab === '测评摘要'"
-              class="text-button"
-              :to="`/app/emotions/${row.id}`"
-              >查看情绪变化 →</RouterLink
-            ></template
-          >
+          <template v-if="section === 'students' && tab !== '概览'">
+            <div v-if="tab === '预约与咨询'" class="related-records">
+              <RouterLink
+                v-for="item in studentBookings"
+                :key="item.id"
+                :to="`/app/bookings/${item.id}`"
+                class="related-record"
+              >
+                <strong>{{ item.time }}</strong><span>{{ item.mode }} · {{ item.status }}</span
+                ><small>查看预约 →</small>
+              </RouterLink>
+              <p v-if="!studentBookings.length" class="detail-copy">暂无预约与咨询记录</p>
+            </div>
+            <div v-else-if="tab === '随访'" class="related-records">
+              <RouterLink
+                v-for="item in studentFollowups"
+                :key="item.id"
+                :to="`/app/followups/${item.id}`"
+                class="related-record"
+              >
+                <strong>{{ item.date }}</strong><span>{{ item.result }} · {{ item.status }}</span
+                ><small>查看随访 →</small>
+              </RouterLink>
+              <p v-if="!studentFollowups.length" class="detail-copy">暂无随访记录</p>
+            </div>
+            <div v-else class="detail-block">
+              <h3>测评摘要</h3>
+              <p>预约中由学生主动分享的测评摘要会展示在对应工单中。</p>
+            </div>
+          </template>
           <dl v-else class="detail-dl">
             <template v-for="field in meta.fields" :key="field[0]"
               ><dt>{{ field[1] }}</dt>
@@ -313,6 +339,30 @@ const actions = computed(
               <h3>状态时间线</h3>
               <p>{{ row.created }} · 学生提交预约</p>
             </div></template
+          ><template v-if="section === 'emergency'">
+            <div class="detail-block emergency-detail-block">
+              <h3>求助信息</h3>
+              <p>学生于 {{ row.created }} 主动发起紧急求助。当前由 {{ row.handler }} 处理。</p>
+              <div class="emergency-meta">
+                <span
+                  >等待时长 <strong>{{ row.waiting }}</strong></span
+                ><span
+                  >处理状态 <strong>{{ row.status }}</strong></span
+                >
+              </div>
+            </div>
+            <div class="detail-block">
+              <h3>处理进度</h3>
+              <p>{{ row.created }} · 学生提交求助</p>
+              <p v-if="row.handler !== '尚未接单'">{{ row.handler }} · 已接收处理</p>
+              <p v-if="row.result">处理说明：{{ row.result }}</p>
+            </div> </template
+          ><template v-if="section === 'followups'">
+            <div class="detail-block">
+              <h3>随访记录</h3>
+              <p>{{ row.result }}</p>
+              <small>计划日期：{{ row.date }} · 负责老师：{{ row.teacher }}</small>
+            </div> </template
           ><template v-if="section === 'feedback'"
             ><div class="detail-block">
               <h3>反馈内容</h3>
@@ -349,9 +399,15 @@ const actions = computed(
               /></label>
             </div>
             <button class="secondary" @click="save">保存资料</button>
+            <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
           </div>
         </aside>
       </div></template
     >
+    <div v-else class="state-panel">
+      <h2>无法查看这条记录</h2>
+      <p>记录不存在，或当前账号没有访问权限。</p>
+      <button class="secondary" @click="back">返回列表</button>
+    </div>
   </div>
 </template>
