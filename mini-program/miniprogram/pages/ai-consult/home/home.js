@@ -1,6 +1,7 @@
 // pages/ai-consult/home/home.js
 const app = getApp()
 const { saveSummary } = require('../../../utils/sessionSummaries')
+const { saveEmotionRecord } = require('../../../utils/psychologyData')
 
 // 静态交互样例；后续由多模态模型返回逐句标签与会话摘要。
 function demoEmotion(content) {
@@ -18,7 +19,7 @@ function createMessage(fields) {
   const timeText = date.toDateString() === today.toDateString()
     ? clock
     : `${date.getMonth() + 1}/${date.getDate()} ${clock}`
-  return { ...fields, timestamp, timeText }
+  return { ...fields, id: `message_${timestamp}_${Math.random().toString(36).slice(2, 7)}`, timestamp, timeText }
 }
 
 Page({
@@ -117,6 +118,15 @@ Page({
       modality: this.data.inputMode
     })
 
+    saveEmotionRecord({
+      source: 'AI_CHAT',
+      sourceRecordId: userMessage.id,
+      recordedAt: userMessage.timestamp,
+      label: userMessage.emotion.label,
+      modality: 'TEXT',
+      modelVersion: 'preview-keyword-v1',
+      summary: '对话情绪记录'
+    })
     const nextMessages = [...this.data.messages, userMessage]
     this.setData({
       messages: nextMessages,

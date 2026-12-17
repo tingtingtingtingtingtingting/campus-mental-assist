@@ -1,0 +1,550 @@
+.emotion-detail {
+  color: #284549;
+}
+.emotion-detail > .back-link {
+  margin: 0 0 15px;
+}
+.emotion-profile-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 126px;
+  padding: 26px 30px;
+  margin-bottom: 18px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% -60%, #77d7bf 0, transparent 45%),
+    linear-gradient(115deg, #164d50, #197e73 75%, #28968a);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px #184d4b1c;
+}
+.emotion-profile-banner::after {
+  position: absolute;
+  right: 9%;
+  bottom: -120px;
+  width: 270px;
+  height: 270px;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 35px #ffffff09,
+    0 0 0 70px #ffffff09;
+  content: '';
+  pointer-events: none;
+}
+.emotion-profile-info {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  position: relative;
+  z-index: 1;
+}
+.emotion-profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex: none;
+  border: 1px solid #ffffff5c;
+  border-radius: 22px;
+  background: #ffffff24;
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+}
+.emotion-profile-meta {
+  font-size: 13px;
+  color: #c6e7e0;
+}
+.emotion-profile-banner h1 {
+  font-size: 29px;
+  line-height: 1.25;
+  margin: 6px 0;
+  letter-spacing: -0.4px;
+}
+.emotion-profile-banner p {
+  color: #d2e9e3;
+  font-size: 14px;
+  margin: 0;
+}
+.emotion-profile-banner p span {
+  margin: 0 5px;
+}
+.emotion-archive-link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid #ffffff70;
+  border-radius: 10px;
+  background: #ffffff16;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.emotion-archive-link:hover {
+  background: #ffffff33;
+}
+.emotion-control-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px 18px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid #e3ece9;
+  border-radius: 15px;
+  margin-bottom: 18px;
+}
+.emotion-period {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #4e6a70;
+  font-size: 14px;
+}
+.emotion-period > svg {
+  color: #289c8a;
+}
+.emotion-segments {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: #eff5f3;
+  border-radius: 9px;
+}
+.emotion-segments button {
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #5d777a;
+  font-size: 14px;
+}
+.emotion-segments button.active {
+  background: #fff;
+  color: #087e72;
+  box-shadow: 0 2px 7px #275e5012;
+  font-weight: 700;
+}
+.emotion-custom-dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.emotion-custom-dates input,
+.emotion-measurement-card select {
+  padding: 9px 11px;
+  color: #395d63;
+  border: 1px solid #dbe8e5;
+  background: #fff;
+  border-radius: 9px;
+  font-size: 14px;
+  max-width: 100%;
+}
+.emotion-date-caption {
+  font-size: 12px;
+  color: #819395;
+  margin-left: auto;
+}
+.emotion-date-error {
+  color: #b66a48;
+  font-size: 13px;
+}
+.emotion-source-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  flex: 1 0 100%;
+  padding-top: 12px;
+  border-top: 1px solid #edf2f0;
+  font-size: 14px;
+  color: #617c80;
+}
+.emotion-source-control button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 13px;
+  border: 1px solid #e5edeb;
+  border-radius: 8px;
+  color: #93a2a5;
+  background: white;
+  font-size: 13px;
+}
+.emotion-source-control button i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--source);
+  border-radius: 50%;
+}
+.emotion-source-control button.active {
+  border-color: color-mix(in srgb, var(--source) 34%, white);
+  background: color-mix(in srgb, var(--source) 9%, white);
+  color: var(--source);
+  font-weight: 600;
+}
+.emotion-source-control button.active i {
+  background: var(--source);
+}
+.emotion-chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.emotion-source-chart-card {
+  grid-column: 1 / -1;
+}
+.emotion-card {
+  min-width: 0;
+  padding: 22px 23px 19px;
+  border-radius: 18px;
+  border: 1px solid #e1ebe7;
+  box-shadow: 0 7px 25px #28585107;
+  background: #fff;
+}
+.emotion-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+.emotion-card-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #2a494c;
+  font-size: 19px;
+  line-height: 1.4;
+  margin: 0 0 4px;
+}
+.emotion-card-head p {
+  margin: 0;
+  color: #84989b;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.emotion-card-tag {
+  flex: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #328a77;
+  background: #e8f5ef;
+}
+.emotion-card-tag.blue {
+  background: #eaf1fe;
+  color: #547cca;
+}
+.emotion-card-tag.purple {
+  background: #f0ebf9;
+  color: #8d6fc4;
+}
+.emotion-chart-box {
+  height: 286px;
+  position: relative;
+}
+.emotion-chart-box.sources-chart {
+  height: 253px;
+}
+.emotion-chart-box.measurement-chart {
+  height: 254px;
+}
+.emotion-donut-center {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.emotion-donut-center strong {
+  font-size: 31px;
+  line-height: 1;
+  color: #2f4e52;
+}
+.emotion-donut-center small {
+  font-size: 12px;
+  color: #82989a;
+  white-space: nowrap;
+}
+.emotion-measurement-card {
+  margin-bottom: 18px;
+}
+.emotion-measurement-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.emotion-measurement-list {
+  padding: 15px 16px;
+  border-radius: 12px;
+  background: #f5f8fc;
+  min-width: 0;
+  max-height: 275px;
+  overflow-y: auto;
+}
+.emotion-measurement-list h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #4e6684;
+  display: flex;
+  justify-content: space-between;
+}
+.emotion-measurement-list h3 span {
+  font-weight: 500;
+  font-size: 12px;
+}
+.emotion-measurement-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid #e5ebf4;
+  background: transparent;
+  padding: 14px 0;
+  width: 100%;
+  text-align: left;
+}
+.emotion-measurement-row:hover {
+  background: #eaf0fa;
+}
+.emotion-measurement-row strong {
+  display: block;
+  color: #456083;
+  font-size: 14px;
+}
+.emotion-measurement-row small {
+  display: block;
+  color: #8193a9;
+  font-size: 12px;
+  margin-top: 5px;
+}
+.emotion-score {
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+  color: #547bc3;
+}
+.emotion-score small {
+  display: inline;
+}
+.emotion-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.emotion-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #4a6d73;
+  font-size: 14px;
+}
+.emotion-month-nav button {
+  border: 1px solid #dce9e6;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  background: #fff;
+  font-size: 21px;
+  color: #437c73;
+}
+.emotion-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 18px;
+}
+.emotion-weekday {
+  text-align: center;
+  font-size: 13px;
+  color: #819598;
+  padding-bottom: 4px;
+}
+.emotion-calendar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 50px;
+  border: 1px solid transparent;
+  background: #f5f8f7;
+  border-radius: 9px;
+  color: #4b6a70;
+}
+.emotion-calendar button strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.emotion-calendar button.filled {
+  background: #edf5f3;
+  border-color: #dfece7;
+}
+.emotion-calendar button.muted {
+  color: #afbfbc;
+}
+.emotion-calendar button.selected {
+  border-color: #20a18a;
+  box-shadow: 0 0 0 1px #20a18a;
+  background: #e2f3ed;
+  color: #0c7a69;
+}
+.emotion-calendar-dots {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  min-height: 6px;
+}
+.emotion-calendar-dots i {
+  border-radius: 50%;
+  display: block;
+  width: 6px;
+  height: 6px;
+}
+.emotion-detail-records {
+  max-height: 310px;
+  overflow-y: auto;
+}
+.emotion-record-item {
+  display: grid;
+  grid-template-columns: 9px 1fr;
+  gap: 12px;
+  border-bottom: 1px solid #edf1ef;
+  padding: 16px 0;
+}
+.emotion-record-item:last-child {
+  border-bottom: 0;
+}
+.emotion-record-marker {
+  background: var(--record-color);
+  border-radius: 5px;
+  width: 7px;
+  height: 7px;
+  margin-top: 9px;
+}
+.emotion-record-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.emotion-source-badge {
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--record-color) 12%, white);
+  color: var(--record-color);
+}
+.emotion-record-heading strong {
+  color: #3e5c61;
+  font-size: 15px;
+}
+.emotion-record-heading time {
+  margin-left: auto;
+  color: #879b9d;
+  font-size: 12px;
+}
+.emotion-record-item p {
+  color: #607b7f;
+  font-size: 14px;
+  margin: 9px 0;
+  line-height: 1.6;
+}
+.emotion-record-item small {
+  color: #8ea1a3;
+  font-size: 12px;
+}
+.emotion-blank {
+  display: grid;
+  place-items: center;
+  min-height: 110px;
+  text-align: center;
+  color: #90a0a4;
+  font-size: 14px;
+}
+.emotion-observation-card {
+  margin-bottom: 10px;
+}
+.emotion-observation-card textarea {
+  width: 100%;
+  border: 1px solid #dfebe7;
+  border-radius: 10px;
+  background: #fbfdfc;
+  padding: 13px;
+  font-size: 15px;
+  color: #385b60;
+  resize: vertical;
+}
+.emotion-observation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  color: #81999b;
+  font-size: 13px;
+}
+.emotion-observation-entry {
+  margin-top: 15px;
+  border-top: 1px solid #e9efed;
+  padding: 15px 0 0;
+}
+.emotion-observation-entry time {
+  font-size: 12px;
+  color: #83999c;
+  margin-left: 12px;
+}
+.emotion-observation-entry p {
+  margin-bottom: 0;
+  font-size: 14px;
+  color: #56767b;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1050px) {
+  .emotion-chart-grid,
+  .emotion-bottom-grid,
+  .emotion-measurement-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .emotion-profile-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+  .emotion-profile-banner h1 {
+    font-size: 24px;
+  }
+  .emotion-card {
+    padding: 17px;
+  }
+  .emotion-card-head {
+    flex-wrap: wrap;
+  }
+  .emotion-profile-avatar {
+    width: 58px;
+    height: 58px;
+  }
+  .emotion-control-bar {
+    padding: 14px;
+  }
+  .emotion-date-caption {
+    margin-left: 0;
+  }
+}

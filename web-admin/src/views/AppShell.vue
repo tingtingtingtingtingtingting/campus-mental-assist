@@ -16,6 +16,7 @@ import AdminSectionPage from './pages/AdminSectionPage.vue'
 import AgentPage from './pages/AgentPage.vue'
 import SettingsPage from './pages/SettingsPage.vue'
 import TreePage from './pages/TreePage.vue'
+import AssessmentAdminPage from './pages/AssessmentAdminPage.vue'
 import './AppShell.css'
 
 const route = useRoute()
@@ -53,6 +54,7 @@ const page = computed(() => {
       agent: AgentPage,
       settings: SettingsPage,
       tree: TreePage,
+      assessments: AssessmentAdminPage,
     }[section.value] || CollectionPage
   )
 })
@@ -75,7 +77,7 @@ function logout() {
       </RouterLink>
 
       <div v-if="isAdmin()" class="admin-side-note">
-        <strong>管理空间</strong><span>反馈、账号与内容管理</span>
+        <strong>管理空间</strong><span>反馈、账号、内容与测评</span>
       </div>
 
       <div class="sidebar-navigation">

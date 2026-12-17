@@ -31,4 +31,29 @@
     <button class="save-button" bindtap="saveProfile">保存个人信息</button>
     <view class="save-note">当前头像和昵称保存在本机</view>
   </view>
+
+  <view class="password-card">
+    <view class="password-heading"><view class="password-heading-icon">✣</view><view><view class="password-title">修改密码</view><view class="password-subtitle">保护你的个人记录</view></view></view>
+
+    <view class="password-label">原密码</view>
+    <view class="password-field">
+      <input value="{{currentPassword}}" bindinput="onCurrentInput" password="{{!showCurrent}}" placeholder="请输入当前密码" placeholder-class="placeholder" maxlength="64" />
+      <text class="password-toggle" bindtap="toggleCurrent">{{showCurrent ? '隐藏' : '显示'}}</text>
+    </view>
+
+    <view class="password-label">新密码</view>
+    <view class="password-field">
+      <input value="{{newPassword}}" bindinput="onNewInput" password="{{!showNew}}" placeholder="至少8位字符" placeholder-class="placeholder" maxlength="64" />
+      <text class="password-toggle" bindtap="toggleNew">{{showNew ? '隐藏' : '显示'}}</text>
+    </view>
+
+    <view class="password-label">确认新密码</view>
+    <view class="password-field">
+      <input value="{{confirmPassword}}" bindinput="onConfirmInput" password="{{!showConfirm}}" placeholder="再次输入新密码" placeholder-class="placeholder" maxlength="64" />
+      <text class="password-toggle" bindtap="toggleConfirm">{{showConfirm ? '隐藏' : '显示'}}</text>
+    </view>
+
+    <button class="password-submit" bindtap="submitPassword">确认修改密码</button>
+    <view class="password-note">忘记原密码请联系学校管理员重置</view>
+  </view>
 </view>

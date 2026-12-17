@@ -4,6 +4,7 @@ const userProfile = require('../../../utils/userProfile')
 const db = require('../../../utils/localData')
 const { listSummaries } = require('../../../utils/sessionSummaries')
 const auth = require('../../../utils/auth')
+const { listAssessments } = require('../../../utils/psychologyData')
 
 Page({
   data: {
@@ -32,15 +33,14 @@ Page({
   async getUserStats() {
     try {
       const openid = await this.getOpenId()
-      const [assessmentRes, treeHoleRes, consultRes] = await Promise.all([
-        db.collection('mytest').where({ userid: openid }).count(),
+      const [treeHoleRes, consultRes] = await Promise.all([
         db.collection('topic').where({ _openid: openid, hidden: db.command.neq(true) }).count(),
         db.collection('appointments').where({ openid }).count()
       ])
 
       this.setData({
         stats: {
-          assessmentCount: assessmentRes.total || 0,
+          assessmentCount: listAssessments().length,
           treeHoleCount: treeHoleRes.total || 0,
           consultCount: consultRes.total || 0,
           aiChatCount: listSummaries().length
@@ -51,53 +51,17 @@ Page({
     }
   },
 
-  // 获取最近测评记录
-  async getLatestAssessment() {
-    try {
-      const openid = await this.getOpenId()
-      const res = await db.collection('mytest')
-        .where({ userid: openid })
-        .orderBy('create_time', 'desc')
-        .limit(1)
-        .get()
-
-      if (res.data.length > 0) {
-        const latest = res.data[0]
-        const timestamp = Number(latest.create_time) || Date.now()
-        const date = new Date(timestamp)
-        this.setData({
-          latestAssessment: `${date.getMonth() + 1}月${date.getDate()}日 ${latest.q_name || '测评'}`,
-          mentalStatus: this.analyzeAssessmentResult({
-            totalScore: latest.score,
-            scaleName: latest.q_name
-          })
-        })
-      } else {
-        this.setData({ latestAssessment: '暂无测评记录', mentalStatus: { level: 'neutral', label: '待评估' } })
-      }
-    } catch (error) {
-      console.error('获取最近测评失败:', error)
-    }
-  },
-
-  // 分析测评结果
-  analyzeAssessmentResult: function(assessment) {
-    const score = assessment.totalScore || 0
-    let level = 'good'
-    let label = '良好'
-
-    if (assessment.scaleName && assessment.scaleName.includes('抑郁')) {
-      if (score >= 20) { level = 'danger'; label = '需要关注' }
-      else if (score >= 10) { level = 'warning'; label = '轻度抑郁' }
-    } else if (assessment.scaleName && assessment.scaleName.includes('焦虑')) {
-      if (score >= 15) { level = 'danger'; label = '需要关注' }
-      else if (score >= 8) { level = 'warning'; label = '轻度焦虑' }
+  getLatestAssessment() {
+    const latest = listAssessments()[0]
+    if (latest) {
+      const date = new Date(latest.submittedAt)
+      this.setData({
+        latestAssessment: `${date.getMonth() + 1}月${date.getDate()}日 ${latest.scaleTitle}`,
+        mentalStatus: { level: 'neutral', label: latest.resultLabel || '已完成测评' }
+      })
     } else {
-      if (score >= 70) { level = 'danger'; label = '需要关注' }
-      else if (score >= 40) { level = 'warning'; label = '轻度困扰' }
+      this.setData({ latestAssessment: '暂无测评记录', mentalStatus: { level: 'neutral', label: '待评估' } })
     }
-
-    return { level, label }
   },
 
   // 获取 openid
@@ -244,10 +208,6 @@ Page({
 
   goToProfile() {
     wx.navigateTo({ url: '/pages/mine/profile/profile' })
-  },
-
-  goToPassword() {
-    wx.navigateTo({ url: '/pages/mine/password/password' })
   },
 
   onPullDownRefresh: function() {

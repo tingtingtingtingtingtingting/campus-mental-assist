@@ -12,11 +12,22 @@ const question = ref('')
 const answer = ref(null)
 const prompts = computed(() =>
   isAdmin()
-    ? ['查看待处理的问题反馈', '查看学生账号状态', '查看教师账号状态', '查看树洞举报']
+    ? [
+        '查看待处理的问题反馈',
+        '查看学生账号状态',
+        '查看教师账号状态',
+        '查看树洞举报',
+        '查看已发布量表',
+      ]
     : ['查看今天待处理的预约', '查询开放的咨询时段', '查看待接收求助', '学生最近的情绪变化'],
 )
 
 function adminAnswer(text) {
+  if (/量表|测评/.test(text))
+    return {
+      target: 'assessments',
+      message: `当前共有 ${data.scales.length} 个量表，其中 ${data.scales.filter((item) => item.status === 'PUBLISHED').length} 个已发布。可在测评管理查看版本及匿名统计。`,
+    }
   if (/树洞|举报/.test(text))
     return {
       target: 'tree',
@@ -41,7 +52,7 @@ function adminAnswer(text) {
     return { target: 'settings', message: '可在个人设置中维护当前账号资料。' }
   return {
     target: 'feedback',
-    message: '可以查询问题反馈、学生账号、教师账号、树洞管理和个人设置。',
+    message: '可以查询问题反馈、学生账号、教师账号、树洞管理、测评管理和个人设置。',
   }
 }
 

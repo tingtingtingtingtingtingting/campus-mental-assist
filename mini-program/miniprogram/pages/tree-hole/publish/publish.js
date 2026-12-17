@@ -1,5 +1,6 @@
 var that
 const db = require('../../../utils/localData')
+const { saveEmotionRecord } = require('../../../utils/psychologyData')
 const userProfile = require('../../../utils/userProfile')
 const { PUBLISH_TAGS } = require('../../../utils/treeHoleOptions')
 
@@ -322,7 +323,13 @@ Page({
         voice_file_id: that.data.voiceFileId || '',
         voice_duration_sec: that.data.voiceDurationSec || 0
       },
-      success: function() {
+      success: function(res) {
+        if (res._id) saveEmotionRecord({
+          source: 'TREE_POST',
+          sourceRecordId: res._id,
+          recordedAt: date,
+          summary: '发布树洞倾诉'
+        })
         that.saveToHistoryServer(payload)
         that.setData({
           content: '',

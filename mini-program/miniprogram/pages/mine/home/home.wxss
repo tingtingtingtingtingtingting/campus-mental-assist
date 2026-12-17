@@ -50,6 +50,6 @@ page { background: #f4f9f5; }
 .icon-gold { color: #c8a04c; background: #fbf5e2; }
 .menu-text { flex: 1; margin-left: 20rpx; color: #365346; font-size: 27rpx; }
 .menu-arrow { color: #b0c1b4; font-size: 39rpx; margin-right: 4rpx; }
-.logout-button { height: 84rpx; line-height: 84rpx; margin: 36rpx 28rpx 0; border: 2rpx solid #dfece2; border-radius: 22rpx; background: #fff; color: #6c937a; font-size: 27rpx; }
+.logout-button { display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 84rpx; line-height: 1.2; padding: 0; margin: 36rpx 28rpx 0; border: 2rpx solid #dfece2; border-radius: 22rpx; background: #fff; color: #6c937a; font-size: 27rpx; text-align: center; }
 .logout-button::after { border: 0; }
 .footer-note { padding: 34rpx 0 0; text-align: center; color: #9eb2a4; font-size: 22rpx; letter-spacing: 1rpx; }

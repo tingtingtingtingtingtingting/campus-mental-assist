@@ -1,98 +1,16 @@
 // pages/test/home/home.js
 const app = getApp()
-const db = require('../../../utils/localData')
+const { publishedScales, listAssessments } = require('../../../utils/psychologyData')
+const { comparableAssessments, businessDate } = require('../../../utils/assessmentContract')
 
-// 模拟量表数据（当本地数据无数据时使用）
-const MOCK_SCALES = [
-  {
-    _id: 'scale_sas',
-    scaleId: 'SAS',
-    title: '焦虑自评量表（SAS）',
-    description: '用于评估焦虑状态的标准化工具，帮助您了解当前的焦虑水平',
-    category: '情绪',
-    totalQuestions: 20,
-    timeEstimate: '3-5分钟',
-    icon: '😰',
-    color: '#FF6B6B'
-  },
-  {
-    _id: 'scale_pdq9',
-    scaleId: 'PHQ-9',
-    title: '抑郁自评量表（PHQ-9）',
-    description: '国际通用的抑郁筛查量表，快速评估您的抑郁程度',
-    category: '情绪',
-    totalQuestions: 9,
-    timeEstimate: '2-3分钟',
-    icon: '😢',
-    color: '#4ECDC4'
-  },
-  {
-    _id: 'scale_gad7',
-    scaleId: 'GAD-7',
-    title: '广泛性焦虑量表（GAD-7）',
-    description: '专门评估广泛性焦虑障碍的筛查工具',
-    category: '焦虑',
-    totalQuestions: 7,
-    timeEstimate: '2分钟',
-    icon: '😨',
-    color: '#FFE66D'
-  },
-  {
-    _id: 'scale_sds',
-    scaleId: 'SDS',
-    title: '抑郁自评量表（SDS）',
-    description: '评估抑郁情绪的严重程度和症状分布',
-    category: '情绪',
-    totalQuestions: 20,
-    timeEstimate: '3-5分钟',
-    icon: '🌧️',
-    color: '#95E1D3'
-  },
-  {
-    _id: 'scale_ups',
-    scaleId: 'UPS',
-    title: '压力知觉量表（PSS）',
-    description: '评估您近期感受到的压力水平',
-    category: '压力',
-    totalQuestions: 10,
-    timeEstimate: '2-3分钟',
-    icon: '⚡',
-    color: '#DDA0DD'
-  },
-  {
-    _id: 'scale_sleep',
-    scaleId: 'PSQI',
-    title: '睡眠质量指数量表（PSQI）',
-    description: '评估睡眠质量、入睡时间、睡眠效率等多个维度',
-    category: '睡眠',
-    totalQuestions: 18,
-    timeEstimate: '3-5分钟',
-    icon: '🌙',
-    color: '#6C5CE7'
-  },
-  {
-    _id: 'scale_scl90',
-    scaleId: 'SCL-90',
-    title: '症状自评量表（SCL-90）',
-    description: '全面的心理健康评估工具，涵盖多个心理症状维度',
-    category: '综合',
-    totalQuestions: 90,
-    timeEstimate: '15-20分钟',
-    icon: '🧠',
-    color: '#A8E6CF'
-  },
-  {
-    _id: 'scale_social',
-    scaleId: 'SIS',
-    title: '社交焦虑量表（LSAS）',
-    description: '评估社交场合中的焦虑和回避程度',
-    category: '人际',
-    totalQuestions: 24,
-    timeEstimate: '5-8分钟',
-    icon: '👥',
-    color: '#74B9FF'
-  }
-]
+function scaleCards() {
+  return publishedScales().map(scale => ({
+    ...scale,
+    _id: scale.id,
+    scaleId: scale.id,
+    totalQuestions: scale.questionCount
+  }))
+}
 
 Page({
   data: {
@@ -145,6 +63,7 @@ Page({
 
   onShow: function() {
     this.loadPreferences()
+    this.loadTrendData()
     this.updateRecommend()
   },
 
@@ -164,87 +83,31 @@ Page({
 
   // 加载量表数据
   loadScales: function() {
-    const that = this
-    
-    // 先尝试从本地数据加载
-    db.collection('scales').where({
-      status: 1
-    }).get({
-      success: function(res) {
-        console.log('[量表列表] 本地数据查询成功:', res.data)
-        
-        if (res.data && res.data.length > 0) {
-          that.setData({
-            scales: res.data,
-            filteredScales: res.data,
-            isLoading: false
-          })
-        } else {
-          // 使用模拟数据
-          console.log('[量表列表] 本地数据无数据，使用模拟数据')
-          that.setData({
-            scales: MOCK_SCALES,
-            filteredScales: MOCK_SCALES,
-            isLoading: false
-          })
-        }
-        
-        that.updateRecommend()
-        wx.hideLoading()
-      },
-      fail: function(err) {
-        console.error('[量表列表] 本地数据查询失败:', err)
-        // 使用模拟数据
-        that.setData({
-          scales: MOCK_SCALES,
-          filteredScales: MOCK_SCALES,
-          isLoading: false
-        })
-        that.updateRecommend()
-        wx.hideLoading()
-      }
-    })
+    const scales = scaleCards()
+    this.setData({ scales, filteredScales: scales, isLoading: false })
+    this.updateRecommend()
+    wx.hideLoading()
   },
 
-  // 加载心理趋势数据
+  // 同量表、同版本的最近测评，直接从统一结果计算。
   loadTrendData: function() {
-    // 从本地存储获取历史测评数据
-    try {
-      const trendStr = wx.getStorageSync('psychology_trend') || '[]'
-      const trendData = JSON.parse(trendStr)
-      
-      if (trendData.length > 0) {
-        this.setData({
-          trendData: trendData.slice(-7),
-          hasTrendData: true
-        })
-      } else {
-        this.setData({
-          trendData: this.generateMockTrend(),
-          hasTrendData: false
-        })
-      }
-    } catch(e) {
-      this.setData({
-        trendData: this.generateMockTrend(),
-        hasTrendData: false
-      })
-    }
-  },
-
-  // 生成模拟趋势数据
-  generateMockTrend: function() {
-    const days = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
-    return days.map(day => ({
-      label: day,
-      value: Math.floor(Math.random() * 30) + 50 // 50-80之间的随机值
-    }))
+    const assessments = listAssessments()
+    const latest = assessments[0]
+    const trend = comparableAssessments(assessments, latest).slice(-7)
+    this.setData({
+      trendData: trend.map(item => ({
+        label: businessDate(item.submittedAt).slice(5),
+        value: Math.round(100 * (item.score - item.minScore) / (item.maxScore - item.minScore || 1))
+      })),
+      trendScale: latest?.scaleTitle || '',
+      hasTrendData: trend.length > 0
+    })
   },
 
   // 更新AI推荐
   updateRecommend: function() {
     const problemLabel = this.data.problemOptions[this.data.problemIndex]
-    const scales = this.data.filteredScales.length > 0 ? this.data.filteredScales : MOCK_SCALES
+    const scales = this.data.filteredScales.length > 0 ? this.data.filteredScales : scaleCards()
     
     const recommendMap = {
       '焦虑': scales.find(s => s.title.includes('焦虑')),

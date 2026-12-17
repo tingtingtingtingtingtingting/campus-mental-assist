@@ -1,106 +1,63 @@
-<!-- pages/test/conclusion/conclusion.wxml -->
-<view class="page-container">
-  <!-- 结果卡片 -->
-  <view class="result-card">
-    <!-- 标题区 -->
-    <view class="result-header">
-      <view class="result-icon" style="background: {{levelColor}}20;">
-        <text style="font-size: 64rpx;">{{levelText.icon}}</text>
-      </view>
-      <view class="result-title">{{scaleTitle}}</view>
-      <view class="result-subtitle">您的测评报告</view>
+<view class="report-page">
+  <view class="report-hero">
+    <view class="hero-top">
+      <view class="report-label">测评报告</view>
+      <view class="done">✓ 已完成</view>
     </view>
-
-    <!-- 仪表盘 -->
-    <view class="gauge-section">
-      <view class="gauge-container">
-        <view class="gauge-bg">
-          <view class="gauge-fill" style="background: conic-gradient({{levelColor}} 0deg, {{levelColor}} {{scorePercent * 3.6}}deg, #e8e8e8 {{scorePercent * 3.6}}deg);"></view>
-        </view>
-        <view class="gauge-center">
-          <view class="gauge-score">{{totalScore}}</view>
-          <view class="gauge-label">总分</view>
-        </view>
+    <view class="report-title">{{scaleTitle}}</view>
+    <view class="report-time">{{testTime}} · {{versionText}}</view>
+    <view class="score-panel">
+      <view>
+        <view class="score-caption">本次得分</view>
+        <text class="score">{{totalScore}}</text>
+        <text class="score-max">/ {{maxScore}}</text>
       </view>
-      <view class="gauge-range">
-        <text class="range-min">0</text>
-        <text class="range-max">{{maxScore}}</text>
+      <view class="score-result">
+        <view>结果摘要</view>
+        <text>{{statusText}}</text>
       </view>
     </view>
-
-    <!-- 风险等级 -->
-    <view class="level-section">
-      <view class="level-badge" style="background: {{levelColor}}15; border-color: {{levelColor}};">
-        <text class="level-dot" style="background: {{levelColor}}"></text>
-        <text class="level-text" style="color: {{levelColor}};">{{statusText}}</text>
-      </view>
-      <view class="level-percent">{{scorePercent}}%</view>
+    <view class="score-track"><view style="width:{{scorePercent}}%"></view></view>
+    <view class="score-range">
+      <text>{{minScore}} 分</text>
+      <text>{{maxScore}} 分</text>
     </view>
-
-    <!-- 风险进度条 -->
-    <view class="risk-bar-section">
-      <view class="risk-bar">
-        <view class="risk-level" style="width: {{scorePercent}}%; background: {{levelColor}};"></view>
+  </view>
+  <view class="report-section">
+    <view class="section-title">
+      <view class="section-icon blue">析</view>
+      结果解释
+    </view>
+    <view class="section-body">{{description || '暂无结果解释'}}</view>
+  </view>
+  <view class="report-section">
+    <view class="section-title">
+      <view class="section-icon green">♡</view>
+      相关建议
+    </view>
+    <view class="section-body">{{suggestion || '暂无相关建议'}}</view>
+  </view>
+  <view class="report-section" wx:if="{{answers.length}}">
+    <view class="answer-header" bindtap="toggleAnswers">
+      <view class="section-title">
+        <view class="section-icon purple">答</view>
+        我的答卷
       </view>
-      <view class="risk-labels">
-        <text>健康</text>
-        <text>轻度</text>
-        <text>中度</text>
-        <text>重度</text>
+      <view class="toggle">
+        {{showAnswers ? '收起' : '查看'}} {{answers.length}} 题 {{showAnswers ? '⌃' : '⌄'}}
+      </view>
+    </view>
+    <view wx:if="{{showAnswers}}">
+      <view wx:for="{{answers}}" wx:key="id" class="answer-row">
+        <view>{{item.number}}. {{item.text}}</view>
+        <text>已选 · {{item.answer}}</text>
       </view>
     </view>
   </view>
-
-  <!-- 详细解释 -->
-  <view class="explain-card">
-    <view class="explain-title">结果解释</view>
-    <view class="explain-desc">{{description}}</view>
+  <view class="report-note">测评结果供自我了解及心理健康辅助参考，完整报告及答卷仅本人可见。</view>
+  <view class="report-actions">
+    <button class="secondary" bindtap="retest">重新测评</button>
+    <button class="primary" bindtap="goHistory">全部测评记录</button>
   </view>
-
-  <!-- 建议 -->
-  <view class="suggest-card">
-    <view class="suggest-icon">💡</view>
-    <view class="suggest-content">
-      <view class="suggest-title">专业建议</view>
-      <view class="suggest-text">{{suggestion}}</view>
-    </view>
-  </view>
-
-  <!-- 测评信息 -->
-  <view class="info-card">
-    <view class="info-row">
-      <text class="info-label">测评量表</text>
-      <text class="info-value">{{scaleTitle}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">测评时间</text>
-      <text class="info-value">{{testTime}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">您的得分</text>
-      <text class="info-value">{{totalScore}} / {{maxScore}}</text>
-    </view>
-  </view>
-
-  <!-- 操作按钮 -->
-  <view class="action-section">
-    <view class="action-btn secondary-btn" bindtap="retest">
-      <text class="btn-icon">🔄</text>
-      <text class="btn-text">重新测试</text>
-    </view>
-    <view class="action-btn primary-btn" bindtap="goHome">
-      <text class="btn-icon">🏠</text>
-      <text class="btn-text">返回首页</text>
-    </view>
-  </view>
-
-  <!-- 历史记录入口 -->
-  <view class="history-entry" bindtap="goHistory">
-    <text class="entry-icon">📋</text>
-    <text class="entry-text">查看全部测评记录</text>
-    <text class="entry-arrow">›</text>
-  </view>
-
-  <!-- 底部安全区 -->
-  <view class="safe-bottom"></view>
+  <view class="home-link" bindtap="goHome">返回心理测评首页 ›</view>
 </view>

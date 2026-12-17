@@ -4,6 +4,7 @@ defineProps({ name: { type: String, required: true }, size: { type: Number, defa
 const paths = {
   dashboard: ['M3 3h7v7H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 14h7v7H3z'],
   activity: ['M2 12h4l3-7 4 14 3-7h6'],
+  clipboard: ['M8 4H5v18h14V4h-3', 'M8 2h8v5H8z', 'm8 14 2 2 5-5', 'M8 19h8'],
   users: [
     'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2',
     'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',

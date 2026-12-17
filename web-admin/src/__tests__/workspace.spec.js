@@ -12,6 +12,12 @@ import AgentPage from '../views/pages/AgentPage.vue'
 import AppShell from '../views/AppShell.vue'
 import { emotionDays } from '../data/emotions'
 import { applyBooking } from '../data/consultations'
+import {
+  createVersionDraft,
+  publishVersion,
+  saveScale,
+  setScaleAvailability,
+} from '../data/assessmentAdmin'
 
 afterEach(() => {
   session.user = null
@@ -22,6 +28,7 @@ describe('工作台权限与详情', () => {
     session.user = { name: '张老师', role: 'TEACHER', teacherId: 'tea_001' }
     expect(canOpenSection('agent')).toBe(true)
     expect(canOpenSection('tree')).toBe(false)
+    expect(canOpenSection('assessments')).toBe(false)
     expect(canOpenSection('feedback')).toBe(false)
     expect(
       canReadRecord(
@@ -43,7 +50,7 @@ describe('工作台权限与详情', () => {
     ).toBe(false)
   })
 
-  it('管理员有六个管理入口，不能进入教师业务', () => {
+  it('管理员有七个管理入口，不能进入教师业务', () => {
     session.user = { name: '管理员', role: 'ADMIN' }
     expect(adminMenu.map((item) => item.key)).toEqual([
       'feedback',
@@ -51,10 +58,12 @@ describe('工作台权限与详情', () => {
       'accounts',
       'teachers',
       'tree',
+      'assessments',
       'settings',
     ])
     expect(homePath()).toBe('/app/feedback')
     expect(canOpenSection('tree')).toBe(true)
+    expect(canOpenSection('assessments')).toBe(true)
     expect(canOpenSection('emotions')).toBe(false)
     expect(canOpenSection('bookings')).toBe(false)
     expect(
@@ -87,7 +96,7 @@ describe('工作台权限与详情', () => {
     expect(html).not.toContain('查看今天待处理的预约')
   })
 
-  it('管理员首页渲染六个管理入口', async () => {
+  it('管理员首页渲染七个管理入口', async () => {
     session.user = { name: '管理员', role: 'ADMIN' }
     const router = createRouter({
       history: createMemoryHistory(),
@@ -103,6 +112,82 @@ describe('工作台权限与详情', () => {
     expect(html).toContain('教师管理')
     expect(html).not.toContain('学生情绪')
     expect(html).toContain('树洞管理')
+    expect(html).toContain('测评管理')
+  })
+
+  it('新版测评管理和教师情绪分析页面可渲染', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/app/:section/:id?', component: AppShell }],
+    })
+    session.user = { name: '管理员', role: 'ADMIN' }
+    await router.push('/app/assessments')
+    await router.isReady()
+    const admin = createSSRApp(AppShell)
+    admin.use(router)
+    expect(await renderToString(admin)).toContain('心理测评管理')
+    session.user = {
+      name: '张老师',
+      role: 'TEACHER',
+      teacherId: 'tea_001',
+      hasTeacherProfile: true,
+    }
+    await router.push('/app/emotions/stu_001')
+    const teacher = createSSRApp(AppShell)
+    teacher.use(router)
+    const html = await renderToString(teacher)
+    expect(html).toContain('情绪变化趋势')
+    expect(html).toContain('心理测评趋势')
+    expect(html).toContain('AI 情绪分析')
+    expect(html).not.toContain('多模态分析')
+  })
+
+  it('量表版本发布、下架、重新上架及权限校验', () => {
+    vi.stubGlobal('localStorage', { setItem: vi.fn() })
+    const original = JSON.parse(
+      JSON.stringify({
+        scales: data.scales,
+        scaleVersions: data.scaleVersions,
+        assessmentAudit: data.assessmentAudit,
+      }),
+    )
+    session.user = { name: '管理员', role: 'ADMIN' }
+    try {
+      const scale = saveScale({ code: 'TEST-001', title: '流程测试', category: '其他' })
+      const draft = createVersionDraft(scale.id)
+      expect(() => publishVersion(draft)).toThrow()
+      draft.questions = [
+        {
+          id: 'q',
+          text: '示例题目',
+          options: [
+            { id: '1', label: 'A', score: 0 },
+            { id: '2', label: 'B', score: 1 },
+          ],
+        },
+      ]
+      draft.scoringRule.bands = [
+        {
+          resultCode: 'BAND',
+          maxScore: 1,
+          resultLabel: '完成',
+          interpretation: '示例解释',
+          suggestion: '',
+        },
+      ]
+      const published = publishVersion(draft)
+      expect(published.status).toBe('PUBLISHED')
+      expect(scale.currentVersionId).toBe(published.id)
+      setScaleAvailability(scale.id, false)
+      expect(scale.status).toBe('OFFLINE')
+      setScaleAvailability(scale.id, true)
+      expect(scale.status).toBe('PUBLISHED')
+      session.user = { name: '张老师', role: 'TEACHER' }
+      expect(() => createVersionDraft(scale.id)).toThrow()
+    } finally {
+      Object.assign(data, original)
+      vi.unstubAllGlobals()
+    }
   })
 
   it('紧急求助详情能渲染，不会因克隆响应式数据而空白', async () => {

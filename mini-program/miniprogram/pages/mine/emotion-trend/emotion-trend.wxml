@@ -1,52 +1,212 @@
-<view class="trend-page">
-  <view class="page-heading">
-    <view class="heading-row"><view><view class="eyebrow">心情回顾</view><view class="page-title">我的情绪变化</view></view><view class="heading-icon">☀</view></view>
-    <view class="page-desc">慢慢回看自己的感受，也是一种照顾自己的方式。</view>
-  </view>
-
-  <view class="overview-card">
-    <view class="overview-label">近 7 天</view>
-    <view class="overview-main">有 {{observedDays}} 天留下记录</view>
-    <view class="overview-note">每天的变化都值得被温柔看见</view>
-  </view>
-
-  <view class="card trend-card">
-    <view class="section-head"><view><view class="section-title">情绪走势</view><view class="section-subtitle">近 7 天的表达线索</view></view><view class="section-mark">7 天</view></view>
-    <view class="plot-wrap">
-      <view class="plot-labels"><text>紧绷</text><text>波动</text><text>平稳</text></view>
-      <canvas id="emotion-canvas" canvas-id="emotionChart" class="plot-canvas"></canvas>
-    </view>
-    <view class="day-labels"><text wx:for="{{chartDays}}" wx:key="dayKey" class="day-label {{item.selected ? 'selected' : ''}}" data-day="{{item.dayKey}}" bindtap="selectDay">{{item.label}}</text></view>
-    <view class="chart-hint">空白日期表示没有记录，线段只连接连续有记录的日期。</view>
-  </view>
-
-  <view class="card calendar-card">
-    <view class="section-head"><view><view class="section-title">情绪日历</view><view class="section-subtitle">近四周的记录分布</view></view><view class="calendar-sparkle">✦</view></view>
-    <view class="weekday"><text>一</text><text>二</text><text>三</text><text>四</text><text>五</text><text>六</text><text>日</text></view>
-    <view class="calendar-grid">
-      <view wx:for="{{calendarDays}}" wx:key="dayKey" class="calendar-cell {{item.hasData ? 'filled level-' + item.level : ''}} {{item.selected ? 'selected' : ''}}" data-day="{{item.dayKey}}" bindtap="selectDay">
-        <text>{{item.day}}</text><view wx:if="{{item.hasData}}" class="cell-dot"></view>
+<view class="emotion-page">
+  <view class="emotion-hero">
+    <view class="hero-title">我的情绪变化</view>
+    <view class="hero-subtitle">回顾日常表达，了解自己的变化。</view>
+    <view class="period-control">
+      <view
+        wx:for="{{[7,30]}}"
+        wx:key="*this"
+        class="period-button {{days === item ? 'active' : ''}}"
+        data-days="{{item}}"
+        bindtap="setDays"
+      >
+        近{{item}}天
       </view>
     </view>
-    <view class="calendar-legend"><text>平稳</text><view class="legend-dot calm"></view><view class="legend-dot middle"></view><view class="legend-dot tense"></view><text>紧绷</text></view>
-  </view>
-
-  <view class="card detail-card">
-    <view class="section-head"><view class="section-title">{{selectedDayText}}的记录</view><view class="detail-count">{{selectedRecords.length}} 条</view></view>
-    <scroll-view class="source-tabs" scroll-x>
-      <text class="source-tab {{source === 'all' ? 'active' : ''}}" data-source="all" bindtap="setSource">全部</text>
-      <text class="source-tab {{source === 'ai' ? 'active' : ''}}" data-source="ai" bindtap="setSource">AI 对话</text>
-      <text class="source-tab {{source === 'checkin' ? 'active' : ''}}" data-source="checkin" bindtap="setSource">主动填报</text>
-      <text class="source-tab {{source === 'tree' ? 'active' : ''}}" data-source="tree" bindtap="setSource">树洞</text>
-    </scroll-view>
-    <view wx:if="{{!selectedRecords.length}}" class="empty-detail">这一天没有相关记录</view>
-    <view wx:for="{{selectedRecords}}" wx:key="id" class="record-row">
-      <view class="record-icon level-{{item.level}}">●</view>
-      <view class="record-content"><view class="record-title">{{item.title}}</view><view class="record-copy">{{item.detail}}</view></view>
-      <view class="record-source">{{item.sourceText}}</view>
+    <view class="hero-metrics">
+      <view>
+        <text>{{recordCount}}</text>
+        <label>记录总数</label>
+      </view>
+      <view>
+        <text>{{observedDays}}</text>
+        <label>记录天数</label>
+      </view>
+      <view>
+        <text>{{assessmentCount}}</text>
+        <label>测评次数</label>
+      </view>
     </view>
   </view>
-
-  <view class="footnote">图表用于回顾表达中的情绪线索，不代表诊断结果。老师端的可见范围将在授权后确定。</view>
-  <button class="chat-button" bindtap="goChat">继续和 AI 聊聊　→</button>
+  <scroll-view scroll-x class="sources-scroll" enhanced show-scrollbar="{{false}}">
+    <view class="sources-row">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="id"
+        class="source-chip {{source === item.id ? 'active' : ''}}"
+        data-source="{{item.id}}"
+        bindtap="setSource"
+      >
+        <view class="dot" style="background:{{item.color}}"></view>
+        {{item.label}}
+      </view>
+    </view>
+  </scroll-view>
+  <view class="emotion-card">
+    <view class="card-head">
+      <view>
+        <view class="title">每日记录变化</view>
+        <view class="subtitle">点击柱形查看当日记录</view>
+      </view>
+      <view class="soft-tag">{{chartMax}} 条峰值</view>
+    </view>
+    <scroll-view scroll-x class="chart-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="bar-chart" style="min-width:{{days === 30 ? 1560 : 560}}rpx">
+        <view
+          wx:for="{{chartDays}}"
+          wx:key="dayKey"
+          class="bar-day {{item.selected ? 'bar-selected' : ''}}"
+          data-day="{{item.dayKey}}"
+          bindtap="selectDay"
+        >
+          <view class="bar-number">{{item.count || ''}}</view>
+          <view class="bar-track">
+            <view
+              wx:for="{{item.segments}}"
+              wx:for-item="segment"
+              wx:key="source"
+              class="bar-segment"
+              style="height:{{segment.height}}%;background:{{segment.color}}"
+            ></view>
+          </view>
+          <text class="bar-label">{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="source-legend">
+      <view wx:for="{{legendTabs}}" wx:key="id">
+        <view class="dot" style="background:{{item.color}}"></view>
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+  <view class="emotion-card">
+    <view class="card-head">
+      <view>
+        <view class="title">情绪分布</view>
+        <view class="subtitle">出现最多的情绪 · {{leadingEmotion}}</view>
+      </view>
+    </view>
+    <view wx:for="{{distribution}}" wx:key="label" class="distribution-row">
+      <view class="distribution-label">
+        <view class="dot" style="background:{{item.color}}"></view>
+        {{item.label}}
+      </view>
+      <view class="distribution-track">
+        <view style="width:{{item.percent}}%;background:{{item.color}}"></view>
+      </view>
+      <text>{{item.count}} 条</text>
+    </view>
+    <view wx:if="{{!distribution.length}}" class="empty">所选范围暂无情绪标签</view>
+  </view>
+  <view class="emotion-card">
+    <view class="card-head">
+      <view>
+        <view class="title">心理测评趋势</view>
+        <view class="subtitle">同一量表版本的得分</view>
+      </view>
+      <view class="more" bindtap="goHistory">测评记录 ›</view>
+    </view>
+    <picker
+      wx:if="{{versions.length}}"
+      mode="selector"
+      range="{{versions}}"
+      range-key="label"
+      value="{{versionIndex}}"
+      bindchange="changeVersion"
+    >
+      <view class="version-picker">
+        {{versions[versionIndex].label}}
+        <text>⌄</text>
+      </view>
+    </picker>
+    <view wx:if="{{trend.length}}" class="score-chart">
+      <view
+        wx:for="{{trend}}"
+        wx:key="id"
+        class="score-column"
+        data-id="{{item.id}}"
+        bindtap="openAssessment"
+      >
+        <text class="score-value">{{item.score}}</text>
+        <view class="score-track"><view style="height:{{item.percent}}%"></view></view>
+        <text>{{item.date}}</text>
+      </view>
+    </view>
+    <view wx:if="{{trend.length}}" class="range-note">
+      量表分数范围 {{trend[0].minScore}}–{{trend[0].maxScore}} 分
+    </view>
+    <view wx:else class="empty">暂无可比较的测评记录</view>
+  </view>
+  <view class="emotion-card">
+    <view class="card-head">
+      <view>
+        <view class="title">情绪日历</view>
+        <view class="subtitle">不同色点代表情绪类别或来源</view>
+      </view>
+      <view class="month-nav">
+        <text data-step="-1" bindtap="moveMonth">‹</text>
+        <text>{{month}}</text>
+        <text data-step="1" bindtap="moveMonth" class="{{month === todayMonth ? 'disabled' : ''}}">
+          ›
+        </text>
+      </view>
+    </view>
+    <view class="calendar-grid">
+      <view wx:for="{{['一','二','三','四','五','六','日']}}" wx:key="*this" class="weekday">
+        {{item}}
+      </view>
+      <view
+        wx:for="{{calendarDays}}"
+        wx:key="dayKey"
+        class="calendar-day {{item.selected ? 'selected' : ''}} {{!item.current || item.future ? 'muted' : ''}}"
+        data-day="{{item.dayKey}}"
+        bindtap="selectDay"
+      >
+        <text>{{item.day}}</text>
+        <view class="day-dots">
+          <view
+            wx:for="{{item.colors}}"
+            wx:for-item="color"
+            wx:key="*this"
+            class="dot"
+            style="background:{{color}}"
+          ></view>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="emotion-card">
+    <view class="card-head">
+      <view class="title">{{selectedDayText}}的记录</view>
+      <view class="soft-tag">{{selectedRecords.length}} 条</view>
+    </view>
+    <view
+      wx:for="{{selectedRecords}}"
+      wx:key="id"
+      class="record-row"
+      data-id="{{item.id}}"
+      bindtap="openRecord"
+    >
+      <view class="record-icon" style="background:{{item.color}}18;color:{{item.color}}">
+        {{item.icon}}
+      </view>
+      <view class="record-body">
+        <view class="record-title">
+          {{item.title}}
+          <text>{{item.time}}</text>
+        </view>
+        <view class="record-detail">{{item.detail}}</view>
+        <view class="record-source" style="color:{{item.color}}">
+          {{item.sourceText}}
+          <text wx:if="{{item.source === 'ASSESSMENT'}}">· 查看报告 ›</text>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!selectedRecords.length}}" class="empty">这一天没有符合条件的记录</view>
+  </view>
+  <view class="footnote">
+    心理教师可查看情绪及测评摘要，完整测评报告仅本人可见。情绪记录仅供自我回顾和辅助观察。
+  </view>
+  <button class="chat-button" bindtap="goChat">和 AI 聊聊 →</button>
 </view>

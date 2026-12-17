@@ -1,6 +1,13 @@
 import { reactive } from 'vue'
 import { students, notifications, articles, followUps, accounts, teachers } from './fixtures'
-import { emotionStudents } from './emotions'
+import {
+  assessments,
+  emotionRecords,
+  emotionStudents,
+  scales,
+  scaleVersions,
+  studentEmotionView,
+} from './emotions'
 import {
   businessBookings,
   businessEmergency,
@@ -29,6 +36,11 @@ const seed = {
   accounts,
   teachers,
   emotions: emotionStudents,
+  emotionRecords,
+  assessments,
+  scales,
+  scaleVersions,
+  assessmentAudit: [],
   feedback: [
     {
       id: 'fb_001',
@@ -84,6 +96,24 @@ for (const section of Object.keys(hydrated)) {
       record.authorId = teacherIds[record.author]
   }
 }
+// Older previews may have persisted the initial three assessment fixtures.
+for (const section of ['assessments', 'emotionRecords']) {
+  const ids = new Set(hydrated[section].map((item) => item.id))
+  hydrated[section].push(...seed[section].filter((item) => !ids.has(item.id)))
+}
+const emotionProfiles = new Map(emotionStudents.map((profile) => [profile.id, profile]))
+for (const profile of hydrated.emotions) {
+  emotionProfiles.set(profile.id, { ...emotionProfiles.get(profile.id), ...profile })
+}
+hydrated.emotions = [...emotionProfiles.values()].map((profile) =>
+  studentEmotionView(
+    {
+      ...profile,
+      observations: hydrated.emotions.find((item) => item.id === profile.id)?.observations || [],
+    },
+    hydrated.emotionRecords,
+  ),
+)
 export const data = reactive(hydrated)
 if (!data.followUpCases.length) {
   for (const item of data.followups) {

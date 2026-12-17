@@ -65,8 +65,8 @@
 
   <view wx:if="{{hasTrendData}}" class="trend-card" bindtap="goToHistory">
     <view class="trend-header">
-      <view class="trend-title">心理状态趋势</view>
-      <view class="trend-subtitle">最近7天</view>
+      <view class="trend-title">测评得分趋势</view>
+      <view class="trend-subtitle">{{trendScale}} · 最近7次</view>
     </view>
     <view class="trend-chart">
       <view
@@ -76,7 +76,7 @@
       >
         <view
           class="trend-bar"
-          style="height: {{item.value}}%; background: {{item.value > 70 ? '#FF6B6B' : item.value > 50 ? '#FFE66D' : '#4ECDC4'}};"
+          style="height: {{item.value}}%; background: #4ECDC4;"
         ></view>
         <view class="trend-label">{{item.label}}</view>
       </view>

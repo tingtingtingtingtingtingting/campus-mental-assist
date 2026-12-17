@@ -15,7 +15,15 @@ export const teacherSections = [
   'agent',
   'settings',
 ]
-export const adminSections = ['feedback', 'agent', 'settings', 'accounts', 'teachers', 'tree']
+export const adminSections = [
+  'feedback',
+  'agent',
+  'settings',
+  'accounts',
+  'teachers',
+  'tree',
+  'assessments',
+]
 
 export function isAdmin() {
   return session.user?.role === 'ADMIN'
@@ -41,6 +49,7 @@ export function isOwnTeacherRecord(record) {
 export function canReadRecord(section, record) {
   if (!record || !canOpenSection(section)) return false
   if (['feedback', 'accounts', 'teachers', 'tree'].includes(section)) return isAdmin()
+  if (section === 'assessments') return isAdmin() && !record.studentId
   if (section === 'emergency') {
     const teacherId = session.user?.teacherId
     return (

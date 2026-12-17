@@ -14,7 +14,7 @@
     <view class="profile-main">
       <view class="profile-name">{{nickname || '设置你的昵称'}}</view>
       <view class="profile-account">学生账号 · {{account}}</view>
-      <view class="profile-hint">点击编辑头像与昵称</view>
+      <view class="profile-hint">点击编辑头像、昵称与密码</view>
     </view>
     <view class="profile-arrow">›</view>
   </view>
@@ -54,7 +54,6 @@
   <view class="menu-group">
     <view class="group-title"><text class="section-mark"></text>账号与设置</view>
     <view class="menu-row" bindtap="goToProfile"><view class="menu-icon icon-mint">○</view><view class="menu-text">修改个人信息</view><text class="menu-arrow">›</text></view>
-    <view class="menu-row" bindtap="goToPassword"><view class="menu-icon icon-gold">✣</view><view class="menu-text">修改密码</view><text class="menu-arrow">›</text></view>
     <navigator class="menu-row" url="/pages/mine/active-stats/active-stats"><view class="menu-icon icon-peach">◷</view><view class="menu-text">主动填报概览</view><text class="menu-arrow">›</text></navigator>
     <navigator class="menu-row" url="/pages/mine/advance/advance"><view class="menu-icon icon-blue">✉</view><view class="menu-text">问题反馈</view><text class="menu-arrow">›</text></navigator>
     <navigator class="menu-row last-row" url="/pages/mine/about/about"><view class="menu-icon icon-lilac">?</view><view class="menu-text">关于我们</view><text class="menu-arrow">›</text></navigator>

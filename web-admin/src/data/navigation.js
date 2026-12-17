@@ -16,5 +16,6 @@ export const adminMenu = [
   { key: 'accounts', label: '学生管理', icon: 'user', group: '账号与组织' },
   { key: 'teachers', label: '教师管理', icon: 'user-check', group: '账号与组织' },
   { key: 'tree', label: '树洞管理', icon: 'book', group: '管理工作' },
+  { key: 'assessments', label: '测评管理', icon: 'clipboard', group: '管理工作' },
   { key: 'settings', label: '个人设置', icon: 'settings', group: '账户' },
 ]

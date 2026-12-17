@@ -1,34 +1,114 @@
-<view class="page">
-  <view class="hint">以下为你在本小程序完成的测评记录（当前显示：{{sourceText}}）。得分与结论仅供自助参考，不构成诊断。</view>
-
-  <view class="section-title" wx:if="{{trend.length}}">得分趋势（最近同量表）</view>
-  <view class="card canvas-card" wx:if="{{trend.length >= 2}}">
-    <view class="canvas-title">发展折线（同量表得分变化）</view>
-    <canvas canvas-id="trendLine" class="trend-canvas" disable-scroll="true"></canvas>
-  </view>
-  <view class="card" wx:if="{{trend.length}}">
-    <view class="trend-item" wx:for="{{trend}}" wx:key="idx">
-      <text class="trend-label">{{item.label}}</text>
-      <view class="trend-bar-wrap">
-        <view class="trend-bar" style="width: {{item.pct}}"></view>
+<view class="history-page">
+  <view class="history-hero">
+    <view class="hero-heading">
+      <view>
+        <view class="hero-title">我的测评记录</view>
+        <view class="hero-desc">回顾测评结果与变化</view>
       </view>
-      <text class="trend-val">{{item.score}}</text>
+      <view class="hero-icon">▤</view>
+    </view>
+    <view class="hero-metrics">
+      <view>
+        <text>{{total}}</text>
+        <label>累计测评</label>
+      </view>
+      <view>
+        <text>{{scaleCount}}</text>
+        <label>已测量表</label>
+      </view>
+      <view>
+        <text class="recent-date">{{recentDate}}</text>
+        <label>最近测评</label>
+      </view>
     </view>
   </view>
-
-  <view class="section-title">历史记录</view>
-  <view wx:if="{{loading && !records.length}}" class="empty">加载中…</view>
-
-  <view class="card" wx:for="{{records}}" wx:key="_id">
-    <view class="row-title">{{item.q_name || '测评'}}</view>
-    <view class="row-meta">{{item.timeText}}</view>
-    <view class="row-score">得分：{{item.score}}（结果仅供参考）</view>
+  <view class="history-card">
+    <view class="card-header">
+      <view>
+        <view class="section-title">得分趋势</view>
+        <view class="section-desc">同一量表版本 · 最近8次测评</view>
+      </view>
+      <view class="chart-icon">↗</view>
+    </view>
+    <picker
+      wx:if="{{versions.length}}"
+      mode="selector"
+      range="{{versions}}"
+      range-key="label"
+      value="{{versionIndex}}"
+      bindchange="changeVersion"
+    >
+      <view class="version-picker">
+        {{versions[versionIndex].label}}
+        <text>⌄</text>
+      </view>
+    </picker>
+    <view wx:if="{{trend.length}}" class="history-chart">
+      <view
+        wx:for="{{trend}}"
+        wx:key="id"
+        class="chart-column"
+        data-id="{{item.id}}"
+        bindtap="openReport"
+      >
+        <text class="score">{{item.score}}</text>
+        <view class="chart-bar"><view style="height:{{item.percent}}%"></view></view>
+        <text>{{item.date}}</text>
+      </view>
+    </view>
+    <view wx:if="{{trend.length}}" class="chart-range">
+      量表分数范围 {{trend[0].minScore}}–{{trend[0].maxScore}} 分
+    </view>
+    <view wx:else class="history-empty">暂无可比较的测评结果</view>
   </view>
-
-  <pagination-status
-    loading="{{pagination.loading && records.length > 0}}"
-    hasMore="{{pagination.hasMore}}"
-    empty="{{!records.length && pagination.initialized && !loading}}"
-    emptyText="暂无测评记录，去完成一次测评吧"
-  />
+  <view class="list-heading">
+    <view class="section-title">历史报告</view>
+    <picker
+      mode="selector"
+      range="{{filters}}"
+      range-key="label"
+      value="{{filterIndex}}"
+      bindchange="changeFilter"
+    >
+      <view class="filter-picker">{{filters[filterIndex].label || '全部量表'}} ⌄</view>
+    </picker>
+  </view>
+  <view
+    wx:for="{{records}}"
+    wx:key="id"
+    class="report-card"
+    data-id="{{item.id}}"
+    bindtap="openReport"
+  >
+    <view class="report-top">
+      <view class="report-icon" style="background:{{item.color}}18">{{item.icon}}</view>
+      <view class="report-title">
+        <text>{{item.scaleTitle}}</text>
+        <view>{{item.timeText}} · {{item.versionText}}</view>
+      </view>
+      <view class="report-done">已完成</view>
+    </view>
+    <view class="report-summary">
+      <view>
+        <view class="report-label">测评得分</view>
+        <text class="report-score" style="color:{{item.color}}">{{item.score}}</text>
+        <text wx:if="{{item.maxScore !== null}}" class="report-max">/ {{item.maxScore}}</text>
+      </view>
+      <view class="report-result">
+        <view class="report-label">结果摘要</view>
+        <text>{{item.resultLabel || '已完成'}}</text>
+      </view>
+    </view>
+    <view class="report-footer">
+      查看完整报告
+      <text>›</text>
+    </view>
+  </view>
+  <view wx:if="{{!records.length}}" class="history-card empty-action">
+    <text>暂无测评记录</text>
+    <view>完成一次测评后，即可在这里回顾报告。</view>
+    <button bindtap="goTest">前往心理测评</button>
+  </view>
+  <view wx:if="{{hasMore}}" class="history-empty">继续上滑查看更多</view>
+  <view class="history-note">测评结果仅供心理健康自助参考，完整报告仅本人可见。</view>
 </view>
