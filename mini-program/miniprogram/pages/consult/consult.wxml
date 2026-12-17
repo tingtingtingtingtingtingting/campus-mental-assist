@@ -7,25 +7,7 @@
     </view>
   </view>
 
-  <!-- 咨询方式选择 -->
-  <view class="consult-modes">
-    <!-- <view class="mode-card {{consultMode === 'online' ? 'active' : ''}}" bindtap="selectMode" data-mode="online">
-      <view class="mode-icon">💬</view>
-      <view class="mode-info">
-        <view class="mode-title">在线咨询</view>
-        <view class="mode-desc">随时随地，即时沟通</view>
-      </view>
-      <view class="mode-check" wx:if="{{consultMode === 'online'}}">✓</view>
-    </view> -->
-    <view class="mode-card {{consultMode === 'offline' ? 'active' : ''}}" bindtap="selectMode" data-mode="offline">
-      <view class="mode-icon">🏠</view>
-      <view class="mode-info">
-        <view class="mode-title">线下咨询</view>
-        <view class="mode-desc">面对面深度交流</view>
-      </view>
-      <view class="mode-check" wx:if="{{consultMode === 'offline'}}">✓</view>
-    </view>
-  </view>
+  <view class="offline-note">线下一对一咨询 · 请选择老师及可预约时段</view>
 
   <!-- 咨询师列表 -->
   <view class="section-header">
@@ -40,9 +22,9 @@
   <!-- 咨询师列表 -->
   <scroll-view scroll-x class="consultants-scroll" wx:else>
     <view class="consultants-row">
-      <view 
-        wx:for="{{consultants}}" 
-        wx:key="id" 
+      <view
+        wx:for="{{consultants}}"
+        wx:key="id"
         class="consultant-card {{selectedConsultant && selectedConsultant.id === item.id ? 'selected' : ''}}"
         bindtap="selectConsultant"
         data-consultant="{{item}}"
@@ -66,7 +48,7 @@
     <view class="section-header">
       <text class="section-title">填写预约信息</text>
     </view>
-    
+
     <view class="booking-card">
       <!-- 选中的咨询师信息展示 -->
       <view class="selected-consultant-info" wx:if="{{selectedConsultant}}">
@@ -87,64 +69,58 @@
       <!-- 学生姓名 -->
       <view class="form-item">
         <view class="form-label">学生姓名 <text class="required">*</text></view>
-        <input 
-          class="form-input" 
-          type="text" 
-          maxlength="20" 
-          placeholder="请输入您的姓名" 
-          value="{{studentName}}" 
-          bindinput="onStudentName" 
+        <input
+          class="form-input"
+          type="text"
+          maxlength="20"
+          placeholder="请输入您的姓名"
+          value="{{studentName}}"
+          bindinput="onStudentName"
         />
       </view>
 
       <!-- 咨询主题 -->
       <view class="form-item">
         <view class="form-label">咨询主题 <text class="required">*</text></view>
-        <textarea 
-          class="form-textarea" 
-          maxlength="200" 
-          placeholder="请简述您想咨询的问题，如：学业压力、人际冲突等" 
-          value="{{topicBrief}}" 
-          bindinput="onBrief" 
+        <textarea
+          class="form-textarea"
+          maxlength="200"
+          placeholder="请简述您想咨询的问题，如：学业压力、人际冲突等"
+          value="{{topicBrief}}"
+          bindinput="onBrief"
         />
         <view class="form-hint">{{topicBrief.length}}/200</view>
       </view>
 
-      <!-- 期望日期 -->
       <view class="form-item">
-        <view class="form-label">期望日期 <text class="required">*</text></view>
-        <picker mode="date" value="{{preferDate}}" bindchange="onDate">
-          <view class="form-picker">
-            <text class="picker-text {{preferDate ? '' : 'placeholder'}}">{{preferDate || '请选择日期'}}</text>
-            <text class="cuIcon-right"></text>
-          </view>
+        <view class="form-label">咨询日期 <text class="required">*</text></view>
+        <picker wx:if="{{dates.length}}" mode="selector" range="{{dates}}" bindchange="onDate">
+          <view class="form-picker"><text>{{preferDate || '请选择可预约日期'}}</text><text class="cuIcon-right"></text></view>
         </picker>
+        <view wx:else class="form-hint">{{selectedConsultant ? '该老师暂无可预约时段' : '请先选择咨询老师'}}</view>
       </view>
-
-      <!-- 时段偏好 -->
-      <view class="form-item">
-        <view class="form-label">时段偏好 <text class="required">*</text></view>
-        <view class="slot-options">
-          <view 
-            wx:for="{{slots}}" 
-            wx:key="*this" 
-            class="slot-item {{slotIndex === index ? 'active' : ''}}"
-            bindtap="selectSlot"
-            data-index="{{index}}"
-          >{{item}}</view>
+      <view wx:if="{{preferDate}}" class="form-item">
+        <view class="form-label">具体咨询时段 <text class="required">*</text></view>
+        <view class="available-slots">
+          <block wx:for="{{slots}}" wx:key="id">
+            <view wx:if="{{item.date === preferDate}}" class="available-slot {{selectedSlot && selectedSlot.id === item.id ? 'active' : ''}}" bindtap="selectSlot" data-id="{{item.id}}">
+              <text>{{item.label}}</text><text class="slot-location">{{item.location}}</text>
+            </view>
+          </block>
         </view>
       </view>
+      <view wx:if="{{selectedSlot}}" class="offline-note">咨询地点：{{selectedSlot.location}}</view>
 
       <!-- 联系电话 -->
       <view class="form-item">
         <view class="form-label">联系电话 <text class="optional">(选填)</text></view>
-        <input 
-          class="form-input" 
-          type="number" 
-          maxlength="11" 
-          placeholder="便于助理回电确认" 
-          value="{{phone}}" 
-          bindinput="onPhone" 
+        <input
+          class="form-input"
+          type="number"
+          maxlength="11"
+          placeholder="便于助理回电确认"
+          value="{{phone}}"
+          bindinput="onPhone"
         />
       </view>
 
@@ -159,7 +135,7 @@
         <view class="choose-summary" bindtap="chooseSummaries">{{selectedCount ? '调整选择' : '从我的小结中选择'}} <text>已选 {{selectedCount}} 份　›</text></view>
       </view>
 
-      <button class="submit-btn" bindtap="submitBooking">预览预约信息</button>
+      <button class="submit-btn" bindtap="submitBooking">提交预约</button>
     </view>
   </view>
 
@@ -167,7 +143,7 @@
   <view class="notice-card">
     <view class="notice-title">📋 咨询须知</view>
     <view class="notice-list">
-      <view class="notice-item">1. 当前可先填写信息并预览，开放预约后再正式提交</view>
+      <view class="notice-item">1. 提交预约后请等待老师确认，在我的预约中查看进度</view>
       <view class="notice-item">2. 正式排班以校心理中心安排为准</view>
       <view class="notice-item">3. 预约时可自行选择是否附上对话小结</view>
       <view class="notice-item">4. 首次咨询建议提前10分钟到达</view>
@@ -183,7 +159,7 @@
         <view class="emergency-desc">心理援助热线</view>
       </view>
     </view>
-    <button class="emergency-btn" bindtap="callEmergency">立即拨打</button>
+    <button class="emergency-btn" bindtap="openEmergency">求助入口</button>
   </view>
 
   <view class="bottom-safe"></view>

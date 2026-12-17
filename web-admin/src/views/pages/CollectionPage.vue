@@ -2,9 +2,16 @@
 import './CollectionPage.css'
 import { computed, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { data, updateItem, addItem } from '../../data/store'
+import { data, updateItem, addItem, persist } from '../../data/store'
 import { session } from '../../data/auth'
 import { canReadRecord } from '../../data/permissions'
+import { statusLabel, timeRange, isAvailable, dateKey } from '../../data/business'
+import {
+  applyBooking,
+  bookingActions,
+  closeFollowUp,
+  scheduleFollowUp,
+} from '../../data/consultations'
 const props = defineProps({ section: String, id: String, embedded: Boolean })
 const route = useRoute(),
   router = useRouter()
@@ -16,7 +23,7 @@ const config = {
       ['student', '学生'],
       ['teacher', '负责老师'],
       ['time', '预约时间'],
-      ['mode', '咨询方式'],
+      ['location', '咨询地点'],
       ['status', '状态'],
     ],
   },
@@ -35,10 +42,9 @@ const config = {
     title: '紧急求助',
     desc: '优先响应学生主动求助，并记录接单与处置。',
     fields: [
-      ['student', '学生'],
-      ['created', '发起时间'],
+      ['id', '求助编号'],
+      ['createdAt', '发起时间'],
       ['waiting', '等待时长'],
-      ['handler', '接单人'],
       ['status', '状态'],
     ],
   },
@@ -109,15 +115,64 @@ const query = ref(''),
 const row = computed(() =>
   data[props.section]?.find((x) => x.id === props.id && canReadRecord(props.section, x)),
 )
+const selectedSlot = ref('')
+const followUp = ref(false)
+const followUpDate = ref(dateKey(1))
+const followUpPurpose = ref('')
+const transferTeacher = ref('')
+const candidateSlots = computed(() =>
+  data.schedule.filter((item) => item.teacherId === row.value?.teacherId && isAvailable(item)),
+)
+const ownEmergency = computed(() => row.value?.handlerTeacherId === session.user?.teacherId)
+const studentCases = computed(() =>
+  data.followUpCases.filter(
+    (item) => item.studentId === row.value?.id && item.teacherId === session.user?.teacherId,
+  ),
+)
+const note = computed(() =>
+  data.consultationNotes.find(
+    (item) => item.bookingId === row.value?.id && item.teacherId === session.user?.teacherId,
+  ),
+)
+function display(item, field) {
+  if (field === 'status' && props.section === 'students')
+    return data.followUpCases.some(
+      (entry) =>
+        entry.studentId === item.id &&
+        entry.teacherId === session.user?.teacherId &&
+        entry.status === 'OPEN',
+    )
+      ? '跟进中'
+      : '无进行中跟进'
+  if (field === 'status') return statusLabel(item.status, props.section)
+  if (field === 'time') return timeRange(item)
+  if (field === 'date' && item.scheduledAt) return item.scheduledAt.slice(0, 10)
+  if (field === 'createdAt') return new Date(item.createdAt).toLocaleString('zh-CN')
+  if (field === 'waiting')
+    return item.status === 'WAITING_ACK'
+      ? `${Math.max(0, Math.floor((Date.now() - Date.parse(item.createdAt)) / 60000))} 分钟`
+      : '已接收'
+  if (field === 'emergencyReceiver') return item.emergencyReceiver ? '接收组成员' : '未加入'
+  return item[field] ?? '—'
+}
 const rows = computed(() =>
   (data[props.section] || []).filter(
     (x) =>
       canReadRecord(props.section, x) &&
-      (!query.value || Object.values(x).join(' ').includes(query.value)) &&
-      (status.value === '全部状态' || x.status === status.value),
+      (!query.value ||
+        meta.value.fields.some(([field]) => String(display(x, field)).includes(query.value))) &&
+      (status.value === '全部状态' ||
+        x.status === status.value ||
+        display(x, 'status') === status.value),
   ),
 )
-const statuses = computed(() => [...new Set((data[props.section] || []).map((x) => x.status))])
+const statuses = computed(() => [
+  ...new Set(
+    (data[props.section] || [])
+      .filter((item) => canReadRecord(props.section, item))
+      .map((item) => (props.section === 'students' ? display(item, 'status') : item.status)),
+  ),
+])
 const studentBookings = computed(() =>
   data.bookings.filter(
     (item) => item.studentId === row.value?.id && canReadRecord('bookings', item),
@@ -163,7 +218,14 @@ function save() {
   }
   if (!row.value) {
     const id = `${props.section}_${Date.now()}`
-    addItem(props.section, { ...form.value, id, status: '正常' })
+    addItem(props.section, {
+      ...form.value,
+      id,
+      status: '正常',
+      ...(props.section === 'teachers'
+        ? { emergencyReceiver: Boolean(form.value.emergencyReceiver) }
+        : {}),
+    })
     back()
     return
   }
@@ -172,21 +234,114 @@ function save() {
 }
 function apply() {
   if (!row.value || !action.value) return
-  const changes = { status: action.value }
-  if (reason.value) changes.result = reason.value
-  if (props.section === 'emergency' && action.value === '处理中') changes.handler = '张老师'
-  if (props.section === 'feedback') changes.handler = session.user?.name || '管理员'
-  updateItem(props.section, row.value.id, changes)
+  formError.value = ''
+  try {
+    if (props.section === 'bookings') {
+      applyBooking(row.value, action.value, {
+        reason: reason.value,
+        slotId: selectedSlot.value,
+        followUp: followUp.value,
+        followUpDate: followUpDate.value,
+      })
+    } else if (props.section === 'emergency') {
+      const item = row.value
+      if (action.value === 'IN_PROGRESS' && item.status === 'WAITING_ACK') {
+        item.handlerTeacherId = session.user.teacherId
+        item.acceptedAt = new Date().toISOString()
+        item.status = 'IN_PROGRESS'
+      } else if (
+        action.value === 'TRANSFERRED' &&
+        ownEmergency.value &&
+        reason.value.trim() &&
+        transferTeacher.value
+      ) {
+        item.transfer = {
+          id: `transfer_${Date.now()}`,
+          fromTeacherId: session.user.teacherId,
+          toTeacherId: transferTeacher.value,
+          reason: reason.value,
+          status: 'PENDING',
+        }
+      } else if (action.value === 'CLOSED' && ownEmergency.value && reason.value.trim()) {
+        item.status = 'CLOSED'
+        item.closedAt = new Date().toISOString()
+        if (item.transfer?.status === 'PENDING') item.transfer.status = 'CANCELLED'
+      } else throw new Error('请选择接收教师或填写处置说明。')
+      item.history.push({
+        action: action.value,
+        actor: session.user.name,
+        note: reason.value,
+        createdAt: new Date().toISOString(),
+      })
+      item.version += 1
+      persist()
+    } else if (props.section === 'followups') {
+      if (!reason.value.trim()) throw new Error('请填写随访结果或取消原因。')
+      updateItem('followups', row.value.id, {
+        status: action.value,
+        result: reason.value,
+        completedAt: new Date().toISOString(),
+      })
+    } else {
+      const changes = { status: action.value }
+      if (reason.value) changes.result = reason.value
+      if (props.section === 'feedback') changes.handler = session.user?.name || '管理员'
+      updateItem(props.section, row.value.id, changes)
+    }
+  } catch (error) {
+    formError.value = error.message
+    return
+  }
   form.value = { ...row.value }
   action.value = ''
   reason.value = ''
 }
+function endCase(caseId) {
+  try {
+    closeFollowUp(caseId, reason.value)
+    formError.value = ''
+  } catch (error) {
+    formError.value = error.message
+  }
+}
+function addFollowUp(caseId) {
+  try {
+    scheduleFollowUp(caseId, followUpDate.value, followUpPurpose.value)
+    formError.value = ''
+    followUpPurpose.value = ''
+  } catch (error) {
+    formError.value = error.message
+  }
+}
+function respondTransfer(accept) {
+  const item = row.value
+  if (item?.transfer?.status !== 'PENDING' || item.transfer.toTeacherId !== session.user?.teacherId)
+    return
+  item.transfer.status = accept ? 'ACCEPTED' : 'REJECTED'
+  if (accept) {
+    item.handlerTeacherId = session.user.teacherId
+    item.status = 'TRANSFERRED'
+  }
+  item.history.push({
+    action: accept ? 'TRANSFERRED' : '拒绝移交',
+    actor: session.user.name,
+    createdAt: new Date().toISOString(),
+    note: '',
+  })
+  item.version += 1
+  persist()
+}
 const actions = computed(
   () =>
     ({
-      bookings: ['已确认', '待学生确认改约', '已拒绝', '已完成'],
-      emergency: ['处理中', '已移交', '已结束'],
-      followups: ['已完成', '已取消'],
+      bookings: bookingActions(row.value),
+      emergency:
+        row.value?.status === 'WAITING_ACK'
+          ? ['IN_PROGRESS']
+          : ownEmergency.value && ['IN_PROGRESS', 'TRANSFERRED'].includes(row.value?.status)
+            ? [...(row.value.transfer?.status === 'PENDING' ? [] : ['TRANSFERRED']), 'CLOSED']
+            : [],
+      followups: row.value?.status === 'PENDING' ? ['COMPLETED', 'CANCELLED'] : [],
       feedback: ['处理中', '已处理'],
       accounts: ['正常', '已停用'],
       teachers: ['正常', '已停用'],
@@ -216,7 +371,9 @@ const actions = computed(
       <div class="search-box"><span>⌕</span><input v-model="query" placeholder="搜索记录" /></div>
       <select v-model="status">
         <option>全部状态</option>
-        <option v-for="x in statuses" :key="x">{{ x }}</option></select
+        <option v-for="x in statuses" :key="x" :value="x">
+          {{ statusLabel(x, section) }}
+        </option></select
       ><span class="result-count">共 {{ rows.length }} 条</span>
     </div>
     <div class="table-scroll">
@@ -234,13 +391,17 @@ const actions = computed(
                 v-if="field[0] === 'status'"
                 :class="[
                   'badge',
-                  ['已停用', '待处理', '待接收'].includes(item.status)
+                  ['已停用', '待处理', 'WAITING_ACK', 'PENDING', 'RESCHEDULE_PROPOSED'].includes(
+                    item.status,
+                  )
                     ? 'orange'
-                    : item.status === '处理中'
+                    : ['处理中', 'IN_PROGRESS', 'CONFIRMED', 'TRANSFERRED'].includes(item.status)
                       ? 'blue'
                       : 'green',
                 ]"
-                >{{ item.status }}</span><span v-else>{{ item[field[0]] ?? '—' }}</span>
+                >{{ display(item, field[0]) }}</span><span v-else>{{
+                display(item, field[0])
+              }}</span>
             </td>
             <td><button class="text-button" @click="open(item.id)">查看详情 →</button></td>
           </tr>
@@ -265,17 +426,33 @@ const actions = computed(
             >{{ field[1] }}<input v-model="form[field[0]]" :placeholder="`请输入${field[1]}`"
           /></label>
         </div>
+        <label v-if="section === 'teachers'"
+          >紧急求助接收组<select v-model="form.emergencyReceiver">
+            <option :value="true">加入接收组</option>
+            <option :value="false">未加入</option>
+          </select></label
+        >
         <button class="primary" @click="save">创建账号</button>
         <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
       </section></template
     ><template v-else-if="row"
       ><div class="detail-grid">
         <section class="panel">
-          <h3>{{ row.name || row.student || row.title || row.content || row.type }}</h3>
-          <p class="muted">记录编号 {{ row.id }} · 当前状态 {{ row.status }}</p>
+          <h3>
+            {{
+              section === 'emergency'
+                ? ownEmergency
+                  ? row.student
+                  : '待处理求助'
+                : row.name || row.student || row.title || row.content || row.type
+            }}
+          </h3>
+          <p class="muted">
+            记录编号 {{ row.id }} · 当前状态 {{ statusLabel(row.status, section) }}
+          </p>
           <div class="detail-tabs" v-if="section === 'students'">
             <button
-              v-for="t in ['概览', '预约与咨询', '测评摘要', '随访']"
+              v-for="t in ['概览', '预约与咨询', '随访']"
               :key="t"
               :class="{ selected: tab === t }"
               @click="tab = t"
@@ -291,7 +468,8 @@ const actions = computed(
                 :to="`/app/bookings/${item.id}`"
                 class="related-record"
               >
-                <strong>{{ item.time }}</strong><span>{{ item.mode }} · {{ item.status }}</span
+                <strong>{{ timeRange(item) }}</strong><span
+                  >{{ item.location }} · {{ statusLabel(item.status, 'bookings') }}</span
                 ><small>查看预约 →</small>
               </RouterLink>
               <p v-if="!studentBookings.length" class="detail-copy">暂无预约与咨询记录</p>
@@ -303,20 +481,17 @@ const actions = computed(
                 :to="`/app/followups/${item.id}`"
                 class="related-record"
               >
-                <strong>{{ item.date }}</strong><span>{{ item.result }} · {{ item.status }}</span
+                <strong>{{ display(item, 'date') }}</strong><span
+                  >{{ item.result }} · {{ statusLabel(item.status, 'followups') }}</span
                 ><small>查看随访 →</small>
               </RouterLink>
               <p v-if="!studentFollowups.length" class="detail-copy">暂无随访记录</p>
-            </div>
-            <div v-else class="detail-block">
-              <h3>测评摘要</h3>
-              <p>预约中由学生主动分享的测评摘要会展示在对应工单中。</p>
             </div>
           </template>
           <dl v-else class="detail-dl">
             <template v-for="field in meta.fields" :key="field[0]"
               ><dt>{{ field[1] }}</dt>
-              <dd>{{ row[field[0]] ?? '—' }}</dd></template
+              <dd>{{ display(row, field[0]) }}</dd></template
             >
           </dl>
           <RouterLink
@@ -327,41 +502,78 @@ const actions = computed(
           ><template v-if="section === 'bookings'"
             ><div class="detail-block">
               <h3>咨询准备单</h3>
-              <p>{{ row.topic }}</p>
-              <small>期望获得的帮助：{{ row.hope }}</small>
+              <p>{{ row.preparation?.topic }}</p>
+              <small>期望获得的帮助：{{ row.preparation?.expectation || '未填写' }}</small>
             </div>
             <div class="detail-block">
               <h3>学生授权材料</h3>
-              <p v-for="x in row.artifacts" :key="x">{{ x }}</p>
-              <p v-if="!row.artifacts?.length">未附加共享材料</p>
+              <details
+                v-for="artifact in row.sharedArtifacts"
+                :key="artifact.id"
+                class="summary-card"
+              >
+                <summary>{{ artifact.title }}</summary>
+                <small>授权时间 {{ new Date(artifact.createdAt).toLocaleString('zh-CN') }}</small>
+                <p v-if="artifact.consentStatus === 'ACTIVE'">{{ artifact.text }}</p>
+                <p v-else>授权已撤回</p>
+              </details>
+              <p v-if="!row.sharedArtifacts?.length">未附加对话小结</p>
             </div>
             <div class="detail-block">
               <h3>状态时间线</h3>
-              <p>{{ row.created }} · 学生提交预约</p>
+              <p v-for="(event, index) in row.history" :key="index">
+                {{ new Date(event.createdAt).toLocaleString('zh-CN') }} ·
+                {{ event.action || statusLabel(event.toStatus, 'bookings') }} {{ event.reason }}
+              </p>
+              <p v-if="row.proposal?.status === 'PENDING'">
+                建议改约：{{ timeRange(row.proposal) }} · {{ row.proposal.location }}
+              </p>
+            </div>
+            <div v-if="note" class="detail-block">
+              <h3>咨询记录</h3>
+              <p>{{ note.content }}</p>
+              <p v-if="row.rating">
+                学生评价：{{ row.rating.stars }} 星 · {{ row.rating.comment }}
+              </p>
             </div></template
           ><template v-if="section === 'emergency'">
             <div class="detail-block emergency-detail-block">
               <h3>求助信息</h3>
-              <p>学生于 {{ row.created }} 主动发起紧急求助。当前由 {{ row.handler }} 处理。</p>
+              <p v-if="ownEmergency">{{ row.message }}</p>
+              <p v-else>学生主动提交的求助，接收后可查看详细内容和联系方式。</p>
+              <p v-if="ownEmergency">联系方式：{{ row.contactPhone || '未填写' }}</p>
               <div class="emergency-meta">
                 <span
-                  >等待时长 <strong>{{ row.waiting }}</strong></span
+                  >等待时长 <strong>{{ display(row, 'waiting') }}</strong></span
                 ><span
-                  >处理状态 <strong>{{ row.status }}</strong></span
+                  >处理状态 <strong>{{ statusLabel(row.status, section) }}</strong></span
                 >
               </div>
             </div>
             <div class="detail-block">
               <h3>处理进度</h3>
-              <p>{{ row.created }} · 学生提交求助</p>
-              <p v-if="row.handler !== '尚未接单'">{{ row.handler }} · 已接收处理</p>
-              <p v-if="row.result">处理说明：{{ row.result }}</p>
+              <p>{{ display(row, 'createdAt') }} · 学生提交求助</p>
+              <p v-if="ownEmergency && row.transfer?.status === 'PENDING'">移交等待目标教师确认</p>
+              <template v-if="ownEmergency"
+                ><p v-for="(event, index) in row.history" :key="index">
+                  {{ statusLabel(event.action, section) }} · {{ event.note }}
+                </p></template
+              >
+              <div
+                v-if="
+                  row.transfer?.status === 'PENDING' &&
+                  row.transfer.toTeacherId === session.user?.teacherId
+                "
+              >
+                <button class="primary" @click="respondTransfer(true)">接受移交</button
+                ><button class="secondary" @click="respondTransfer(false)">拒绝移交</button>
+              </div>
             </div> </template
           ><template v-if="section === 'followups'">
             <div class="detail-block">
               <h3>随访记录</h3>
               <p>{{ row.result }}</p>
-              <small>计划日期：{{ row.date }} · 负责老师：{{ row.teacher }}</small>
+              <small>计划日期：{{ display(row, 'date') }} · 负责老师：{{ row.teacher }}</small>
             </div> </template
           ><template v-if="section === 'feedback'"
             ><div class="detail-block">
@@ -378,15 +590,77 @@ const actions = computed(
             <label
               >处理方式<select v-model="action">
                 <option value="">请选择</option>
-                <option v-for="x in actions" :key="x">{{ x }}</option>
+                <option v-for="x in actions" :key="x" :value="x">
+                  {{
+                    section === 'emergency' && x === 'IN_PROGRESS'
+                      ? '接收求助'
+                      : section === 'emergency' && x === 'TRANSFERRED'
+                        ? '发起移交'
+                        : statusLabel(x, section)
+                  }}
+                </option>
               </select></label
             ><label
               >处理说明<textarea
                 v-model="reason"
                 placeholder="填写处理依据或后续安排"
               ></textarea></label
-            ><button class="primary" :disabled="!action" @click="apply">确认处理</button>
+            ><label v-if="section === 'bookings' && action === 'RESCHEDULE_PROPOSED'"
+              >建议时段<select v-model="selectedSlot">
+                <option value="">选择开放时段</option>
+                <option v-for="slot in candidateSlots" :key="slot.id" :value="slot.id">
+                  {{ timeRange(slot) }} · {{ slot.location }}
+                </option>
+              </select></label
+            >
+            <template v-if="section === 'bookings' && action === 'COMPLETED'"
+              ><label
+                >后续安排<select v-model="followUp">
+                  <option :value="false">无需继续跟进</option>
+                  <option :value="true">建立后续跟进</option>
+                </select></label
+              ><label v-if="followUp">随访日期<input v-model="followUpDate" type="date" /></label
+            ></template>
+            <label v-if="section === 'emergency' && action === 'TRANSFERRED'"
+              >接收教师<select v-model="transferTeacher">
+                <option value="">请选择</option>
+                <option
+                  v-for="teacher in data.teachers.filter(
+                    (item) =>
+                      item.id !== session.user?.teacherId &&
+                      item.status === '正常' &&
+                      item.emergencyReceiver,
+                  )"
+                  :key="teacher.id"
+                  :value="teacher.id"
+                >
+                  {{ teacher.name }}
+                </option>
+              </select></label
+            >
+            <button class="primary" :disabled="!action" @click="apply">确认处理</button>
           </div>
+          <div v-if="section === 'students' && studentCases.length" class="detail-block">
+            <h3>跟进档案</h3>
+            <div v-for="item in studentCases" :key="item.id" class="summary-card">
+              <p>{{ item.status === 'OPEN' ? '跟进中' : '已结束' }}</p>
+              <template v-if="item.status === 'OPEN'"
+                ><div class="form-grid single">
+                  <label>后续随访日期<input v-model="followUpDate" type="date" /></label
+                  ><label
+                    >随访计划<textarea
+                      v-model="followUpPurpose"
+                      placeholder="填写下次联系计划"
+                    /></label
+                  ><button class="primary" @click="addFollowUp(item.id)">新增随访</button
+                  ><label>结束跟进原因<textarea v-model="reason" /></label
+                  ><button class="secondary" @click="endCase(item.id)">结束跟进</button>
+                </div></template
+              >
+              <p v-else>{{ item.closeReason }}</p>
+            </div>
+          </div>
+          <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
           <div v-if="['accounts', 'teachers'].includes(section)" class="detail-block">
             <h3>编辑资料</h3>
             <div class="form-grid single">
@@ -398,6 +672,12 @@ const actions = computed(
                 >{{ field[1] }}<input v-model="form[field[0]]"
               /></label>
             </div>
+            <label v-if="section === 'teachers'"
+              >紧急求助接收组<select v-model="form.emergencyReceiver">
+                <option :value="true">加入接收组</option>
+                <option :value="false">未加入</option>
+              </select></label
+            >
             <button class="secondary" @click="save">保存资料</button>
             <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
           </div>

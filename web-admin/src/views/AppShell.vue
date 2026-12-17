@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { teacherMenu, adminMenu } from '../data/navigation'
 import { data } from '../data/store'
 import { session, signOut } from '../data/auth'
-import { consultationSections, homePath, isAdmin } from '../data/permissions'
+import { consultationSections, homePath, isAdmin, canReadRecord } from '../data/permissions'
 import BaseIcon from '../components/BaseIcon.vue'
 import DashboardPage from './pages/DashboardPage.vue'
 import EmotionPage from './pages/EmotionPage.vue'
@@ -15,6 +15,7 @@ import ConsultationPage from './pages/ConsultationPage.vue'
 import AdminSectionPage from './pages/AdminSectionPage.vue'
 import AgentPage from './pages/AgentPage.vue'
 import SettingsPage from './pages/SettingsPage.vue'
+import TreePage from './pages/TreePage.vue'
 import './AppShell.css'
 
 const route = useRoute()
@@ -29,10 +30,16 @@ const activeMenu = computed(
   () => visibleMenu.value.find((item) => item.key === activeKey.value) || visibleMenu.value[0],
 )
 const emergencyCount = computed(
-  () => data.emergency.filter((item) => item.status === '待接收').length,
+  () =>
+    data.emergency.filter(
+      (item) => item.status === 'WAITING_ACK' && canReadRecord('emergency', item),
+    ).length,
 )
 const unreadCount = computed(
-  () => data.notifications.filter((item) => item.status === '未读').length,
+  () =>
+    data.notifications.filter(
+      (item) => item.status === '未读' && canReadRecord('notifications', item),
+    ).length,
 )
 const page = computed(() => {
   if (consultationSections.includes(section.value)) return ConsultationPage
@@ -45,6 +52,7 @@ const page = computed(() => {
       articles: ArticlePage,
       agent: AgentPage,
       settings: SettingsPage,
+      tree: TreePage,
     }[section.value] || CollectionPage
   )
 })
@@ -67,7 +75,7 @@ function logout() {
       </RouterLink>
 
       <div v-if="isAdmin()" class="admin-side-note">
-        <strong>管理空间</strong><span>反馈处理与账号维护</span>
+        <strong>管理空间</strong><span>反馈、账号与内容管理</span>
       </div>
 
       <div class="sidebar-navigation">

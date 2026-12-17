@@ -1,0 +1,6 @@
+<view class="emergency-page">
+  <view class="hero"><text class="title">紧急求助</text><text>需要支持时，可以主动联系学校心理中心。</text></view>
+  <view class="card call-card"><text class="heading">立即联系</text><text>如需即时帮助，请直接拨打电话或寻求现场帮助。</text><button bindtap="call" class="call">立即拨打</button></view>
+  <view class="card"><text class="heading">向学校心理中心求助</text><text class="hint">本机保存的求助记录尚未通知学校老师。</text><textarea value="{{message}}" bindinput="onMessage" maxlength="500" placeholder="简述希望得到的帮助（选填）" /><input value="{{phone}}" bindinput="onPhone" type="number" maxlength="11" placeholder="联系电话（选填）" /><button class="submit" bindtap="submit">保存求助记录</button></view>
+  <view class="card"><text class="heading">我的求助记录</text><view wx:for="{{requests}}" wx:key="id" class="request"><text>{{item.createdText}}</text><text class="badge">{{item.statusText}} · 本机记录</text><text>{{item.message || '未填写求助说明'}}</text></view><text wx:if="{{!requests.length}}" class="hint">暂无记录</text></view>
+</view>

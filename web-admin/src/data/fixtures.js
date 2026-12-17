@@ -1,53 +1,3 @@
-export const bookings = [
-  {
-    id: 'bkg_001',
-    student: '林同学',
-    teacher: '张老师',
-    time: '12月15日 10:30',
-    mode: '线下咨询',
-    status: '待确认',
-    created: '12月13日 19:20',
-    topic: '希望讨论近期考试压力与睡眠问题。',
-    hope: '获得可执行的压力调节建议',
-    artifacts: ['AI 对话小结 · 12月12日授权', '测评摘要 · 12月13日授权'],
-  },
-  {
-    id: 'bkg_002',
-    student: '陈同学',
-    teacher: '张老师',
-    time: '12月15日 14:00',
-    mode: '线上咨询',
-    status: '待学生确认改约',
-    created: '12月12日 14:36',
-    topic: '近期与同学相处有些困扰。',
-    hope: '学习沟通方法',
-    artifacts: [],
-  },
-  {
-    id: 'bkg_003',
-    student: '周同学',
-    teacher: '李老师',
-    time: '12月16日 09:00',
-    mode: '线下咨询',
-    status: '已确认',
-    created: '12月11日 09:12',
-    topic: '想谈谈课程安排。',
-    hope: '梳理近期计划',
-    artifacts: ['情绪变化快照 · 12月11日授权'],
-  },
-  {
-    id: 'bkg_004',
-    student: '吴同学',
-    teacher: '王老师',
-    time: '12月17日 15:00',
-    mode: '线下咨询',
-    status: '待确认',
-    created: '12月14日 08:44',
-    topic: '希望交流家庭沟通。',
-    hope: '获得支持',
-    artifacts: [],
-  },
-]
 export const students = [
   {
     id: 'stu_001',
@@ -88,70 +38,6 @@ export const students = [
     teacher: '张老师',
     last: '暂无',
     status: '正常',
-  },
-]
-export const emergencyRequests = [
-  {
-    id: 'emg_001',
-    student: '林同学',
-    created: '今天 08:42',
-    waiting: '18分钟',
-    handler: '尚未接单',
-    status: '待接收',
-  },
-  {
-    id: 'emg_002',
-    student: '周同学',
-    created: '今天 07:55',
-    waiting: '1小时05分',
-    handler: '李老师',
-    status: '处理中',
-  },
-  {
-    id: 'emg_003',
-    student: '吴同学',
-    created: '昨天 19:30',
-    waiting: '已接收',
-    handler: '王老师',
-    status: '已移交',
-  },
-]
-export const slots = [
-  {
-    id: 'slot_001',
-    date: '12月15日',
-    time: '09:00—10:00',
-    mode: '线下咨询',
-    capacity: '1人',
-    used: '0人',
-    status: '开放中',
-  },
-  {
-    id: 'slot_002',
-    date: '12月15日',
-    time: '10:30—11:30',
-    mode: '线下咨询',
-    capacity: '1人',
-    used: '1人',
-    status: '已占用',
-  },
-  {
-    id: 'slot_003',
-    date: '12月15日',
-    time: '14:00—15:00',
-    mode: '线上咨询',
-    capacity: '1人',
-    used: '1人',
-    status: '待确认',
-  },
-  {
-    id: 'slot_004',
-    date: '12月16日',
-    time: '09:00—10:00',
-    mode: '线下咨询',
-    capacity: '1人',
-    used: '0人',
-    status: '开放中',
   },
 ]
 export const notifications = [
@@ -230,7 +116,9 @@ export const articles = [
 export const followUps = [
   {
     id: 'fu_001',
-    student: '张同学',
+    student: '郑同学',
+    studentId: 'stu_005',
+    teacherId: 'tea_001',
     teacher: '张老师',
     date: '今天',
     result: '待联系',
@@ -239,6 +127,8 @@ export const followUps = [
   {
     id: 'fu_002',
     student: '周同学',
+    studentId: 'stu_003',
+    teacherId: 'tea_002',
     teacher: '李老师',
     date: '今天',
     result: '了解近期状态',
@@ -247,6 +137,8 @@ export const followUps = [
   {
     id: 'fu_003',
     student: '林同学',
+    studentId: 'stu_001',
+    teacherId: 'tea_001',
     teacher: '张老师',
     date: '12月11日',
     result: '已完成电话联系',

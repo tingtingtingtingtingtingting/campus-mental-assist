@@ -1,0 +1,58 @@
+.tree-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.tree-metrics .panel {
+  display: grid;
+  gap: 12px;
+  color: #526477;
+}
+.tree-metrics strong {
+  font-size: 30px;
+  color: #0f766e;
+}
+.tree-metrics .panel:last-child strong {
+  color: #b45309;
+}
+.tree-list {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+.tree-post {
+  border: 1px solid #e3e9ed;
+  border-radius: 14px;
+  padding: 18px;
+  background: #fff;
+}
+.tree-post-head,
+.tree-post-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tree-post p,
+.tree-content {
+  font-size: 16px;
+  line-height: 1.8;
+  margin: 18px 0;
+}
+.tree-post-foot {
+  color: #64748b;
+  font-size: 14px;
+}
+.tree-reply {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 0;
+}
+.tree-reply button {
+  margin-left: 12px;
+}
+@media (max-width: 760px) {
+  .tree-metrics {
+    grid-template-columns: 1fr;
+  }
+}

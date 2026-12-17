@@ -21,43 +21,48 @@
 
   <!-- 预约列表 -->
   <view wx:else class="booking-list">
-    <view 
-      wx:for="{{list}}" 
-      wx:key="_id" 
+    <view
+      wx:for="{{list}}"
+      wx:key="id"
       class="booking-card"
       bindtap="viewDetail"
       data-item="{{item}}"
     >
       <!-- 卡片头部 -->
       <view class="card-header">
-        <view class="card-title">{{item.topicBrief}}</view>
+        <view class="card-title">{{item.preparation.topic}}</view>
         <view class="status-badge status-{{item.status}}">{{item.statusText}}</view>
       </view>
 
       <!-- 预约信息 -->
       <view class="card-info">
-        <view class="info-row" wx:if="{{item.consultantName}}">
+        <view class="info-row" wx:if="{{item.teacherName}}">
           <text class="info-icon">👨‍🏫</text>
-          <text class="info-text">{{item.consultantName}}</text>
+          <text class="info-text">{{item.teacherName}}</text>
         </view>
         <view class="info-row">
           <text class="info-icon">👤</text>
-          <text class="info-text">{{item.studentName || '未知'}}</text>
+          <text class="info-text">{{item.contactName || '未知'}}</text>
         </view>
         <view class="info-row">
           <text class="info-icon">📅</text>
-          <text class="info-text">{{item.preferDate}} · {{item.timeSlot}}</text>
+          <text class="info-text">{{item.dateTime}}</text>
         </view>
-        <view class="info-row" wx:if="{{item.phone}}">
+        <view class="info-row" wx:if="{{item.contactPhone}}">
           <text class="info-icon">📞</text>
-          <text class="info-text">{{item.phone}}</text>
+          <text class="info-text">{{item.contactPhone}}</text>
         </view>
         <view class="info-row">
           <text class="info-icon">💬</text>
-          <text class="info-text">{{item.consultMode === 'online' ? '在线咨询' : '线下咨询'}}</text>
+          <text class="info-text">{{item.location}}</text>
         </view>
       </view>
 
+      <view wx:if="{{item.status === 'RESCHEDULE_PROPOSED'}}" class="info-row">
+        <text>建议改约：{{item.proposal.startAt}} · {{item.proposal.location}}</text>
+        <button size="mini" catchtap="respondReschedule" data-id="{{item.id}}" data-accept="yes">接受</button>
+        <button size="mini" catchtap="respondReschedule" data-id="{{item.id}}" data-accept="no">拒绝</button>
+      </view>
       <!-- 评分显示（如果已评分） -->
       <view class="rating-display" wx:if="{{item.rating}}">
         <view class="rating-stars">{{item.rating.starsText}}</view>
@@ -66,24 +71,24 @@
 
       <!-- 操作按钮 -->
       <view class="card-actions" catchtap="stopPropagation">
-        <button 
-          wx:if="{{item.canCancel}}" 
-          class="cancel-btn" 
-          data-id="{{item._id}}"
+        <button
+          wx:if="{{item.canCancel}}"
+          class="cancel-btn"
+          data-id="{{item.id}}"
           bindtap="cancelBooking"
         >取消预约</button>
-        
-        <button 
-          wx:if="{{item.canRate}}" 
-          class="rate-btn" 
+
+        <button
+          wx:if="{{item.canRate}}"
+          class="rate-btn"
           data-item="{{item}}"
           bindtap="openRating"
         >服务评价</button>
-        
-        <button 
-          wx:if="{{item.status === 'done' && !item.canRate}}" 
+
+        <button
+          wx:if="{{item.status === 'COMPLETED' || item.status === 'CANCELLED' || item.status === 'DECLINED' || item.status === 'NO_SHOW'}}"
           class="rebook-btn-small"
-          data-id="{{item._id}}"
+          data-id="{{item.id}}"
           bindtap="reBook"
         >再次预约</button>
       </view>

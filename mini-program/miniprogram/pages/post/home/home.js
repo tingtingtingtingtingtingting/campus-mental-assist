@@ -93,23 +93,7 @@ Page({
    * 紧急求助
    */
   onSOS() {
-    const phone = this.data.emergencyContact.phone
-    wx.showModal({
-      title: '紧急求助',
-      content:
-        `将拨打心理援助热线：${phone}（北京心理危机研究与干预中心）。\n\n` +
-        '本号码用于心理困扰支持与转介，不可替代医疗急救。若有人身安全威胁、急性病症或需紧急处置，请立即拨打 110 或 120。\n\n' +
-        '是否继续拨打？',
-      confirmText: '立即拨打',
-      cancelText: '取消',
-      success: (res) => {
-        if (res.confirm) {
-          wx.makePhoneCall({
-            phoneNumber: phone
-          })
-        }
-      }
-    })
+    wx.navigateTo({ url: '/pages/consult/emergency/emergency' })
   },
 
   /**

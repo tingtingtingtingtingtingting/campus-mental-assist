@@ -1,25 +1,31 @@
 import { reactive } from 'vue'
-import {
-  bookings,
-  students,
-  emergencyRequests,
-  slots,
-  notifications,
-  articles,
-  followUps,
-  accounts,
-  teachers,
-} from './fixtures'
+import { students, notifications, articles, followUps, accounts, teachers } from './fixtures'
 import { emotionStudents } from './emotions'
+import {
+  businessBookings,
+  businessEmergency,
+  businessSlots,
+  treePosts,
+  timeAt,
+  dateKey,
+} from './business'
 
 const seed = {
-  bookings,
+  bookings: businessBookings,
   students,
-  emergency: emergencyRequests,
-  schedule: slots,
+  emergency: businessEmergency,
+  schedule: businessSlots,
   notifications,
   articles,
-  followups: followUps,
+  followups: followUps.map((item, index) => ({
+    ...item,
+    caseId: `case_${index}`,
+    scheduledAt: timeAt(dateKey(index === 2 ? -2 : 0), '10:00'),
+    status: index === 2 ? 'COMPLETED' : 'PENDING',
+  })),
+  followUpCases: [],
+  consultationNotes: [],
+  tree: treePosts,
   accounts,
   teachers,
   emotions: emotionStudents,
@@ -35,7 +41,7 @@ const seed = {
     },
   ],
 }
-const storageKey = 'campus-workspace-data-v2'
+const storageKey = 'campus-workspace-data-v3'
 const teacherIds = { 张老师: 'tea_001', 李老师: 'tea_002', 王老师: 'tea_003' }
 const studentIds = {
   林同学: 'stu_001',
@@ -47,7 +53,18 @@ const studentIds = {
 }
 const initial = (() => {
   try {
-    return JSON.parse(localStorage.getItem(storageKey)) || seed
+    const current = JSON.parse(localStorage.getItem(storageKey))
+    if (current) return current
+    const previous = JSON.parse(localStorage.getItem('campus-workspace-data-v2')) || {}
+    // Preserve unrelated prototype data; replace legacy business fixtures with the v1.7 model.
+    return {
+      ...seed,
+      ...Object.fromEntries(
+        ['accounts', 'teachers', 'articles', 'feedback', 'notifications', 'emotions']
+          .filter((key) => Array.isArray(previous[key]))
+          .map((key) => [key, previous[key]]),
+      ),
+    }
   } catch {
     return seed
   }
@@ -59,11 +76,26 @@ for (const section of Object.keys(hydrated)) {
     if (record.student && !record.studentId) record.studentId = studentIds[record.student]
     if (record.teacher && !record.teacherId) record.teacherId = teacherIds[record.teacher]
     if (section === 'schedule' && !record.teacherId) record.teacherId = 'tea_001'
+    if (section === 'teachers' && record.emergencyReceiver === undefined)
+      record.emergencyReceiver = true
+    if (section === 'notifications' && record.target !== 'emergency' && !record.teacherId)
+      record.teacherId = 'tea_001'
     if (section === 'articles' && record.author && !record.authorId)
       record.authorId = teacherIds[record.author]
   }
 }
 export const data = reactive(hydrated)
+if (!data.followUpCases.length) {
+  for (const item of data.followups) {
+    data.followUpCases.push({
+      id: item.caseId,
+      studentId: item.studentId,
+      teacherId: item.teacherId,
+      status: item.status === 'COMPLETED' ? 'CLOSED' : 'OPEN',
+      openedAt: item.scheduledAt,
+    })
+  }
+}
 export function persist() {
   localStorage.setItem(storageKey, JSON.stringify(data))
 }

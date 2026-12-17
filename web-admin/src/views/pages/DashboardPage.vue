@@ -7,6 +7,7 @@ import { canReadRecord } from '../../data/permissions'
 import { session, canAccessStudent } from '../../data/auth'
 import BaseIcon from '../../components/BaseIcon.vue'
 import { isAdmin } from '../../data/permissions'
+import { dateKey, statusLabel, timeRange } from '../../data/business'
 const router = useRouter()
 const visibleSlots = computed(() =>
   isAdmin()
@@ -20,26 +21,32 @@ const greeting = computed(() => {
 const cards = computed(() => [
   {
     label: '待确认预约',
-    value: data.bookings.filter((x) => canReadRecord('bookings', x) && x.status === '待确认')
+    value: data.bookings.filter((x) => canReadRecord('bookings', x) && x.status === 'PENDING')
       .length,
     to: 'bookings',
-    filter: '待确认',
+    filter: 'PENDING',
     icon: 'calendar',
     tone: 'teal',
   },
   {
     label: '紧急求助',
-    value: data.emergency.filter((x) => x.status === '待接收').length,
+    value: data.emergency.filter((x) => canReadRecord('emergency', x) && x.status === 'WAITING_ACK')
+      .length,
     to: 'emergency',
-    filter: '待接收',
+    filter: 'WAITING_ACK',
     icon: 'heart',
     tone: 'red',
   },
   {
     label: '今日随访',
-    value: data.followups.filter((x) => canReadRecord('followups', x) && x.date === '今天').length,
+    value: data.followups.filter(
+      (x) =>
+        canReadRecord('followups', x) &&
+        x.scheduledAt?.startsWith(dateKey()) &&
+        x.status === 'PENDING',
+    ).length,
     to: 'followups',
-    filter: '待进行',
+    filter: 'PENDING',
     icon: 'activity',
     tone: 'amber',
   },
@@ -83,20 +90,20 @@ function open(card) {
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h3>今日安排</h3>
+          <h3>近期安排</h3>
           <p>咨询与随访</p>
         </div>
         <RouterLink class="text-button" to="/app/schedule">查看日程 →</RouterLink>
       </div>
       <div class="timeline">
         <div v-for="item in visibleSlots.slice(0, 4)" :key="item.id" class="timeline-item">
-          <time>{{ item.time.slice(0, 5) }}</time>
+          <time>{{ item.startAt.slice(11, 16) }}</time>
           <div class="timeline-dot"></div>
           <div>
-            <strong>{{ item.mode }} · {{ item.date }}</strong>
-            <p>{{ item.used }} / {{ item.capacity }} 已预约</p>
+            <strong>{{ item.location }}</strong>
+            <p>{{ timeRange(item) }}</p>
           </div>
-          <span class="badge green">{{ item.status }}</span>
+          <span class="badge green">{{ statusLabel(item.status, 'schedule') }}</span>
         </div>
       </div>
     </section>
@@ -109,17 +116,21 @@ function open(card) {
         <RouterLink class="text-button" to="/app/emergency">全部工单 →</RouterLink>
       </div>
       <div
-        v-for="item in data.emergency.slice(0, 2)"
+        v-for="item in data.emergency
+          .filter((entry) => canReadRecord('emergency', entry))
+          .slice(0, 2)"
         :key="item.id"
         class="urgent-item"
         @click="router.push(`/app/emergency/${item.id}`)"
       >
         <div class="urgent-title">
-          <span class="urgent-symbol">!</span><strong>{{ item.student }} · 主动求助</strong
-          ><span class="badge orange">{{ item.status }}</span>
+          <span class="urgent-symbol">!</span
+          ><strong
+            >{{ item.handlerTeacherId === session.user?.teacherId ? item.student : item.id }} ·
+            主动求助</strong
+          ><span class="badge orange">{{ statusLabel(item.status, 'emergency') }}</span>
         </div>
-        <p>{{ item.created }} · 等待 {{ item.waiting }}</p>
-        <small>接单人：{{ item.handler }}</small>
+        <p>{{ new Date(item.createdAt).toLocaleString('zh-CN') }}</p>
       </div>
       <div class="mini-divider"></div>
       <RouterLink class="attention-item" to="/app/emotions"

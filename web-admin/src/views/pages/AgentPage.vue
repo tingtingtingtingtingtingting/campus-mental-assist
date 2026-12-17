@@ -12,11 +12,16 @@ const question = ref('')
 const answer = ref(null)
 const prompts = computed(() =>
   isAdmin()
-    ? ['查看待处理的问题反馈', '查看学生账号状态', '查看教师账号状态', '查看我的账号设置']
+    ? ['查看待处理的问题反馈', '查看学生账号状态', '查看教师账号状态', '查看树洞举报']
     : ['查看今天待处理的预约', '查询开放的咨询时段', '查看待接收求助', '学生最近的情绪变化'],
 )
 
 function adminAnswer(text) {
+  if (/树洞|举报/.test(text))
+    return {
+      target: 'tree',
+      message: `当前有 ${data.tree.flatMap((post) => post.reports).filter((report) => report.status === 'PENDING').length} 条待处理树洞举报。`,
+    }
   if (/反馈|待办/.test(text))
     return {
       target: 'feedback',
@@ -34,7 +39,10 @@ function adminAnswer(text) {
     }
   if (/设置|资料|密码/.test(text))
     return { target: 'settings', message: '可在个人设置中维护当前账号资料。' }
-  return { target: 'feedback', message: '可以查询问题反馈、学生账号、教师账号和个人设置。' }
+  return {
+    target: 'feedback',
+    message: '可以查询问题反馈、学生账号、教师账号、树洞管理和个人设置。',
+  }
 }
 
 function teacherAnswer(text) {
@@ -46,17 +54,17 @@ function teacherAnswer(text) {
   if (/预约|待办/.test(text))
     return {
       target: 'bookings',
-      message: `当前有 ${data.bookings.filter((item) => canReadRecord('bookings', item) && item.status === '待确认').length} 个待确认预约。`,
+      message: `当前有 ${data.bookings.filter((item) => canReadRecord('bookings', item) && item.status === 'PENDING').length} 个待确认预约。`,
     }
   if (/求助/.test(text))
     return {
       target: 'emergency',
-      message: `当前有 ${data.emergency.filter((item) => item.status === '待接收').length} 条待接收求助。`,
+      message: `当前有 ${data.emergency.filter((item) => canReadRecord('emergency', item) && item.status === 'WAITING_ACK').length} 条待接收求助。`,
     }
   if (/时段|日程/.test(text))
     return {
       target: 'schedule',
-      message: `当前开放 ${data.schedule.filter((item) => item.teacherId === session.user?.teacherId && item.status === '开放中').length} 个本人时段。`,
+      message: `当前开放 ${data.schedule.filter((item) => item.teacherId === session.user?.teacherId && item.status === 'OPEN').length} 个本人时段。`,
     }
   return { target: 'dashboard', message: '可以查询本人预约、日程、紧急求助和学生情绪。' }
 }

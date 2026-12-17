@@ -15,7 +15,7 @@ export const teacherSections = [
   'agent',
   'settings',
 ]
-export const adminSections = ['feedback', 'agent', 'settings', 'accounts', 'teachers']
+export const adminSections = ['feedback', 'agent', 'settings', 'accounts', 'teachers', 'tree']
 
 export function isAdmin() {
   return session.user?.role === 'ADMIN'
@@ -40,7 +40,26 @@ export function isOwnTeacherRecord(record) {
 
 export function canReadRecord(section, record) {
   if (!record || !canOpenSection(section)) return false
-  if (['feedback', 'accounts', 'teachers'].includes(section)) return isAdmin()
+  if (['feedback', 'accounts', 'teachers', 'tree'].includes(section)) return isAdmin()
+  if (section === 'emergency') {
+    const teacherId = session.user?.teacherId
+    return (
+      record.handlerTeacherId === teacherId ||
+      (record.transfer?.status === 'PENDING' && record.transfer.toTeacherId === teacherId) ||
+      (record.status === 'WAITING_ACK' &&
+        data.teachers.some(
+          (teacher) =>
+            teacher.id === teacherId && teacher.emergencyReceiver && teacher.status === '正常',
+        ))
+    )
+  }
+  if (section === 'notifications') {
+    if (record.target === 'emergency')
+      return data.emergency.some(
+        (item) => item.status === 'WAITING_ACK' && canReadRecord('emergency', item),
+      )
+    return record.teacherId === session.user?.teacherId
+  }
   if (section === 'articles') {
     return (
       (record.authorId && record.authorId === session.user?.teacherId) ||

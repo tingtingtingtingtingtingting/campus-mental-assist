@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { renderToString } from '@vue/server-renderer'
@@ -11,6 +11,7 @@ import EmotionTimeline from '../components/EmotionTimeline.vue'
 import AgentPage from '../views/pages/AgentPage.vue'
 import AppShell from '../views/AppShell.vue'
 import { emotionDays } from '../data/emotions'
+import { applyBooking } from '../data/consultations'
 
 afterEach(() => {
   session.user = null
@@ -42,17 +43,18 @@ describe('工作台权限与详情', () => {
     ).toBe(false)
   })
 
-  it('管理员只有五个管理入口，不能进入教师业务', () => {
+  it('管理员有六个管理入口，不能进入教师业务', () => {
     session.user = { name: '管理员', role: 'ADMIN' }
     expect(adminMenu.map((item) => item.key)).toEqual([
       'feedback',
       'agent',
       'accounts',
       'teachers',
+      'tree',
       'settings',
     ])
     expect(homePath()).toBe('/app/feedback')
-    expect(canOpenSection('tree')).toBe(false)
+    expect(canOpenSection('tree')).toBe(true)
     expect(canOpenSection('emotions')).toBe(false)
     expect(canOpenSection('bookings')).toBe(false)
     expect(
@@ -85,7 +87,7 @@ describe('工作台权限与详情', () => {
     expect(html).not.toContain('查看今天待处理的预约')
   })
 
-  it('管理员首页只渲染五个入口', async () => {
+  it('管理员首页渲染六个管理入口', async () => {
     session.user = { name: '管理员', role: 'ADMIN' }
     const router = createRouter({
       history: createMemoryHistory(),
@@ -100,7 +102,7 @@ describe('工作台权限与详情', () => {
     expect(html).toContain('学生管理')
     expect(html).toContain('教师管理')
     expect(html).not.toContain('学生情绪')
-    expect(html).not.toContain('树洞管理')
+    expect(html).toContain('树洞管理')
   })
 
   it('紧急求助详情能渲染，不会因克隆响应式数据而空白', async () => {
@@ -118,6 +120,34 @@ describe('工作台权限与详情', () => {
     const html = await renderToString(app)
     expect(html).toContain('求助信息')
     expect(html).toContain('emg_001')
+    expect(html).not.toContain('近期很希望有人和我谈谈')
+    expect(
+      canReadRecord(
+        'emergency',
+        data.emergency.find((item) => item.id === 'emg_002'),
+      ),
+    ).toBe(false)
+  })
+
+  it('教师确认预约时同步占用状态，终态不能再次确认', () => {
+    vi.stubGlobal('localStorage', { setItem: vi.fn() })
+    session.user = { name: '张老师', role: 'TEACHER', teacherId: 'tea_001' }
+    const booking = data.bookings.find((item) => item.id === 'bkg_001')
+    const slot = data.schedule.find((item) => item.id === booking.slotId)
+    const originalBooking = JSON.parse(JSON.stringify(booking))
+    const originalSlot = JSON.parse(JSON.stringify(slot))
+    try {
+      applyBooking(booking, 'CONFIRMED', { reason: '', followUp: false })
+      expect(booking.status).toBe('CONFIRMED')
+      expect(slot.status).toBe('BOOKED')
+      applyBooking(booking, 'CANCELLED', { reason: '学生申请取消' })
+      expect(slot.status).toBe('OPEN')
+      expect(() => applyBooking(booking, 'CONFIRMED', { reason: '' })).toThrow()
+    } finally {
+      Object.assign(booking, originalBooking)
+      Object.assign(slot, originalSlot)
+      vi.unstubAllGlobals()
+    }
   })
 
   it('多来源情绪时间轴能渲染可比较记录与每日数量', async () => {

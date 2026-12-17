@@ -215,7 +215,11 @@ th,
   background: white;
   color: #31463c;
 }
-.form-error { color: #bb5d4f; font-size: 14px; margin: 12px 0 0; }
+.form-error {
+  color: #bb5d4f;
+  font-size: 14px;
+  margin: 12px 0 0;
+}
 .action-form textarea,
 .form-grid textarea {
   min-height: 105px;
@@ -313,4 +317,21 @@ th,
 .split-tabs a,
 .detail-tabs button {
   font-size: 14px;
+}
+.summary-card {
+  border: 1px solid #dce7e7;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+  background: #f6fbfa;
+}
+.summary-card summary {
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #0f766e;
+}
+.summary-card p {
+  white-space: pre-wrap;
+  line-height: 1.8;
 }

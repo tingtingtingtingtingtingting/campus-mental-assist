@@ -109,7 +109,7 @@
       </view>
       <view class="emergency-text">
         <text class="emergency-title">紧急求助</text>
-        <text class="emergency-desc">{{emergencyContact.line2}}</text>
+        <text class="emergency-desc">立即联系或提交学校求助</text>
       </view>
       <view class="emergency-arrow">›</view>
     </view>

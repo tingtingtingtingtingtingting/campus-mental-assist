@@ -129,22 +129,22 @@
   flex-shrink: 0;
 }
 
-.status-pending {
+.status-PENDING {
   background: #fff3e0;
   color: #ff9800;
 }
 
-.status-confirmed {
+.status-CONFIRMED {
   background: #e8f5e9;
   color: #4caf50;
 }
 
-.status-done {
+.status-COMPLETED {
   background: #e3f2fd;
   color: #2196f3;
 }
 
-.status-cancelled {
+.status-CANCELLED {
   background: #f5f5f5;
   color: #999;
 }
@@ -242,3 +242,6 @@
 .safe-bottom {
   height: env(safe-area-inset-bottom);
 }
+
+.status-RESCHEDULE_PROPOSED { background: #fff2d8; color: #a16207; }
+.status-DECLINED, .status-NO_SHOW { background: #f1f5f9; color: #64748b; }

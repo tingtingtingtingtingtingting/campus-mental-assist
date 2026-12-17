@@ -19,6 +19,20 @@ const localAccounts = {
     teacherId: 'tea_001',
     hasTeacherProfile: true,
   },
+  teacher2: {
+    password: '123456',
+    name: '李老师',
+    role: 'TEACHER',
+    teacherId: 'tea_002',
+    hasTeacherProfile: true,
+  },
+  teacher3: {
+    password: '123456',
+    name: '王老师',
+    role: 'TEACHER',
+    teacherId: 'tea_003',
+    hasTeacherProfile: true,
+  },
   admin: {
     password: '123456',
     name: '管理员',
