@@ -11,21 +11,25 @@ const account = ref(''),
   visible = ref(false),
   busy = ref(false),
   error = ref('')
-function login() {
+async function login() {
   error.value = ''
   if (!account.value.trim() || !password.value) {
     error.value = '请输入账号和密码'
     return
   }
   busy.value = true
-  setTimeout(() => {
+  try {
+    await signIn(account.value.trim(), password.value)
+    const redirect = route.query.redirect
+    await router.replace(
+      typeof redirect === 'string' && redirect.startsWith('/app/') ? redirect : homePath(),
+    )
+  } catch (exception) {
+    error.value = exception.message
+  } finally {
     busy.value = false
-    if (!signIn(account.value.trim(), password.value)) {
-      error.value = '账号或密码错误'
-      return
-    }
-    router.replace(typeof route.query.redirect === 'string' ? route.query.redirect : homePath())
-  }, 250)
+    password.value = ''
+  }
 }
 </script>
 <template>

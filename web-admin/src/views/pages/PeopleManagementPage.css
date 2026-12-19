@@ -1,0 +1,90 @@
+.people-card {
+  margin-top: 20px;
+  padding: 24px;
+}
+.people-card h3,
+.people-heading h2 {
+  color: #244361;
+  margin: 0 0 16px;
+}
+.people-card p {
+  color: #60758b;
+  margin: 8px 0 16px;
+  line-height: 1.6;
+}
+.people-heading,
+.people-actions,
+.people-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.people-heading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.people-pagination {
+  justify-content: flex-end;
+  padding: 16px 18px;
+  color: #60758b;
+}
+.people-status {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.people-status.active {
+  color: #08786c;
+  background: #e3f5ef;
+}
+.people-status.disabled {
+  color: #8e4d31;
+  background: #fceee4;
+}
+.people-message {
+  border-radius: 10px;
+  margin: 14px 0;
+  padding: 12px 16px;
+}
+.people-message.error {
+  background: #fff0ed;
+  color: #a72c31;
+}
+.people-message.success {
+  background: #e9f7f5;
+  color: #126c60;
+}
+.people-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.people-form .people-actions {
+  grid-column: 1 / -1;
+}
+.people-form .people-checkbox {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 10px;
+}
+.people-form .people-checkbox input {
+  width: auto;
+}
+.people-import-result {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #dbe7f1;
+  border-radius: 10px;
+}
+.people-import-result ul {
+  color: #a72c31;
+  max-height: 180px;
+  overflow: auto;
+}
+@media (max-width: 800px) {
+  .people-form {
+    grid-template-columns: 1fr;
+  }
+}

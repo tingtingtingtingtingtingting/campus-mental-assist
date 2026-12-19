@@ -27,6 +27,12 @@
   font-size: 21px;
   font-weight: 800;
 }
+.settings-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  object-fit: cover;
+}
 .settings-identity div {
   display: flex;
   flex-direction: column;

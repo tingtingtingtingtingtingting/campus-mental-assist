@@ -98,13 +98,14 @@ Page({
   },
 
   // 生命周期函数--监听页面显示
-  onShow: function() {
+  onShow: async function() {
     const session = auth.getSession()
     if (!session) {
       wx.reLaunch({ url: '/pages/auth/login/login' })
       return
     }
     this.setData({ account: session.account })
+    try { await auth.loadProfile() } catch (error) { wx.showToast({ title: error.message, icon: 'none' }) }
     this.loadUserInfo()
     userProfile.syncFromLocal();
     this.getUserStats()
@@ -177,13 +178,13 @@ Page({
   logout() {
     wx.showModal({
       title: '退出登录',
-      content: '当前数据仅保存在本机。退出后会清除本机记录，确定退出吗？',
+      content: '确定退出当前学生账号吗？',
       confirmText: '退出',
-      success: (result) => {
+      success: async (result) => {
         if (!result.confirm) return
-        wx.clearStorageSync()
-        app.globalData.userInfo = { nickName: '', avatarUrl: '' }
-        app.globalData.openid = ''
+        try { await auth.logout() } catch (error) {
+          wx.showToast({ title: '本机登录状态已清除', icon: 'none' })
+        }
         wx.reLaunch({ url: '/pages/auth/login/login' })
       }
     })

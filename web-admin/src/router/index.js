@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { session } from '../data/auth'
+import { ensureSession, session } from '../data/auth'
 import { canOpenSection, homePath } from '../data/permissions'
 
 const pages = [
@@ -29,9 +29,10 @@ const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: () => homePath() },
   ],
 })
-router.beforeEach((to) => {
-  if (to.path === '/login') return session.user ? homePath() : true
-  if (!session.user) return { path: '/login', query: { redirect: to.fullPath } }
+router.beforeEach(async (to) => {
+  if (to.path === '/login') return (await ensureSession()) ? homePath() : true
+  if (!session.user || !(await ensureSession()))
+    return { path: '/login', query: { redirect: to.fullPath } }
   const section = to.params.section
   if (section && !pages.includes(section)) return homePath()
   if (!canOpenSection(section)) return homePath()

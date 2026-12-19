@@ -28,7 +28,7 @@
       <text class="readonly-tag">不可修改</text>
     </view>
 
-    <button class="save-button" bindtap="saveProfile">保存个人信息</button>
+    <button class="save-button" bindtap="saveProfile" loading="{{busy}}" disabled="{{busy}}">保存个人信息</button>
     <view class="save-note">当前头像和昵称保存在本机</view>
   </view>
 
@@ -53,7 +53,7 @@
       <text class="password-toggle" bindtap="toggleConfirm">{{showConfirm ? '隐藏' : '显示'}}</text>
     </view>
 
-    <button class="password-submit" bindtap="submitPassword">确认修改密码</button>
+    <button class="password-submit" bindtap="submitPassword" loading="{{busy}}" disabled="{{busy}}">确认修改密码</button>
     <view class="password-note">忘记原密码请联系学校管理员重置</view>
   </view>
 </view>

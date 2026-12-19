@@ -1,6 +1,7 @@
 // 静态页面阶段的数据容器。接入 Java API 后由各业务接口替换。
 const PREFIX = 'campus_local_'
 const USER_KEY = 'campus_local_user_id'
+const auth = require('./auth')
 
 const INITIAL = {
   topic: [
@@ -15,6 +16,8 @@ const INITIAL = {
 }
 
 function currentUserId() {
+  const session = auth.getSession()
+  if (session) return session.studentId
   let id = wx.getStorageSync(USER_KEY)
   if (!id) {
     id = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`

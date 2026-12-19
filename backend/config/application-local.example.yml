@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/campus_mental_assist?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+    username: campus_app
+    password: <your-local-database-password>

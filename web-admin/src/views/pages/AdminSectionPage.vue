@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { data } from '../../data/store'
 import BaseIcon from '../../components/BaseIcon.vue'
 import CollectionPage from './CollectionPage.vue'
+import PeopleManagementPage from './PeopleManagementPage.vue'
 import './AdminSectionPage.css'
 
 const props = defineProps({ section: { type: String, required: true }, id: String })
@@ -53,19 +54,7 @@ const stats = computed(() => {
         tone: 'violet',
       },
     ]
-  return [
-    { label: '账号总数', value: records.value.length, tone: 'blue' },
-    {
-      label: '正常使用',
-      value: records.value.filter((item) => item.status === '正常').length,
-      tone: 'teal',
-    },
-    {
-      label: '已停用',
-      value: records.value.filter((item) => item.status === '已停用').length,
-      tone: 'orange',
-    },
-  ]
+  return []
 })
 </script>
 
@@ -86,11 +75,12 @@ const stats = computed(() => {
       </div>
       <div class="admin-hero-art"><BaseIcon :name="current.icon" :size="76" /></div>
     </header>
-    <div :class="['admin-stats', { three: stats.length === 3 }]">
+    <div v-if="section === 'feedback'" class="admin-stats">
       <div v-for="item in stats" :key="item.label" :class="['admin-stat', item.tone]">
         <span>{{ item.label }}</span><strong>{{ item.value }}</strong>
       </div>
     </div>
-    <CollectionPage :section="section" :id="id" embedded />
+    <PeopleManagementPage v-if="section !== 'feedback'" :section="section" :id="id" />
+    <CollectionPage v-else :section="section" :id="id" embedded />
   </div>
 </template>

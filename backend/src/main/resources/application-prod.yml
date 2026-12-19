@@ -1,0 +1,4 @@
+campus:
+  web:
+    api-docs-enabled: false
+    allowed-origins: ${WEB_ALLOWED_ORIGINS:}

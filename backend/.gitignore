@@ -1,0 +1,13 @@
+/target/
+/.idea/
+/.vscode/
+/*.iml
+/config/application-local.yml
+/config/application-local.yaml
+/config/application-local.properties
+/config/application-test-local.yml
+/.env
+/.env.*
+!/config/application-local.example.yml
+/logs/
+/uploads/

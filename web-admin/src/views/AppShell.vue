@@ -59,9 +59,14 @@ const page = computed(() => {
   )
 })
 
-function logout() {
-  signOut()
-  router.replace('/login')
+async function logout() {
+  try {
+    await signOut()
+  } catch {
+    // The local session was cleared by signOut.
+  } finally {
+    router.replace('/login')
+  }
 }
 </script>
 

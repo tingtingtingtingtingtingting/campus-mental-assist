@@ -1,0 +1,5 @@
+campus:
+  auth:
+    dev-accounts-enabled: true
+  web:
+    api-docs-enabled: true
