@@ -131,7 +131,33 @@ describe('工作台权限与详情', () => {
       role: 'TEACHER',
       teacherId: 'tea_001',
       hasTeacherProfile: true,
+      accessToken: 'test-token',
     }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => {
+        let payload = { items: [], total: 0 }
+        if (String(url).endsWith('/emotion-profile')) {
+          payload = {
+            studentId: 'stu_001',
+            name: '测试学生',
+            studentNumber: '20230001',
+            college: '计算机学院',
+            grade: '2023级',
+            sourceCounts: {},
+            observedDays: 0,
+            recordCount: 0,
+            archiveAccessible: true,
+          }
+        } else if (String(url).includes('/emotion-calendar?')) {
+          payload = { days: [] }
+        }
+        return new Response(JSON.stringify({ code: 'OK', data: payload }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }),
+    )
     await router.push('/app/emotions/stu_001')
     const teacher = createSSRApp(AppShell)
     teacher.use(router)
@@ -140,6 +166,7 @@ describe('工作台权限与详情', () => {
     expect(html).toContain('心理测评趋势')
     expect(html).toContain('AI 情绪分析')
     expect(html).not.toContain('多模态分析')
+    vi.unstubAllGlobals()
   })
 
   it('量表版本发布、下架、重新上架及权限校验', () => {

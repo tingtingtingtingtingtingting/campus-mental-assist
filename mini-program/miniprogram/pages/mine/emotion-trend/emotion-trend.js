@@ -1,5 +1,4 @@
-const { listEmotionRecords, listAssessments } = require('../../../utils/psychologyData')
-const { businessDate, summarizeEmotionDay } = require('../../../utils/assessmentContract')
+const { listEmotionRecords, emotionTrend, emotionCalendar } = require('../../../utils/psychologyData')
 const {
   SOURCE_COLORS,
   SOURCE_LABELS,
@@ -73,107 +72,56 @@ Page({
     this.setData({ versionIndex: Number(e.detail.value) }, () => this.updateView())
   },
 
-  updateView() {
-    const all = listEmotionRecords()
-    const records =
-      this.data.source === 'all' ? all : all.filter((item) => item.source === this.data.source)
-    const dates = Array.from({ length: this.data.days }, (_, index) =>
-      dateAt(index - this.data.days + 1)
-    )
-    const selected = records.filter((item) => dates.includes(businessDate(item.recordedAt)))
-    const daily = dates.map((date) => summarizeEmotionDay(date, selected))
-    const max = Math.max(1, ...daily.map((item) => item.recordCount))
-    const chartDays = daily.map((item) => ({
-      dayKey: item.date,
-      label: item.date.slice(5),
-      count: item.recordCount,
-      selected: item.date === this.data.selectedDay,
-      segments: sources
-        .filter((source) => item.sourceCounts[source])
-        .map((source) => ({
-          source,
-          color: SOURCE_COLORS[source],
-          height: (item.sourceCounts[source] / max) * 100
+  async updateView() {
+    const sequence = (this.sequence || 0) + 1
+    this.sequence = sequence
+    const { source, days, month, selectedDay } = this.data
+    const filter = source === 'all' ? {} : { source }
+    try {
+      const [summary, calendar, selectedRecords] = await Promise.all([
+        emotionTrend({ from: dateAt(1 - days), to: dateAt(), ...filter }),
+        emotionCalendar({ month, ...filter }),
+        listEmotionRecords({ from: selectedDay, to: selectedDay, ...filter })
+      ])
+      if (sequence !== this.sequence) return
+      const max = Math.max(1, ...summary.days.map(item => item.recordCount))
+      const chartDays = summary.days.map(item => ({
+        dayKey: item.date, label: item.date.slice(5), count: item.recordCount, selected: item.date === selectedDay,
+        segments: sources.filter(key => item.sourceCounts[key]).map(key => ({
+          source: key, color: SOURCE_COLORS[key], height: item.sourceCounts[key] / max * 100
         }))
-    }))
-    const labelCounts = new Map()
-    for (const item of selected)
-      if (item.label) labelCounts.set(item.label, (labelCounts.get(item.label) || 0) + 1)
-    const total = [...labelCounts.values()].reduce((sum, value) => sum + value, 0)
-    const distribution = [...labelCounts]
-      .sort((a, b) => b[1] - a[1])
-      .map(([label, count]) => ({
-        label,
-        count,
-        color: emotionColor(label),
-        percent: Math.round((count / total) * 100)
       }))
-    const first = new Date(`${this.data.month}-01T00:00:00Z`)
-    const padding = (first.getUTCDay() + 6) % 7
-    const length = new Date(
-      Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)
-    ).getUTCDate()
-    const calendarDays = Array.from(
-      { length: Math.ceil((padding + length) / 7) * 7 },
-      (_, index) => {
-        const date = new Date(first.getTime() + (index - padding) * 86400000)
-        const dayKey = date.toISOString().slice(0, 10)
-        const dayRecords = records.filter((item) => businessDate(item.recordedAt) === dayKey)
-        const colors = [
-          ...new Set(
-            dayRecords.map((item) =>
-              item.label ? emotionColor(item.label) : SOURCE_COLORS[item.source]
-            )
-          )
-        ].slice(0, 4)
-        return {
-          dayKey,
-          day: date.getUTCDate(),
-          current: dayKey.slice(0, 7) === this.data.month,
-          colors,
-          selected: dayKey === this.data.selectedDay,
-          future: dayKey > dateAt()
-        }
-      }
-    )
-    const selectedRecords = records
-      .filter((item) => businessDate(item.recordedAt) === this.data.selectedDay)
-      .map((item) => ({
-        ...item,
-        title: item.label || SOURCE_LABELS[item.source],
-        sourceText: SOURCE_LABELS[item.source],
-        color: SOURCE_COLORS[item.source],
-        icon: SOURCE_ICONS[item.source],
-        detail: item.summary,
+      const labels = Object.entries(summary.labelCounts).sort((a, b) => b[1] - a[1])
+      const total = labels.reduce((sum, [, value]) => sum + value, 0)
+      const distribution = labels.map(([label, count]) => ({
+        label, count, color: emotionColor(label), percent: total ? Math.round(count / total * 100) : 0
+      }))
+      const calendarDays = calendar.days.map(item => ({
+        dayKey: item.date, day: Number(item.date.slice(8)), current: item.date.slice(0, 7) === month,
+        colors: (Object.keys(item.labelCounts).length
+          ? Object.keys(item.labelCounts).map(emotionColor) : Object.keys(item.sourceCounts).map(key => SOURCE_COLORS[key])).slice(0, 4),
+        selected: item.date === selectedDay, future: item.date > dateAt()
+      }))
+      const records = selectedRecords.map(item => ({
+        ...item, title: item.label || SOURCE_LABELS[item.source], sourceText: SOURCE_LABELS[item.source],
+        color: SOURCE_COLORS[item.source], icon: SOURCE_ICONS[item.source], detail: item.summary,
         time: new Date(Date.parse(item.recordedAt) + 8 * 3600000).toISOString().slice(11, 16)
       }))
-    const ids = new Set(
-      selected.filter((item) => item.source === 'ASSESSMENT').map((item) => item.sourceRecordId)
-    )
-    const assessments = listAssessments().filter((item) => ids.has(item.id))
-    const versions = versionOptions(assessments)
-    const previousId = this.data.versions[this.data.versionIndex]?.id
-    const versionIndex = Math.max(
-      0,
-      versions.findIndex((item) => item.id === previousId)
-    )
-    const trend = measurementTrend(assessments, versions[versionIndex]?.id)
-    this.setData({
-      chartDays,
-      chartMax: max,
-      calendarDays,
-      selectedRecords,
-      distribution,
-      recordCount: selected.length,
-      observedDays: daily.filter((item) => item.recordCount).length,
-      assessmentCount: assessments.length,
-      leadingEmotion: distribution[0]?.label || '暂无',
-      selectedDayText: this.data.selectedDay.slice(5).replace('-', '月') + '日',
-      versions,
-      versionIndex,
-      trend,
-      todayMonth: dateAt().slice(0, 7)
-    })
+      const assessments = summary.measurements.flatMap(group => group.records.map(record => ({
+        ...record, scaleId: group.scaleId, scaleVersionId: group.scaleVersionId, scaleTitle: group.scaleTitle,
+        minScore: group.minScore, maxScore: group.maxScore, versionNumber: group.versionNumber
+      })))
+      const versions = versionOptions(assessments)
+      const previousId = this.data.versions[this.data.versionIndex]?.id
+      const versionIndex = Math.max(0, versions.findIndex(item => item.id === previousId))
+      this.setData({ chartDays, chartMax: max, calendarDays, selectedRecords: records, distribution,
+        recordCount: summary.recordCount, observedDays: summary.observedDays, assessmentCount: summary.assessmentCount,
+        leadingEmotion: summary.mainLabel || '暂无', selectedDayText: selectedDay.slice(5).replace('-', '月') + '日',
+        versions, versionIndex, trend: measurementTrend(assessments, versions[versionIndex]?.id),
+        todayMonth: dateAt().slice(0, 7) })
+    } catch (error) {
+      if (sequence === this.sequence) wx.showToast({ title: error.message, icon: 'none' })
+    }
   },
 
   openRecord(e) {

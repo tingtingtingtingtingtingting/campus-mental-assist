@@ -1,16 +1,103 @@
-/* miniprogram/pages/advance/advance.wxss */
-
-.content {
-  height: 100%;
-  width: 100%;
+page {
+  background: #f4f8f7;
 }
-
-.btn-func {
+.feedback-page {
+  padding: 26rpx 28rpx 60rpx;
+}
+.feedback-hero {
   display: flex;
   flex-direction: column;
+  gap: 13rpx;
+  background: linear-gradient(120deg, #d9f2e9, #eefbfa);
+  color: #44746f;
+  border-radius: 28rpx;
+  padding: 34rpx;
+  margin-bottom: 24rpx;
+}
+.feedback-title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #245d57;
+}
+.feedback-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  background: #fff;
+  border: 1rpx solid #e1ebea;
+  border-radius: 24rpx;
+  padding: 26rpx;
+  margin-bottom: 22rpx;
+}
+.feedback-heading {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #334f55;
+}
+.feedback-label {
+  font-size: 27rpx;
+  color: #526a70;
+  margin: 22rpx 0 10rpx;
+}
+.feedback-card input,
+.feedback-card textarea {
+  box-sizing: border-box;
+  background: #f5f8f8;
+  border-radius: 15rpx;
+  padding: 18rpx;
   width: 100%;
-  position: absolute;
-  bottom: 0;
-  margin: 0 auto;
+  font-size: 28rpx;
+  margin-bottom: 12rpx;
+}
+.feedback-card input {
+  height: 84rpx;
+}
+.feedback-card textarea {
+  height: 220rpx;
+}
+.feedback-submit {
+  background: #218b80;
+  color: white;
+  border-radius: 18rpx;
+  margin-top: 20rpx;
+  font-size: 30rpx;
+}
+.feedback-record {
+  display: flex;
+  flex-direction: column;
+  gap: 9rpx;
+  border-top: 1rpx solid #e5edec;
+  padding: 20rpx 0;
+  font-size: 28rpx;
+  color: #39565d;
+}
+.feedback-head {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
+  gap: 14rpx;
+}
+.feedback-status {
+  background: #e5f5ed;
+  color: #257e69;
+  font-size: 24rpx;
+  padding: 7rpx 15rpx;
+  border-radius: 30rpx;
+}
+.feedback-copy,
+.feedback-reply {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 28rpx;
+  line-height: 1.75;
+  color: #536f76;
+}
+.feedback-time {
+  font-size: 24rpx;
+  color: #8b9b9e;
+}
+.feedback-reply {
+  background: #eff8f4;
+  padding: 14rpx;
+  border-radius: 12rpx;
 }

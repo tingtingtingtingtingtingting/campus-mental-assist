@@ -1,85 +1,124 @@
 <script setup>
 import './SchedulePage.css'
-import { computed, reactive, ref } from 'vue'
-import { data, addItem, updateItem } from '../../data/store'
-import { session } from '../../data/auth'
-import { dateKey, timeAt, timeRange, statusLabel, overlaps } from '../../data/business'
+import { computed, reactive, ref, watch } from 'vue'
+import {
+  all,
+  displaySlot,
+  patch,
+  post,
+  schoolDate,
+  schoolDateTime,
+} from '../../data/consultationApi'
+import { dateKey, timeAt, statusLabel } from '../../data/business'
 
 const view = ref('周')
 const offset = ref(0)
 const selected = ref(null)
 const creating = ref(false)
+const editing = ref(false)
 const error = ref('')
+const busy = ref(false)
+const visibleSlots = ref([])
 const form = reactive({
   date: dateKey(1),
   start: '09:00',
   end: '10:00',
-  location: '心理中心 201 室',
+  location: '',
   note: '',
   repeat: 1,
 })
-const visibleSlots = computed(() =>
-  data.schedule
-    .filter((item) => item.teacherId === session.user?.teacherId)
-    .sort((a, b) => a.startAt.localeCompare(b.startAt)),
-)
 const count = computed(() => ({ 日: 1, 周: 7, 月: 35 })[view.value])
 const dates = computed(() =>
   Array.from({ length: count.value }, (_, i) => dateKey(offset.value + i)),
 )
+let sequence = 0
 
-function create() {
+async function load() {
+  const current = ++sequence
+  busy.value = true
+  error.value = ''
+  try {
+    const rows = await all('/staff/slots', { from: dates.value[0], to: dates.value.at(-1) })
+    if (current === sequence) visibleSlots.value = rows
+  } catch (exception) {
+    if (current === sequence) error.value = exception.message
+  } finally {
+    if (current === sequence) busy.value = false
+  }
+}
+watch(dates, load, { immediate: true })
+
+function startCreating() {
+  selected.value = null
+  editing.value = false
+  creating.value = true
+  form.date = dateKey(1)
+  form.repeat = 1
+  error.value = ''
+}
+
+function startEditing() {
+  const slot = selected.value
+  editing.value = true
+  form.date = schoolDate(slot.startAt)
+  form.start = schoolDateTime(slot.startAt).slice(11)
+  form.end = schoolDateTime(slot.endAt).slice(11)
+  form.location = slot.location
+  form.note = slot.note || ''
+}
+
+async function create() {
+  if (busy.value) return
   error.value = ''
   if (!form.date || !form.location.trim() || form.end <= form.start) {
     error.value = '请填写有效的日期、起止时间和咨询地点。'
     return
   }
-  const candidates = Array.from({ length: Number(form.repeat) }, (_, index) => {
-    const day = new Date(`${form.date}T12:00:00+08:00`)
-    day.setDate(day.getDate() + index * 7)
-    const date = day.toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' })
-    return {
-      id: `slot_${Date.now()}_${index}`,
-      teacherId: session.user.teacherId,
-      startAt: timeAt(date, form.start),
-      endAt: timeAt(date, form.end),
-      location: form.location.trim(),
-      note: form.note.trim(),
-      status: 'OPEN',
-      version: 1,
-      createdAt: new Date().toISOString(),
-    }
-  })
-  if (
-    candidates.some(
-      (candidate) =>
-        Date.parse(candidate.startAt) <= Date.now() ||
-        data.schedule.some(
-          (slot) =>
-            !['CLOSED', 'EXPIRED'].includes(slot.status) &&
-            (slot.teacherId === candidate.teacherId || slot.location === candidate.location) &&
-            overlaps(slot, candidate),
-        ),
+  busy.value = true
+  try {
+    const candidates = Array.from(
+      { length: editing.value ? 1 : Number(form.repeat) },
+      (_, index) => {
+        const day = new Date(form.date + 'T12:00:00+08:00')
+        const date = schoolDate(new Date(day.getTime() + index * 7 * 86400000))
+        return {
+          startAt: timeAt(date, form.start),
+          endAt: timeAt(date, form.end),
+          location: form.location.trim(),
+          note: form.note.trim(),
+        }
+      },
     )
-  ) {
-    error.value = '所选时段已过期，或与教师、咨询地点的现有安排冲突。'
-    return
+    if (editing.value)
+      await patch('/staff/slots/' + selected.value.id, {
+        ...candidates[0],
+        version: selected.value.version,
+      })
+    else await post('/staff/slots/batch', { slots: candidates })
+    closeDrawer()
+    await load()
+  } catch (exception) {
+    error.value = exception.message
+  } finally {
+    busy.value = false
   }
-  candidates.forEach((candidate) => addItem('schedule', candidate))
-  creating.value = false
 }
-
-function closeSlot() {
-  if (selected.value?.status !== 'OPEN') return
-  updateItem('schedule', selected.value.id, {
-    status: 'CLOSED',
-    version: selected.value.version + 1,
-  })
-  selected.value = null
+async function closeSlot() {
+  if (selected.value?.status !== 'OPEN' || busy.value) return
+  busy.value = true
+  try {
+    await post('/staff/slots/' + selected.value.id + '/close', { version: selected.value.version })
+    closeDrawer()
+    await load()
+  } catch (exception) {
+    error.value = exception.message
+  } finally {
+    busy.value = false
+  }
 }
-
 function closeDrawer() {
   creating.value = false
+  editing.value = false
   selected.value = null
   error.value = ''
 }
@@ -92,8 +131,9 @@ function closeDrawer() {
       <h1>日程</h1>
       <p>发布线下一对一咨询时段，管理咨询地点与占用情况。</p>
     </div>
-    <button class="primary" @click="creating = true">＋ 发布时段</button>
+    <button class="primary" @click="startCreating">＋ 发布时段</button>
   </div>
+  <p v-if="error && !creating && !selected" class="form-error">{{ error }}</p>
   <div class="calendar-toolbar">
     <div>
       <button
@@ -115,13 +155,13 @@ function closeDrawer() {
     <div v-for="day in dates" :key="day" class="schedule-day">
       <strong>{{ day.slice(5) }}</strong>
       <button
-        v-for="slot in visibleSlots.filter((item) => item.startAt.startsWith(day))"
+        v-for="slot in visibleSlots.filter((item) => schoolDate(item.startAt) === day)"
         :key="slot.id"
         class="slot-chip"
         :data-state="slot.status"
         @click="selected = slot"
       >
-        <b>{{ timeRange(slot).slice(11) }}</b><span>{{ slot.location }}</span
+        <b>{{ displaySlot(slot).slice(11) }}</b><span>{{ slot.location }}</span
         ><span>{{ statusLabel(slot.status, 'schedule') }}</span>
       </button>
     </div>
@@ -145,7 +185,7 @@ function closeDrawer() {
         </thead>
         <tbody>
           <tr v-for="slot in visibleSlots" :key="slot.id">
-            <td>{{ timeRange(slot) }}</td>
+            <td>{{ displaySlot(slot) }}</td>
             <td>{{ slot.location }}</td>
             <td>
               <span class="badge" :class="slot.status === 'OPEN' ? 'green' : 'blue'">{{
@@ -164,16 +204,16 @@ function closeDrawer() {
   <div v-if="creating || selected" class="drawer-backdrop" @click.self="closeDrawer">
     <aside class="drawer">
       <div class="drawer-head">
-        <h2>{{ creating ? '发布时段' : '时段详情' }}</h2>
+        <h2>{{ editing ? '编辑时段' : creating ? '发布时段' : '时段详情' }}</h2>
         <button class="close" @click="closeDrawer">×</button>
       </div>
       <div class="drawer-body">
-        <form v-if="creating" class="form-grid single" @submit.prevent="create">
+        <form v-if="creating || editing" class="form-grid single" @submit.prevent="create">
           <label>日期<input v-model="form.date" type="date" :min="dateKey()" required /></label>
           <label>开始时间<input v-model="form.start" type="time" required /></label>
           <label>结束时间<input v-model="form.end" type="time" required /></label>
           <label>咨询地点<input v-model="form.location" required /></label>
-          <label
+          <label v-if="!editing"
             >重复发布<select v-model.number="form.repeat">
               <option :value="1">仅此一次</option>
               <option :value="2">连续两周</option>
@@ -182,16 +222,29 @@ function closeDrawer() {
           >
           <label>备注<textarea v-model="form.note" /></label>
           <p v-if="error" class="form-error">{{ error }}</p>
-          <button class="primary" type="submit">发布时段</button>
+          <button class="primary" type="submit" :disabled="busy">
+            {{ editing ? '保存时段' : '发布时段' }}
+          </button>
         </form>
         <template v-else
           ><div class="detail-card">
-            <h3>{{ timeRange(selected) }}</h3>
+            <h3>{{ displaySlot(selected) }}</h3>
             <p>{{ selected.location }}</p>
             <p>{{ statusLabel(selected.status, 'schedule') }}</p>
             <p>{{ selected.note }}</p>
           </div>
-          <button class="secondary" :disabled="selected.status !== 'OPEN'" @click="closeSlot">
+          <p v-if="error" class="form-error">{{ error }}</p>
+          <button
+            class="secondary"
+            :disabled="busy || selected.status !== 'OPEN'"
+            @click="startEditing"
+          >
+            编辑时段</button
+          ><button
+            class="secondary"
+            :disabled="busy || selected.status !== 'OPEN'"
+            @click="closeSlot"
+          >
             关闭时段
           </button></template
         >

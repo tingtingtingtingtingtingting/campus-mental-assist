@@ -1,5 +1,7 @@
 <script setup>
-import CollectionPage from './CollectionPage.vue'
+import BookingManagement from './BookingManagement.vue'
+import StudentArchivePage from './StudentArchivePage.vue'
+import FollowUpManagement from './FollowUpManagement.vue'
 import './ConsultationPage.css'
 
 defineProps({ section: { type: String, required: true }, id: String })
@@ -30,6 +32,8 @@ const tabs = [
         <strong>{{ tab.label }}</strong><small>{{ tab.description }}</small>
       </RouterLink>
     </nav>
-    <CollectionPage :section="section" :id="id" embedded />
+    <BookingManagement v-if="section === 'bookings'" :id="id" />
+    <StudentArchivePage v-else-if="section === 'students'" :id="id" />
+    <FollowUpManagement v-else :id="id" />
   </div>
 </template>

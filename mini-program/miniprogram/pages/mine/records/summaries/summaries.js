@@ -1,4 +1,5 @@
 const { listSummaries, getSelectedIds, setSelectedIds } = require('../../../../utils/sessionSummaries')
+const bookingData = require('../../../../utils/consultationData')
 
 Page({
   data: { selectMode: false, summaries: [], selectedIds: [], selectedCount: 0 },
@@ -7,8 +8,10 @@ Page({
     this.setData({ selectMode: options.mode === 'select' })
   },
 
-  onShow() {
-    const summaries = listSummaries()
+  async onShow() {
+    let summaries
+    try { summaries = this.data.selectMode ? await bookingData.listSummaries() : listSummaries() }
+    catch (error) { wx.showToast({ title: error.message, icon: 'none' }); return }
     const available = new Set(summaries.map(item => item.id))
     const selectedIds = getSelectedIds().filter(id => available.has(id))
     const rows = summaries.map(item => ({ ...item, selected: selectedIds.includes(item.id), emotionText: (item.labels || []).join(' · ') }))
@@ -33,9 +36,13 @@ Page({
     this.showSummary(e.currentTarget.dataset.id)
   },
 
-  showSummary(id) {
-    const item = this.data.summaries.find(row => row.id === id)
+  async showSummary(id) {
+    let item = this.data.summaries.find(row => row.id === id)
     if (!item) return
+    if (this.data.selectMode) {
+      try { item = await bookingData.summaryDetail(id) }
+      catch (error) { wx.showToast({ title: error.message, icon: 'none' }); return }
+    }
     wx.showModal({ title: item.title, content: item.text, showCancel: false, confirmText: '关闭' })
   },
 

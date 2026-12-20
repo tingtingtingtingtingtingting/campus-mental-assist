@@ -17,10 +17,10 @@
           <view class="user-name">{{item.user.nickName}}</view>
           <view class="user-publish-time">🕒 {{item.displayDate}}</view>
         </view>
-        <view class="history-manage" catchtap="onTopicManage" data-topic-id="{{item._id}}">管理</view>
+        <view wx:if="{{item.status !== 'DELETED'}}" class="history-manage" catchtap="onTopicManage" data-topic-id="{{item._id}}">管理</view>
       </view>
       <view class="content">
-        <block wx:if="{{item.content != ''}} && {{item.images.length > 0}}">
+        <block wx:if="{{item.content != '' && item.images.length > 0}}">
           <text class="content-text">{{item.content}}</text>
           <scroll-view class="content-scroll" scroll-x="true">
             <block wx:for="{{item.images}}" wx:key="*this">

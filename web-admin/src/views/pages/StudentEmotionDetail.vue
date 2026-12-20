@@ -1,9 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { data, persist } from '../../data/store'
-import { session } from '../../data/auth'
-import { canReadRecord } from '../../data/permissions'
+import { apiRequest } from '../../data/auth'
+import { allPages } from '../../data/assessmentApi'
 import { businessDate, comparableAssessments, emotionSources } from '../../data/assessmentContract'
 import { dayKey } from '../../data/emotions'
 import {
@@ -33,13 +32,83 @@ const calendarMonth = ref(dayKey(0).slice(0, 7))
 const selectedSources = ref(Object.keys(emotionSources))
 const selectedVersion = ref('')
 const observation = ref('')
+const error = ref('')
+const allRecords = ref([])
+const dayRecords = ref([])
+const calendarResponse = ref([])
+const observations = ref([])
+let chartSequence = 0
+let daySequence = 0
+let calendarSequence = 0
+const path = '/staff/students/' + encodeURIComponent(props.student.id)
 
 const dates = computed(() => dateRange(period.value, from.value, to.value))
-const allRecords = computed(() =>
-  data.emotionRecords.filter(
-    (item) => item.studentId === props.student.id && item.visibility === 'STUDENT_AND_TEACHER',
-  ),
+watch(
+  dates,
+  async (range) => {
+    const sequence = ++chartSequence
+    if (!range.length) {
+      allRecords.value = []
+      return
+    }
+    try {
+      const rows = await allPages(path + '/emotion-records', { from: range[0], to: range.at(-1) })
+      if (sequence === chartSequence) allRecords.value = rows
+    } catch (exception) {
+      if (sequence === chartSequence) {
+        allRecords.value = []
+        error.value = exception.message
+      }
+    }
+  },
+  { immediate: true },
 )
+watch(
+  selectedDay,
+  async (day) => {
+    const sequence = ++daySequence
+    try {
+      const rows = await allPages(path + '/emotion-records', { from: day, to: day })
+      if (sequence === daySequence) dayRecords.value = rows
+    } catch (exception) {
+      if (sequence === daySequence) {
+        dayRecords.value = []
+        error.value = exception.message
+      }
+    }
+  },
+  { immediate: true },
+)
+watch(
+  [calendarMonth, selectedSources],
+  async () => {
+    const sequence = ++calendarSequence
+    const params = new URLSearchParams({ month: calendarMonth.value })
+    for (const source of selectedSources.value.length ? selectedSources.value : ['NONE'])
+      params.append('source', source)
+    try {
+      const result = await apiRequest(path + '/emotion-calendar?' + params)
+      if (sequence === calendarSequence) calendarResponse.value = result.days
+    } catch (exception) {
+      if (sequence === calendarSequence) {
+        calendarResponse.value = []
+        error.value = exception.message
+      }
+    }
+  },
+  { immediate: true },
+)
+async function loadObservations() {
+  try {
+    observations.value = (await allPages(path + '/observations')).map((item) => ({
+      ...item,
+      time: new Date(item.createdAt).toLocaleString('zh-CN'),
+    }))
+  } catch (exception) {
+    error.value = exception.message
+  }
+}
+loadObservations()
 const filtered = computed(() =>
   allRecords.value.filter((item) => selectedSources.value.includes(item.source)),
 )
@@ -48,13 +117,9 @@ const chartRecords = computed(() =>
   filtered.value.filter((item) => dates.value.includes(businessDate(item.recordedAt))),
 )
 const assessments = computed(() => {
-  const ids = new Set(
-    chartRecords.value
-      .filter((item) => item.source === 'ASSESSMENT')
-      .map((item) => item.sourceRecordId),
-  )
-  return data.assessments
-    .filter((item) => item.studentId === props.student.id && ids.has(item.id))
+  return chartRecords.value
+    .filter((item) => item.source === 'ASSESSMENT' && item.assessment)
+    .map((item) => item.assessment)
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
 })
 const versions = computed(() => [
@@ -78,9 +143,7 @@ const analysisSnapshot = computed(() =>
 const emotionalCount = computed(() =>
   analytics.value.distribution.reduce((sum, item) => sum + item.value, 0),
 )
-const canOpenArchive = computed(() =>
-  data.students.some((item) => item.id === props.student.id && canReadRecord('students', item)),
-)
+const canOpenArchive = computed(() => props.student.archiveAccessible)
 const kpis = computed(() => [
   {
     label: '记录总数',
@@ -120,8 +183,8 @@ const kpis = computed(() => [
   },
 ])
 const selectedRecords = computed(() =>
-  filtered.value
-    .filter((item) => businessDate(item.recordedAt) === selectedDay.value)
+  dayRecords.value
+    .filter((item) => selectedSources.value.includes(item.source))
     .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt)),
 )
 const calendar = computed(() => {
@@ -131,22 +194,19 @@ const calendar = computed(() => {
   return Array.from({ length: Math.ceil((padding + end) / 7) * 7 }, (_, index) => {
     const date = new Date(first.getTime() + (index - padding) * 86400000)
     const key = date.toISOString().slice(0, 10)
-    const records = filtered.value.filter((record) => businessDate(record.recordedAt) === key)
-    const labels = [...new Set(records.map((item) => item.label).filter(Boolean))]
+    const summary = calendarResponse.value.find((item) => item.date === key)
+    const labels = Object.keys(summary?.labelCounts || {})
     return {
       key,
       label: date.getUTCDate(),
       current: key.slice(0, 7) === calendarMonth.value,
-      count: records.length,
+      count: summary?.recordCount || 0,
       colors: labels.length
         ? labels.slice(0, 4).map(emotionColor)
-        : [...new Set(records.map((item) => sourceColors[item.source]))],
+        : Object.keys(summary?.sourceCounts || {}).map((source) => sourceColors[source]),
     }
   })
 })
-const observations = computed(
-  () => data.emotions.find((item) => item.id === props.student.id)?.observations || [],
-)
 watch(
   versions,
   (rows) => {
@@ -183,36 +243,27 @@ function toggleSource(source) {
     : [...selectedSources.value, source]
 }
 function assessmentFor(record) {
-  return record.source === 'ASSESSMENT'
-    ? data.assessments.find(
-        (item) => item.id === record.sourceRecordId && item.studentId === props.student.id,
-      )
-    : null
+  return record.assessment || null
 }
 function displayTime(time) {
   return new Date(new Date(time).getTime() + 8 * 3600000).toISOString().slice(11, 16)
 }
-function saveObservation() {
+async function saveObservation() {
   const text = observation.value.trim()
   if (!text) return
-  let profile = data.emotions.find((item) => item.id === props.student.id)
-  if (!profile) {
-    data.emotions.push({ ...props.student, observations: [] })
-    profile = data.emotions.find((item) => item.id === props.student.id)
+  try {
+    await apiRequest(path + '/observations', { method: 'POST', body: { text } })
+    observation.value = ''
+    await loadObservations()
+  } catch (exception) {
+    error.value = exception.message
   }
-  profile.observations ??= []
-  profile.observations.unshift({
-    text,
-    author: session.user?.name || '心理教师',
-    time: new Date().toLocaleString('zh-CN'),
-  })
-  persist()
-  observation.value = ''
 }
 </script>
 
 <template>
   <div class="emotion-detail">
+    <p v-if="error" class="form-error">{{ error }}</p>
     <button class="back-link" @click="router.push('/app/emotions')">← 返回学生列表</button>
     <header class="emotion-profile-banner">
       <div class="emotion-profile-info">
@@ -340,10 +391,7 @@ function saveObservation() {
         </div>
         <select v-if="versions.length" v-model="selectedVersion" aria-label="选择量表版本">
           <option v-for="item in versions" :key="item.scaleVersionId" :value="item.scaleVersionId">
-            {{ item.scaleTitle }} · V{{
-              data.scaleVersions.find((version) => version.id === item.scaleVersionId)
-                ?.versionNumber || 1
-            }}
+            {{ item.scaleTitle }} · {{ item.scaleVersionId }}
           </option>
         </select>
       </div>
@@ -489,6 +537,6 @@ function saveObservation() {
         <p>{{ item.text }}</p>
       </article>
     </section>
-    <EmotionAnalysisPanel :key="student.id" :snapshot="analysisSnapshot" />
+    <EmotionAnalysisPanel :key="student.id" :snapshot="analysisSnapshot" statistics-only />
   </div>
 </template>

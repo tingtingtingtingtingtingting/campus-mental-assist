@@ -1,5 +1,5 @@
 // pages/test/test-try/test-try.js
-const { getScaleVersion, publishedScales, saveAssessment } = require('../../../utils/psychologyData')
+const { getScaleDetail, saveAssessment } = require('../../../utils/psychologyData')
 
 Page({
   data: {
@@ -40,18 +40,18 @@ Page({
   },
 
   // 加载题目
-  loadQuestions: function(scaleId) {
-    const scale = publishedScales().find(item => item.id === scaleId)
-    const version = getScaleVersion(scaleId)
-    if (!scale || !version) {
+  loadQuestions: async function(scaleId) {
+    try {
+      const detail = await getScaleDetail(scaleId)
+      const scale = detail.scale
+      this.assessmentId = 'assessment_' + Date.now() + '_' + Math.random().toString(36).slice(2)
+      this.setData({ scaleTitle: scale.title, scaleVersionId: detail.scaleVersionId, questions: detail.questions, isLoading: false })
+      wx.setNavigationBarTitle({ title: scale.title })
+      this.initAnswers()
+    } catch (error) {
       this.setData({ isLoading: false, questions: [] })
-      wx.showModal({ title: '量表暂不可用', content: '请选择已发布的其他量表。', showCancel: false, success: () => wx.navigateBack() })
-      return
+      wx.showModal({ title: '量表暂不可用', content: error.message, showCancel: false, success: () => wx.navigateBack() })
     }
-    this.assessmentId = `assessment_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-    this.setData({ scaleTitle: scale.title, scaleVersionId: version.id, questions: version.questions, isLoading: false })
-    wx.setNavigationBarTitle({ title: scale.title })
-    this.initAnswers()
   },
 
   // 初始化答案数组
@@ -137,7 +137,7 @@ Page({
   },
 
   // 提交测评
-  submitTest: function() {
+  submitTest: async function() {
     if (this.data.isSubmitting) return
     if (!this.data.questions.length || this.data.answers.some(answer => answer.selectedIndex < 0)) {
       wx.showToast({ title: '请完成全部题目', icon: 'none' })
@@ -149,7 +149,7 @@ Page({
         questionId: answer.questionId,
         optionId: this.data.questions[index].options[answer.selectedIndex].id
       }))
-      const result = saveAssessment({
+      const result = await saveAssessment({
         id: this.assessmentId,
         scaleId: this.data.scaleId,
         scaleVersionId: this.data.scaleVersionId,

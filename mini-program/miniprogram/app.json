@@ -28,7 +28,8 @@
     "pages/mine/records/collect/collect",
     "pages/mine/records/history/history",
     "pages/mine/records/summaries/summaries",
-    "pages/consult/emergency/emergency"
+    "pages/consult/emergency/emergency",
+    "pages/mine/notifications/notifications"
   ],
   "window": {
     "backgroundColor": "#F6F6F6",

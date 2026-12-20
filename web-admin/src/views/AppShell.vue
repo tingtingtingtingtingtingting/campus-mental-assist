@@ -1,16 +1,17 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { teacherMenu, adminMenu } from '../data/navigation'
-import { data } from '../data/store'
-import { session, signOut } from '../data/auth'
-import { consultationSections, homePath, isAdmin, canReadRecord } from '../data/permissions'
+import { apiRequest, session, signOut } from '../data/auth'
+import { consultationSections, homePath, isAdmin } from '../data/permissions'
 import BaseIcon from '../components/BaseIcon.vue'
 import DashboardPage from './pages/DashboardPage.vue'
 import EmotionPage from './pages/EmotionPage.vue'
 import SchedulePage from './pages/SchedulePage.vue'
 import ArticlePage from './pages/ArticlePage.vue'
 import CollectionPage from './pages/CollectionPage.vue'
+import EmergencyPage from './pages/EmergencyPage.vue'
+import NotificationPage from './pages/NotificationPage.vue'
 import ConsultationPage from './pages/ConsultationPage.vue'
 import AdminSectionPage from './pages/AdminSectionPage.vue'
 import AgentPage from './pages/AgentPage.vue'
@@ -30,24 +31,40 @@ const activeKey = computed(() =>
 const activeMenu = computed(
   () => visibleMenu.value.find((item) => item.key === activeKey.value) || visibleMenu.value[0],
 )
-const emergencyCount = computed(
-  () =>
-    data.emergency.filter(
-      (item) => item.status === 'WAITING_ACK' && canReadRecord('emergency', item),
-    ).length,
-)
-const unreadCount = computed(
-  () =>
-    data.notifications.filter(
-      (item) => item.status === '未读' && canReadRecord('notifications', item),
-    ).length,
-)
+const emergencyCount = ref(0)
+const unreadCount = ref(0)
+let timer
+async function refreshBadges() {
+  if (isAdmin() || !session.user?.accessToken) return
+  try {
+    const [emergency, notices] = await Promise.all([
+      apiRequest('/staff/emergency-requests?status=WAITING_ACK&pageSize=1'),
+      apiRequest('/me/notifications/unread-count'),
+    ])
+    emergencyCount.value = emergency.total
+    unreadCount.value = notices.count
+  } catch {
+    /* Badge refresh is retried on navigation. */
+  }
+}
+onMounted(() => {
+  refreshBadges()
+  timer = setInterval(refreshBadges, 30000)
+  window.addEventListener('campus-notifications-updated', refreshBadges)
+})
+onUnmounted(() => {
+  clearInterval(timer)
+  window.removeEventListener('campus-notifications-updated', refreshBadges)
+})
+watch(() => route.fullPath, refreshBadges)
 const page = computed(() => {
   if (consultationSections.includes(section.value)) return ConsultationPage
   if (['feedback', 'accounts', 'teachers'].includes(section.value)) return AdminSectionPage
   return (
     {
       dashboard: DashboardPage,
+      emergency: EmergencyPage,
+      notifications: NotificationPage,
       emotions: EmotionPage,
       schedule: SchedulePage,
       articles: ArticlePage,

@@ -1,4 +1,4 @@
-const { listMoodReports, saveMoodReport } = require('../../../utils/psychologyData')
+const { listMoodReports, getMoodReport, saveMoodReport } = require('../../../utils/psychologyData')
 const { businessDate } = require('../../../utils/assessmentContract')
 const { MOOD_OPTIONS } = require('../../../utils/treeHoleOptions')
 
@@ -41,7 +41,8 @@ function normalizeRecord(row, index = 0) {
     sleepLabel: row.sleepLabel || '',
     note: row.note || '',
     createdAt,
-    localOnly: !!row.localOnly,
+    status: row.status,
+    version: row.version,
     timeText: formatTime(createdAt)
   }
 }
@@ -60,9 +61,10 @@ Page({
     records: [],
     latestRecord: null,
     todaySubmitted: false,
+    version: null,
     loading: true,
     isSubmitting: false,
-    sourceText: '本地记录'
+    sourceText: '已同步'
   },
 
   onLoad() {
@@ -96,20 +98,21 @@ Page({
     })
   },
 
-  loadReports() {
-    const records = listMoodReports().map(normalizeRecord)
+  async loadReports() {
     const today = businessDate(new Date())
-    const todayRecord = records.find(item => item.reportDate === today)
-    this.setData({
-      today,
-      records: records.slice(0, 10),
-      latestRecord: records[0] || null,
-      todaySubmitted: !!todayRecord,
-      loading: false,
-      sourceText: '本地记录'
-    })
-    if (todayRecord) this.fillForm(todayRecord)
-    else this.resetForm()
+    try {
+      const [list, current] = await Promise.all([listMoodReports(), getMoodReport(today)])
+      const records = list.map(normalizeRecord)
+      const todayRecord = current ? normalizeRecord(current) : null
+      this.setData({ today, records: records.slice(0, 10), latestRecord: records[0] || null,
+        todaySubmitted: todayRecord?.status === 'COMPLETE', version: todayRecord?.version || null,
+        loading: false, sourceText: '已同步' })
+      if (todayRecord) this.fillForm(todayRecord)
+      else this.resetForm()
+    } catch (error) {
+      this.setData({ loading: false })
+      wx.showToast({ title: error.message, icon: 'none' })
+    }
   },
 
   fillForm(record) {
@@ -132,7 +135,7 @@ Page({
     })
   },
 
-  submitReport() {
+  async submitReport() {
     if (this.data.isSubmitting) return
     if (!this.data.selectedMood) {
       wx.showToast({ title: '请选择今日情绪', icon: 'none' })
@@ -157,7 +160,8 @@ Page({
       stressLevel: this.data.selectedStressLevel,
       sleepStatus: this.data.selectedSleepStatus,
       sleepLabel: sleep.label || '',
-      note: this.data.note.trim()
+      note: this.data.note.trim(),
+      version: this.data.version
     }
 
     this.setData({ isSubmitting: true })
@@ -165,8 +169,8 @@ Page({
 
     try {
       const updated = this.data.todaySubmitted
-      saveMoodReport(payload)
-      this.loadReports()
+      await saveMoodReport(payload)
+      await this.loadReports()
       wx.showToast({ title: updated ? '已更新今日填报' : '填报成功', icon: 'success' })
     } catch (error) {
       wx.showToast({ title: error.message || '保存失败', icon: 'none' })

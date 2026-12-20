@@ -6,10 +6,8 @@
 
   <view class="content">
     <view class="user-info">
-      <button class="avatar-button" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
-        <image class="user-head" src="{{avatarUrl}}" mode="aspectFit"></image>
-      </button>
-      <input type="nickname" class="nickname-input" placeholder="请输入昵称" bind:blur="onNicknameBlur" bind:input="onNicknameInput" value="{{nickname}}"/>
+      <image class="user-head" src="{{avatarUrl}}" mode="aspectFit"></image>
+      <text>{{nickname || "同学"}}</text>
     </view>
 
     <view class="anonymous-card">

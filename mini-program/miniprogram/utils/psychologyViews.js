@@ -32,10 +32,9 @@ function versionOptions(records) {
   const unique = new Map()
   for (const record of records) {
     if (!record.scaleVersionId || unique.has(record.scaleVersionId)) continue
-    const version = catalog.scaleVersions.find((item) => item.id === record.scaleVersionId)
     unique.set(record.scaleVersionId, {
       id: record.scaleVersionId,
-      label: `${record.scaleTitle} · V${version?.versionNumber || 1}`
+      label: `${record.scaleTitle} · ${record.versionNumber ? 'V' + record.versionNumber : record.scaleVersionId}`
     })
   }
   return [...unique.values()]
@@ -59,11 +58,10 @@ function measurementTrend(records, selectedVersion) {
 
 function assessmentCard(item) {
   const scale = catalog.scales.find((row) => row.id === item.scaleId)
-  const version = catalog.scaleVersions.find((row) => row.id === item.scaleVersionId)
   return {
     ...item,
     timeText: businessDate(item.submittedAt),
-    versionText: version ? `V${version.versionNumber}` : '历史版本',
+    versionText: item.versionNumber ? `V${item.versionNumber}` : item.scaleVersionId || '历史版本',
     color: scale?.color || '#5B85D9',
     icon: scale?.icon || '📋'
   }

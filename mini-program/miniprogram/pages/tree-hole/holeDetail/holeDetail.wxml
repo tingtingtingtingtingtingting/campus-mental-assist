@@ -1,5 +1,5 @@
 <view class="detail-page">
-  <view class="container-content">
+  <view wx:if="{{topic}}" class="container-content">
     <view class="user-info">
       <image class="user-head" src="{{topic.user.isAnonymous ? '/images/icons/avatar.png' : (topic.user.avatarUrl || '/images/icons/avatar.png')}}" mode="aspectFill"></image>
       <view class="user-meta">
@@ -22,7 +22,8 @@
     </view>
   </view>
 
-  <view class="replay-content-panel">
+  <view wx:if="{{topic && topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="container-content"><button size="mini" bindtap="onLikeClick">{{topic.liked ? '取消点赞' : '点赞'}} {{topic.likeCount}}</button><button size="mini" bindtap="onBookmarkClick">{{topic.bookmarked ? '取消收藏' : '收藏'}}</button><button wx:if="{{!topic.isOwn}}" size="mini" bindtap="onReportTopic">举报</button></view>
+  <view wx:if="{{topic && topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="replay-content-panel">
     <view class="title">回复信箱</view>
     <block wx:if="{{replays.length > 0}}">
       <view wx:for="{{replays}}" wx:for-index="idx" wx:key="_id">
@@ -35,7 +36,7 @@
             </view>
           </view>
           <view class="replay-content">
-            <view class="replay-content-text">{{item.content}}</view>
+            <view class="replay-content-text">{{item.content}}</view><text wx:if="{{!item.isOwn}}" class="replay-delete" bindtap="onReportReply" data-id="{{item.id}}">举报</text>
             <view wx:if="{{item.canDelete}}" class="replay-action-row">
               <text class="replay-delete" bindtap="onDeleteReplay" data-id="{{item._id}}">删除评论</text>
             </view>
@@ -50,9 +51,9 @@
     </view>
   </view>
 
-  <view class="fill"></view>
+  <view wx:if="{{topic.status === 'HIDDEN' || topic.status === 'DELETED'}}" class="content-text">{{topic.status === 'HIDDEN' ? '已隐藏' : '已删除'}} {{topic.visibilityReason}}</view><view wx:if="{{!topic}}" class="content-text">内容暂不可查看</view><view class="fill"></view>
 
-  <view class="reply-bar {{InputBottom!=0?'cur':''}}" style="bottom:{{InputBottom}}px">
+  <view wx:if="{{topic && topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="reply-bar {{InputBottom!=0?'cur':''}}" style="bottom:{{InputBottom}}px">
     <input class="reply-input" id="reply-content" bindinput="bindKeyInput" bindfocus="InputFocus" bindblur="InputBlur" adjust-position="{{false}}" focus="false" maxlength="300" cursor-spacing="10" value="{{content}}" placeholder="写下你的回复吧"/>
     <button class="reply-btn" bindtap="saveReplay">回复</button>
   </view>

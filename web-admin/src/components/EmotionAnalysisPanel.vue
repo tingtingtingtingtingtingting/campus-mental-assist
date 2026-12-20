@@ -5,7 +5,7 @@ import { requestEmotionAnalysis, createStatisticsReport } from '../data/emotionA
 import BaseIcon from './BaseIcon.vue'
 import './EmotionAnalysisPanel.css'
 
-const props = defineProps({ snapshot: { type: Object, required: true } })
+const props = defineProps({ snapshot: { type: Object, required: true }, statisticsOnly: Boolean })
 const result = ref(null)
 const loading = ref(false)
 const error = ref('')
@@ -65,7 +65,9 @@ async function generate() {
   loading.value = true
   error.value = ''
   try {
-    const analysis = await requestEmotionAnalysis(snapshot, current.signal)
+    const analysis = props.statisticsOnly
+      ? { mode: 'statistics', report: createStatisticsReport(snapshot) }
+      : await requestEmotionAnalysis(snapshot, current.signal)
     if (controller !== current) return
     result.value = analysis
     generatedAt.value = new Date().toLocaleString('zh-CN')
@@ -103,7 +105,15 @@ function showStatistics() {
       >
         <span v-if="loading" class="emotion-analysis-spinner"></span
         ><BaseIcon v-else name="sparkles" :size="19" />
-        {{ loading ? '正在生成分析…' : result ? '重新生成' : '生成分析报告' }}
+        {{
+          loading
+            ? '正在生成分析…'
+            : result
+              ? '重新生成'
+              : statisticsOnly
+                ? '生成统计摘要'
+                : '生成分析报告'
+        }}
       </button>
     </header>
     <div class="emotion-analysis-scope">

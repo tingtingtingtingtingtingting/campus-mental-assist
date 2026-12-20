@@ -146,6 +146,11 @@ function search() {
   loadList()
 }
 
+function changePage(nextPage) {
+  page.value = nextPage
+  loadList()
+}
+
 function open(id) {
   router.push('/app/' + props.section + '/' + id)
 }
@@ -372,10 +377,7 @@ function importStudents(mode) {
         <button
           class="secondary"
           :disabled="page <= 1 || busy"
-          @click="
-            page--
-            loadList()
-          "
+          @click="changePage(page - 1)"
         >
           上一页
         </button>
@@ -383,10 +385,7 @@ function importStudents(mode) {
         <button
           class="secondary"
           :disabled="page * pageSize >= total || busy"
-          @click="
-            page++
-            loadList()
-          "
+          @click="changePage(page + 1)"
         >
           下一页
         </button>

@@ -41,7 +41,7 @@
     <view class="ai-badge-row">
       <view class="ai-badge">
         <text class="badge-icon">🤖</text>
-        <text class="badge-text">AI智能推荐</text>
+        <text class="badge-text">量表推荐</text>
       </view>
     </view>
     <view class="ai-main">

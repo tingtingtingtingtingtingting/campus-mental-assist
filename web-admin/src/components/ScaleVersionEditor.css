@@ -245,3 +245,14 @@
     flex-wrap: wrap;
   }
 }
+.scale-review-reference {
+  display: grid;
+  gap: 8px;
+  min-width: min(100%, 280px);
+  flex: 1;
+  font-size: 14px;
+  color: #435c6b;
+}
+.scale-review-reference textarea {
+  min-height: 70px;
+}

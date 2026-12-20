@@ -41,6 +41,16 @@ public class MediaRepository {
         return count != null && count > 0;
     }
 
+    public boolean linkedContent(String id, MediaPurpose purpose, boolean moderation) {
+        String sql = switch (purpose) {
+            case ARTICLE_IMAGE -> "SELECT COUNT(*) FROM article WHERE cover_media_id=? AND status='PUBLISHED'";
+            case TREE_IMAGE -> "SELECT COUNT(*) FROM tree_post_media m JOIN tree_post p ON p.id=m.post_id WHERE m.media_id=?"
+                    + (moderation ? "" : " AND p.status='VISIBLE'");
+            default -> null;
+        };
+        return sql != null && jdbc.queryForObject(sql, Long.class, id) > 0;
+    }
+
     public boolean referenced(String id) {
         Long count = jdbc.queryForObject("""
                 SELECT (SELECT COUNT(*) FROM student WHERE avatar_media_id=?)

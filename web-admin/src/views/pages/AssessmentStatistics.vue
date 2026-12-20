@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { data } from '../../data/store'
+import { computed, ref, watch } from 'vue'
+import { assessmentCatalog as data } from '../../data/assessmentApi'
+import { apiRequest } from '../../data/auth'
 import { dayKey } from '../../data/emotions'
-import { assessmentStatistics, minimumStatisticGroup } from '../../data/assessmentAdmin'
+import { minimumStatisticGroup } from '../../data/assessmentAdmin'
 import InsightChart from '../../components/InsightChart.vue'
 import './AssessmentStatistics.css'
 
@@ -13,12 +14,43 @@ const selectedGroup = ref('')
 const valid = computed(
   () => from.value && to.value && from.value <= to.value && to.value <= dayKey(0),
 )
-const stats = computed(() =>
-  assessmentStatistics(valid.value ? data.assessments : [], data.scaleVersions, {
-    from: from.value,
-    to: to.value,
-    scaleId: scaleId.value,
-  }),
+const stats = ref({ people: null, count: null, groups: [] })
+const error = ref('')
+let sequence = 0
+watch(
+  [from, to, scaleId],
+  async () => {
+    const current = ++sequence
+    if (!valid.value) return
+    error.value = ''
+    const params = new URLSearchParams({ from: from.value, to: to.value })
+    if (scaleId.value !== 'ALL') params.set('scaleId', scaleId.value)
+    try {
+      const result = await apiRequest('/admin/assessment-statistics?' + params)
+      if (current !== sequence) return
+      stats.value = {
+        people: result.participantCount,
+        count: result.assessmentCount,
+        groups: result.groups.map((item) => ({
+          key: item.scaleVersionId,
+          title: item.scaleTitle,
+          version:
+            'V' +
+            (data.scaleVersions.find((version) => version.id === item.scaleVersionId)
+              ?.versionNumber || ''),
+          people: item.participantCount,
+          count: item.assessmentCount,
+          distribution: Object.entries(item.resultCounts || {}).map(([name, value]) => ({
+            name,
+            value,
+          })),
+        })),
+      }
+    } catch (exception) {
+      if (current === sequence) error.value = exception.message
+    }
+  },
+  { immediate: true },
 )
 const display = computed(() => stats.value.groups.filter((item) => item.count !== null))
 const group = computed(
@@ -67,6 +99,7 @@ const pie = computed(() => ({
 
 <template>
   <div class="assessment-statistics">
+    <p v-if="error" class="assessment-admin-error">{{ error }}</p>
     <section class="assessment-admin-toolbar">
       <span>统计范围</span
       ><input v-model="from" type="date" :max="to" aria-label="统计开始日期" /><span>至</span
@@ -135,7 +168,7 @@ const pie = computed(() => ({
     </div>
     <section class="assessment-admin-panel">
       <h2>量表统计明细</h2>
-      <p>本地汇总分组至少包含 {{ minimumStatisticGroup }} 位不同学生；较小分组以 — 表示。</p>
+      <p>汇总分组至少包含 {{ minimumStatisticGroup }} 位不同学生；较小分组以 — 表示。</p>
       <div class="table-scroll">
         <table>
           <thead>

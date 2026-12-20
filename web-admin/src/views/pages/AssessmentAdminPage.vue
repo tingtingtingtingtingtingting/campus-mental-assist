@@ -1,14 +1,14 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { data } from '../../data/store'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
+  assessmentCatalog as data,
+  loadCatalog,
+  loadScaleLogs,
   createVersionDraft,
   saveScale,
-  scaleCategories,
-  scaleStatusLabels,
-  scaleVersionLabels,
   setScaleAvailability,
-} from '../../data/assessmentAdmin'
+} from '../../data/assessmentApi'
+import { scaleCategories, scaleStatusLabels, scaleVersionLabels } from '../../data/assessmentAdmin'
 import BaseIcon from '../../components/BaseIcon.vue'
 import ScaleVersionEditor from '../../components/ScaleVersionEditor.vue'
 import AssessmentStatistics from './AssessmentStatistics.vue'
@@ -24,6 +24,21 @@ const form = ref(null)
 const formId = ref(null)
 const error = ref('')
 const notice = ref('')
+const busy = ref(false)
+
+onMounted(async () => {
+  try {
+    await loadCatalog()
+    selectedScaleId.value = data.scales[0]?.id || ''
+  } catch (exception) {
+    error.value = exception.message
+  }
+})
+watch(selectedScaleId, (id) =>
+  loadScaleLogs(id).catch((exception) => {
+    error.value = exception.message
+  }),
+)
 
 const rows = computed(() =>
   data.scales.filter(
@@ -82,15 +97,19 @@ function openForm(scale = null) {
   }
   error.value = ''
 }
-function submitForm() {
+async function submitForm() {
+  if (busy.value) return
+  busy.value = true
   error.value = ''
   try {
-    const scale = saveScale(form.value, formId.value)
+    const scale = await saveScale(form.value, formId.value)
     selectedScaleId.value = scale.id
     form.value = null
     notice.value = '量表资料已保存'
   } catch (err) {
     error.value = err.message
+  } finally {
+    busy.value = false
   }
 }
 function openVersion(scale) {
@@ -104,20 +123,22 @@ function switchTab(key) {
   error.value = ''
   notice.value = ''
 }
-function newVersion() {
+async function newVersion() {
   error.value = ''
   try {
-    selectedVersionId.value = createVersionDraft(selectedScaleId.value).id
+    selectedVersionId.value = (await createVersionDraft(selectedScaleId.value)).id
     notice.value = '已打开版本草稿'
   } catch (err) {
     error.value = err.message
   }
 }
-function availability(scale) {
+async function availability(scale) {
   error.value = ''
   try {
     const active = scale.status === 'OFFLINE'
-    setScaleAvailability(scale.id, active)
+    const reason = active ? null : window.prompt('请输入量表下架原因')
+    if (!active && !reason?.trim()) return
+    await setScaleAvailability(scale.id, active, reason)
     notice.value = active ? '量表已上架' : '量表已下架'
   } catch (err) {
     error.value = err.message

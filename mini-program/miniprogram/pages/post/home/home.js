@@ -1,5 +1,5 @@
 // pages/post/post.js
-const db = require('../../../utils/localData')
+const content = require('../../../utils/content')
 const app = getApp()
 const userProfile = require('../../../utils/userProfile')
 
@@ -9,7 +9,7 @@ const PRIVACY_MODAL = {
   title: '隐私与用户协议摘要',
   content:
     '「心晴校园」用于校园心理健康科普、自助测评、匿名倾诉与 AI 情绪疏导等非医疗场景。\n\n' +
-    '当前记录仅保存在本机；接入服务端后会在使用前说明数据处理方式。AI 与测评结果不构成医学诊断。\n\n' +
+    '账号和内容管理数据由学校系统保存；匿名发帖时其他学生无法查看身份。AI 与测评结果不构成医学诊断。\n\n' +
     '遇危机时请优先联系身边人、校心理中心或急救电话（110/120）。\n\n' +
     '点击「同意并继续」表示您已阅读并理解上述说明。',
   confirmText: '同意并继续',
@@ -39,12 +39,6 @@ Page({
     // 最近文章
     articleList: [],
     
-    // 紧急求助（心理援助热线，非医疗急救）
-    emergencyContact: {
-      phone: '01082951332',
-      line2: '北京心理危机研究与干预热线（非急救）',
-      available: true
-    },
     
     postElements: [{
       title: '心理百科',
@@ -126,6 +120,10 @@ Page({
    * 查看今日推荐详情
    */
   viewTodayRecommend() {
+    if (this.data.todayRecommend.id) {
+      wx.navigateTo({ url: '/pages/post/postKnowledgeDetail/postKnowledgeDetail?id=' + this.data.todayRecommend.id })
+      return
+    }
     wx.showModal({
       title: this.data.todayRecommend.title,
       content: this.data.todayRecommend.content,
@@ -137,54 +135,24 @@ Page({
   /**
    * 获取最近的心理文章
    */
-  getRecentArticles: function() {
-    const that = this
-    const _ = db.command
-    db.collection('post_article')
-      .where(
-        _.or([{ audit_status: 'published' }, { audit_status: _.exists(false) }])
-      )
-      .limit(40)
-      .get({
-        success: function(res) {
-          const rows = (res.data || []).slice().sort((a, b) => {
-            const ta = String(a.create_time || '')
-            const tb = String(b.create_time || '')
-            return tb.localeCompare(ta)
-          }).slice(0, 4)
-          let articleList = rows.map(item => ({
-            id: item._id,
-            title: item.title,
-            description: item.description,
-            imageUrl: item.img,
-            createTime: item.create_time,
-            authorName: item.author_name,
-            tag: item.tag,
-            url: `/pages/post/postArticleDetail/postArticleDetail?id=${item._id}`
-          }))
-          try {
-            const viewed = wx.getStorageSync('tag_view_count') || {}
-            articleList = articleList.slice().sort((a, b) => {
-              return (viewed[b.tag] || 0) - (viewed[a.tag] || 0)
-            })
-          } catch (e) {}
-          that.setData({ articleList })
-        },
-        fail: function(err) {
-          console.error('获取文章列表失败:', err);
-          wx.showToast({
-            title: '获取文章失败',
-            icon: 'none'
-          });
-        }
-      });
+  async getRecentArticles() {
+    try {
+      const [recent, featured] = await Promise.all([
+        content.query('/articles', { type: 'ARTICLE', pageSize: 4 }),
+        content.query('/articles/featured', { limit: 1 })
+      ])
+      const items = await Promise.all(recent.items.map(content.article))
+      const today = featured.items[0]
+      this.setData({ articleList: items.map(item => ({ ...item, imageUrl: item.coverImage, url: '/pages/post/postKnowledgeDetail/postKnowledgeDetail?id=' + item.id })),
+        todayRecommend: today ? { id: today.id, title: today.title, content: today.summary, type: 'article' } : { title: '心晴驿站 · 今日小贴士', content: '给自己留一些休息时间。', type: 'tip' } })
+    } catch (error) { content.showError(error) }
   },
 
   /**
    * 生命周期函数--监听页面加载
    */
   onLoad: function(options) {
-    this.getRecentArticles()
+
   },
 
   maybeShowPrivacyNotice: function () {
@@ -219,6 +187,7 @@ Page({
    */
   onShow: function () {
     this.maybeShowPrivacyNotice()
+    this.getRecentArticles()
   },
 
   /**

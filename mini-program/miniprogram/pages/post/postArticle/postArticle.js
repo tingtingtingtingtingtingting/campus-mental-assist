@@ -1,154 +1,27 @@
-// miniprogram/pages/post/post_article/post-article.js
-const db = require('../../../utils/localData')
-const _ = db.command
+const content = require('../../../utils/content')
+
 Page({
-  filterTag: '',
-
-  /**
-   * 页面的初始数据
-   */
-  data: {
-    filterTitle: '',
-    tag: {
-      tagTitle: '',
-      tagColor: ''
-    },
-    article: {
-      id: '',
-      title: '',
-      img: '',
-      description: '',
-      tag: '',
-      authorID: '',
-      authorName: ''
-    },
-    articleList: []
+  data: { filterTitle: '', articleList: [], page: 0, loading: false, hasMore: true },
+  onLoad(options) {
+    this.filterTag = options.tag ? decodeURIComponent(options.tag) : ''
+    this.setData({ filterTitle: this.filterTag })
+    this.load(true)
   },
-
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad: function (options) {
-    const t = options.tag ? decodeURIComponent(options.tag) : ''
-    this.filterTag = t
-    if (t) {
-      wx.setNavigationBarTitle({ title: '专题 · ' + t })
-      this.setData({ filterTitle: t })
-    }
+  async load(refresh) {
+    if (this.data.loading) return
+    const page = refresh ? 1 : this.data.page + 1
+    this.setData({ loading: true })
+    try {
+      const result = await content.query('/articles', { type: 'ARTICLE', category: this.filterTag, page, pageSize: 20 })
+      const items = await Promise.all(result.items.map(content.article))
+      this.setData({ articleList: refresh ? items : [...this.data.articleList, ...items], page, hasMore: page * 20 < result.total })
+    } catch (error) { content.showError(error) }
+    finally { this.setData({ loading: false }); wx.stopPullDownRefresh() }
   },
-
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady: function () {
-    const that = this
-    that.setData({ articleList: [] })
-    db.collection('post_article')
-      .where(_.or([{ audit_status: 'published' }, { audit_status: _.exists(false) }]))
-      .get({
-        success: function (res) {
-          let list = res.data || []
-          if (that.filterTag) {
-            list = list.filter(function (item) {
-              return item.tag === that.filterTag
-            })
-          }
-          let articleList = list.map(function (item) {
-            return {
-              id: item._id,
-              title: item.title,
-              img: item.img,
-              description: item.description,
-              tag: item.tag,
-              authorID: item.author_id,
-              authorName: item.author_name
-            }
-          })
-          try {
-            const viewed = wx.getStorageSync('tag_view_count') || {}
-            articleList = articleList.slice().sort(function (a, b) {
-              const ta = viewed[a.tag] || 0
-              const tb = viewed[b.tag] || 0
-              return tb - ta
-            })
-          } catch (e) {}
-          that.setData({ articleList })
-        }
-      })
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow: function() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide: function() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload: function() {
-
-  },
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh: function() {
-
-  },
-
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom: function() {
-
-  },
-
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage: function() {
-
-  },
-
-  GetArticle() {
-    var that = this
-    db.collection('post_article').get({
-      success: function(res) {
-        var item = res.data[0];
-        console.log(item.title);
-        // that.data.articleList.push(list[0]);
-        that.setData({
-          article: {
-            title: item.title,
-            img: item.img,
-            description: item.description,
-            tags: [],
-            authorID: item.author_id,
-            authorName: item.author_name
-          }
-        })
-
-        // list.map(function(item, index)  {     // 遍历bai数du组zhidao
-        //   var article = {
-        //     title: item.title,
-        //     img: item.img,
-        //     description: item.description,
-        //     tags: [],
-        //     authorID: item.author_id,
-        //     authorName: item.author_name
-        //   }
-        //   that.data.articleList.push(article);
-        // });
-      }
-    })
+  onPullDownRefresh() { this.load(true) },
+  onReachBottom() { if (this.data.hasMore) this.load(false) },
+  onItemClick(event) {
+    const id = event.currentTarget.dataset.id || event.currentTarget.dataset.articleid
+    wx.navigateTo({ url: '/pages/post/postKnowledgeDetail/postKnowledgeDetail?id=' + id })
   }
 })

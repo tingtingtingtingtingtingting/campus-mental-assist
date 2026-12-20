@@ -38,7 +38,7 @@
         <view class="consultant-tags" wx:if="{{item.tags && item.tags.length > 0}}">
           <text class="consultant-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
         </view>
-        <view class="consultant-rating">⭐ {{item.rating}}</view>
+        <view class="consultant-rating">{{item.rating === '暂无评价' ? item.rating : '⭐ ' + item.rating}}</view>
       </view>
     </view>
   </scroll-view>
@@ -124,6 +124,8 @@
         />
       </view>
 
+      <view class="form-item"><view class="form-label">咨询期望（选填）</view><textarea class="form-textarea" value="{{expectation}}" bindinput="onExpectation" placeholder="希望通过咨询获得什么帮助" maxlength="500" /></view>
+      <view class="form-item"><view class="form-label">补充说明（选填）</view><textarea class="form-textarea" value="{{notes}}" bindinput="onNotes" placeholder="需要老师提前了解的情况" maxlength="500" /></view>
       <view class="summary-share">
         <view class="share-title">选择对话小结 <text>可多选</text></view>
         <view class="share-hint">只有你选中的小结会随预约附上，原始聊天记录不会一同分享。</view>

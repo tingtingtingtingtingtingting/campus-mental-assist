@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { data } from '../../data/store'
 import BaseIcon from '../../components/BaseIcon.vue'
-import CollectionPage from './CollectionPage.vue'
+import FeedbackManagement from './FeedbackManagement.vue'
+import EmergencySettingsPanel from '../../components/EmergencySettingsPanel.vue'
 import PeopleManagementPage from './PeopleManagementPage.vue'
 import './AdminSectionPage.css'
 
@@ -33,33 +33,11 @@ const config = {
   },
 }
 const current = computed(() => config[props.section] || config.feedback)
-const records = computed(() => data[props.section] || [])
-const stats = computed(() => {
-  if (props.section === 'feedback')
-    return [
-      { label: '全部反馈', value: records.value.length, tone: 'blue' },
-      {
-        label: '待处理',
-        value: records.value.filter((item) => item.status === '待处理').length,
-        tone: 'orange',
-      },
-      {
-        label: '处理中',
-        value: records.value.filter((item) => item.status === '处理中').length,
-        tone: 'teal',
-      },
-      {
-        label: '已处理',
-        value: records.value.filter((item) => item.status === '已处理').length,
-        tone: 'violet',
-      },
-    ]
-  return []
-})
 </script>
 
 <template>
-  <div class="admin-page">
+  <FeedbackManagement v-if="section === 'feedback'" :id="id" />
+  <div v-else class="admin-page">
     <header class="admin-hero">
       <div class="admin-hero-copy">
         <span class="admin-eyebrow">{{ current.eyebrow }}</span>
@@ -75,12 +53,7 @@ const stats = computed(() => {
       </div>
       <div class="admin-hero-art"><BaseIcon :name="current.icon" :size="76" /></div>
     </header>
-    <div v-if="section === 'feedback'" class="admin-stats">
-      <div v-for="item in stats" :key="item.label" :class="['admin-stat', item.tone]">
-        <span>{{ item.label }}</span><strong>{{ item.value }}</strong>
-      </div>
-    </div>
-    <PeopleManagementPage v-if="section !== 'feedback'" :section="section" :id="id" />
-    <CollectionPage v-else :section="section" :id="id" embedded />
+    <PeopleManagementPage :section="section" :id="id" />
+    <EmergencySettingsPanel v-if="section === 'teachers' && !id" />
   </div>
 </template>

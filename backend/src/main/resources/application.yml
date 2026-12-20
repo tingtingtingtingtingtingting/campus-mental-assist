@@ -48,6 +48,11 @@ mybatis-plus:
     banner: false
 
 campus:
+  consultation:
+    confirm-hours: 24
+    reschedule-hours: 24
+    student-cancel-minutes: 0
+    expiry-check-ms: 60000
   auth:
     jwt-secret: ${JWT_SECRET:}
     issuer: campus-mental-assist

@@ -1,79 +1,101 @@
-// miniprogram/pages/mine/advance/advance.js
-const db = require('../../../utils/localData')
-
+const support = require("../../../utils/supportApi");
 Page({
   data: {
-    title: '',
-    content: '',
-    user: {}
+    title: "",
+    content: "",
+    type: "",
+    phone: "",
+    records: [],
+    detail: null,
+    submitting: false,
+    page: 0,
+    hasMore: true,
   },
-
-  getTextAreaContent: function (event) {
-    this.setData({ content: event.detail.value })
+  onLoad(options) {
+    this.detailId = options.id || "";
   },
-
-  onTitleInput: function (e) {
-    this.setData({ title: e.detail.value })
+  onShow() {
+    this.load(true);
   },
-
-  formSubmit: function (e) {
-    const v = e.detail.value || {}
-    const title = (v['input-title'] || this.data.title || '').trim()
-    const content = (v['input-content'] || this.data.content || '').trim()
-    this.setData({ title, content })
-    if (!title && !content) {
-      wx.showToast({
-        title: '请填写标题或详细描述',
-        icon: 'none'
-      })
-      return
+  onPullDownRefresh() {
+    this.load(true);
+  },
+  onReachBottom() {
+    if (this.data.hasMore) this.load(false);
+  },
+  onTitleInput(event) {
+    this.setData({ title: event.detail.value });
+  },
+  getTextAreaContent(event) {
+    this.setData({ content: event.detail.value });
+  },
+  onType(event) {
+    this.setData({ type: event.detail.value });
+  },
+  onPhone(event) {
+    this.setData({ phone: event.detail.value });
+  },
+  async load(reset) {
+    if (this.loading) return;
+    this.loading = true;
+    const page = reset ? 1 : this.data.page + 1;
+    try {
+      const result = await support.feedback(page);
+      this.setData({
+        records: reset ? result.items : [...this.data.records, ...result.items],
+        page,
+        hasMore: page * 20 < result.total,
+      });
+      if (this.detailId)
+        this.setData({ detail: await support.feedbackDetail(this.detailId) });
+    } catch (error) {
+      wx.showToast({ title: error.message, icon: "none" });
+    } finally {
+      this.loading = false;
+      wx.stopPullDownRefresh();
     }
-    this.saveDataToServer()
   },
-
-  saveDataToServer: function () {
-    const that = this
-    wx.showLoading({ title: '提交中', mask: true })
-    db.invoke({
-      name: 'currentUser',
-      success(openRes) {
-        const r = openRes.result || {}
-        const openid = r.openid || r.openId || ''
-        db.collection('user_feedback')
-          .add({
-            data: {
-              title: that.data.title,
-              content: that.data.content,
-              openid,
-              createdAt: db.serverDate()
-            },
-            success() {
-              that.showTipAndSwitchTab()
-            },
-            fail(err) {
-              console.error(err)
-              wx.showToast({ title: '保存失败，请稍后重试', icon: 'none', duration: 3000 })
-            },
-            complete() {
-              wx.hideLoading()
-            }
-          })
-      },
-      fail() {
-        wx.hideLoading()
-        wx.showToast({ title: '身份校验失败', icon: 'none' })
+  async openDetail(event) {
+    this.detailId = event.currentTarget.dataset.id;
+    try {
+      this.setData({ detail: await support.feedbackDetail(this.detailId) });
+    } catch (error) {
+      wx.showToast({ title: error.message, icon: "none" });
+    }
+  },
+  closeDetail() {
+    this.detailId = "";
+    this.setData({ detail: null });
+  },
+  async formSubmit() {
+    if (this.data.submitting) return;
+    const input = {
+      title: this.data.title.trim(),
+      content: this.data.content.trim(),
+      type: this.data.type.trim() || null,
+      contactPhone: this.data.phone.trim() || null,
+    };
+    if (!input.title && !input.content) {
+      wx.showToast({ title: "请填写标题或详细描述", icon: "none" });
+      return;
+    }
+    this.setData({ submitting: true });
+    try {
+      const fingerprint = JSON.stringify(input);
+      if (this.fingerprint !== fingerprint) {
+        this.fingerprint = fingerprint;
+        this.requestKey = support.key("feedback");
       }
-    })
+      const detail = await support.submitFeedback(input, this.requestKey);
+      this.fingerprint = null;
+      this.detailId = detail.id;
+      this.setData({ title: "", content: "", type: "", phone: "", detail });
+      wx.showToast({ title: "反馈已提交", icon: "success" });
+      await this.load(true);
+    } catch (error) {
+      wx.showToast({ title: error.message, icon: "none" });
+    } finally {
+      this.setData({ submitting: false });
+    }
   },
-
-  showTipAndSwitchTab: function () {
-    wx.showToast({
-      title: '感谢反馈，我们已收到',
-      icon: 'success'
-    })
-    setTimeout(() => {
-      wx.navigateBack({ delta: 1 })
-    }, 1200)
-  },
-
-})
+});

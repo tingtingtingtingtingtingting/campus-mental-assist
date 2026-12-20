@@ -55,6 +55,7 @@
     <view class="group-title"><text class="section-mark"></text>账号与设置</view>
     <view class="menu-row" bindtap="goToProfile"><view class="menu-icon icon-mint">○</view><view class="menu-text">修改个人信息</view><text class="menu-arrow">›</text></view>
     <navigator class="menu-row" url="/pages/mine/active-stats/active-stats"><view class="menu-icon icon-peach">◷</view><view class="menu-text">主动填报概览</view><text class="menu-arrow">›</text></navigator>
+    <navigator class="menu-row" url="/pages/mine/notifications/notifications"><view class="menu-icon icon-blue">✉</view><view class="menu-text">消息通知</view><text wx:if="{{unreadNotifications}}" class="menu-arrow">{{unreadNotifications}} 条未读</text><text wx:else class="menu-arrow">›</text></navigator>
     <navigator class="menu-row" url="/pages/mine/advance/advance"><view class="menu-icon icon-blue">✉</view><view class="menu-text">问题反馈</view><text class="menu-arrow">›</text></navigator>
     <navigator class="menu-row last-row" url="/pages/mine/about/about"><view class="menu-icon icon-lilac">?</view><view class="menu-text">关于我们</view><text class="menu-arrow">›</text></navigator>
   </view>

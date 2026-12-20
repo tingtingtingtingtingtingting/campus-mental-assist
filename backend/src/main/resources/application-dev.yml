@@ -1,3 +1,9 @@
+spring:
+  datasource:
+    hikari:
+      connection-timeout: 30000
+      initialization-fail-timeout: 30000
+
 campus:
   auth:
     dev-accounts-enabled: true

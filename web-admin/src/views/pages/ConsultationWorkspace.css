@@ -1,0 +1,180 @@
+.consult-workspace {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.consult-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 26px 30px;
+  border: 1px solid #d9e8e7;
+  border-radius: 17px;
+  background: linear-gradient(120deg, #e1f4ee, #f0f8fa 60%, #f8f1e0);
+  color: #244e53;
+}
+.consult-banner h2 {
+  font-size: 27px;
+  margin: 7px 0;
+}
+.consult-banner p {
+  font-size: 15px;
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+.consult-banner small {
+  color: #527b80;
+}
+.consult-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 20px;
+  padding: 6px 11px;
+  background: #eef1f5;
+  color: #526478;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.consult-badge[data-state='PENDING'],
+.consult-badge[data-state='RESCHEDULE_PROPOSED'] {
+  color: #a46a1e;
+  background: #fff0d8;
+}
+.consult-badge[data-state='CONFIRMED'],
+.consult-badge[data-state='OPEN'] {
+  color: #176f89;
+  background: #e1f3f8;
+}
+.consult-badge[data-state='COMPLETED'] {
+  color: #237963;
+  background: #def4e9;
+}
+.consult-badge[data-state='CANCELLED'],
+.consult-badge[data-state='DECLINED'],
+.consult-badge[data-state='NO_SHOW'] {
+  color: #a05457;
+  background: #fbe9e9;
+}
+.consult-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 18px;
+}
+.consult-fields {
+  display: grid;
+  grid-template-columns: minmax(90px, 130px) 1fr;
+  gap: 14px 18px;
+  font-size: 15px;
+}
+.consult-fields dt {
+  color: #7b8a91;
+}
+.consult-fields dd {
+  margin: 0;
+  color: #2c4950;
+  overflow-wrap: anywhere;
+}
+.consult-block {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e5edee;
+}
+.consult-block p,
+.consult-copy {
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #526777;
+  overflow-wrap: anywhere;
+}
+.consult-record {
+  display: block;
+  padding: 15px 0;
+  border-bottom: 1px solid #e6edef;
+}
+.consult-record strong {
+  color: #345761;
+  font-size: 16px;
+}
+.consult-record small {
+  display: block;
+  margin-top: 5px;
+  color: #85969e;
+}
+.consult-record p {
+  margin: 6px 0 0;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #607682;
+}
+.consult-record-link:hover {
+  background: #f5faf9;
+}
+.consult-action-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 14px 0;
+}
+.consult-form {
+  margin-top: 18px;
+}
+.consult-check {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+}
+.consult-check input {
+  width: auto;
+}
+.consult-notice {
+  margin: 0;
+  color: #237963;
+  background: #e6f7ed;
+  border-radius: 9px;
+  padding: 12px 15px;
+}
+.consult-archive-link {
+  display: inline-block;
+  margin-top: 16px;
+}
+.consult-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.consult-summary-grid .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.consult-summary-grid strong {
+  font-size: 29px;
+  color: #218c85;
+}
+.consult-summary-grid span {
+  font-size: 14px;
+  color: #607682;
+}
+.consult-stars {
+  color: #d4a339 !important;
+  font-size: 21px !important;
+  letter-spacing: 3px;
+}
+@media (max-width: 760px) {
+  .consult-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .consult-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .consult-fields {
+    grid-template-columns: 95px 1fr;
+  }
+}

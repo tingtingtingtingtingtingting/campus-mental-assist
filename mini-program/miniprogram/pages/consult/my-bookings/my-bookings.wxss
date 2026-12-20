@@ -245,3 +245,25 @@
 
 .status-RESCHEDULE_PROPOSED { background: #fff2d8; color: #a16207; }
 .status-DECLINED, .status-NO_SHOW { background: #f1f5f9; color: #64748b; }
+
+.booking-detail-block {
+  margin: 22rpx 0 0;
+  border-top: 1rpx solid #e4eae9;
+  padding-top: 20rpx;
+  font-size: 28rpx;
+  color: #526d72;
+  line-height: 1.8;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+.booking-detail-record {
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #e4eae9;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.booking-detail-record button { align-self: flex-start; }

@@ -1,19 +1,44 @@
-﻿<script setup>
+<script setup>
 import './DashboardPage.css'
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { data } from '../../data/store'
-import { canReadRecord } from '../../data/permissions'
-import { session, canAccessStudent } from '../../data/auth'
+import { session } from '../../data/auth'
 import BaseIcon from '../../components/BaseIcon.vue'
 import { isAdmin } from '../../data/permissions'
-import { dateKey, statusLabel, timeRange } from '../../data/business'
+import { dateKey, statusLabel } from '../../data/business'
+import { all, displaySlot, schoolDateTime } from '../../data/consultationApi'
+import { apiRequest } from '../../data/auth'
+import { timeText } from '../../data/supportApi'
 const router = useRouter()
-const visibleSlots = computed(() =>
-  isAdmin()
-    ? data.schedule
-    : data.schedule.filter((item) => item.teacherId === session.user?.teacherId),
-)
+const visibleSlots = ref([])
+const pendingBookings = ref(0)
+const todayFollowups = ref(0)
+const recentEmotions = ref(0)
+const withoutEmotions = ref(0)
+const emergencyCount = ref(0)
+const emergencyRows = ref([])
+const loadError = ref('')
+onMounted(async () => {
+  if (isAdmin()) return
+  try {
+    const today = dateKey()
+    const [slots, dashboard, overview, emergencies] = await Promise.all([
+      all('/staff/slots', { from: today, to: dateKey(7) }),
+      apiRequest('/staff/dashboard?from=' + today + '&to=' + today),
+      apiRequest('/staff/student-emotion-overview'),
+      apiRequest('/staff/emergency-requests?pageSize=20'),
+    ])
+    visibleSlots.value = slots
+    pendingBookings.value = dashboard.counts.pendingBookings
+    todayFollowups.value = dashboard.counts.dueFollowups
+    recentEmotions.value = overview.withRecentRecords
+    withoutEmotions.value = overview.withoutRecentRecords
+    emergencyCount.value = dashboard.counts.waitingEmergency + dashboard.counts.ownEmergency
+    emergencyRows.value = emergencies.items.filter((item) => item.status !== 'CLOSED')
+  } catch (error) {
+    loadError.value = error.message
+  }
+})
 const greeting = computed(() => {
   const hour = new Date().getHours()
   return hour < 11 ? '早上好' : hour < 18 ? '下午好' : '晚上好'
@@ -21,8 +46,7 @@ const greeting = computed(() => {
 const cards = computed(() => [
   {
     label: '待确认预约',
-    value: data.bookings.filter((x) => canReadRecord('bookings', x) && x.status === 'PENDING')
-      .length,
+    value: pendingBookings.value,
     to: 'bookings',
     filter: 'PENDING',
     icon: 'calendar',
@@ -30,8 +54,7 @@ const cards = computed(() => [
   },
   {
     label: '紧急求助',
-    value: data.emergency.filter((x) => canReadRecord('emergency', x) && x.status === 'WAITING_ACK')
-      .length,
+    value: emergencyCount.value,
     to: 'emergency',
     filter: 'WAITING_ACK',
     icon: 'heart',
@@ -39,12 +62,7 @@ const cards = computed(() => [
   },
   {
     label: '今日随访',
-    value: data.followups.filter(
-      (x) =>
-        canReadRecord('followups', x) &&
-        x.scheduledAt?.startsWith(dateKey()) &&
-        x.status === 'PENDING',
-    ).length,
+    value: todayFollowups.value,
     to: 'followups',
     filter: 'PENDING',
     icon: 'activity',
@@ -52,7 +70,7 @@ const cards = computed(() => [
   },
   {
     label: '近期有情绪记录',
-    value: data.emotions.filter((x) => canAccessStudent() && x.days > 0).length,
+    value: recentEmotions.value,
     to: 'emotions',
     icon: 'activity',
     tone: 'blue',
@@ -78,6 +96,7 @@ function open(card) {
     </div>
     <button @click="router.push('/app/emergency')">处理紧急求助 ↗</button>
   </div>
+  <p v-if="loadError" class="form-error">{{ loadError }}</p>
   <div class="metric-grid">
     <button v-for="card in cards" :key="card.label" class="metric-card" @click="open(card)">
       <span :class="['metric-icon', card.tone]"><BaseIcon :name="card.icon" :size="20" /></span
@@ -97,11 +116,11 @@ function open(card) {
       </div>
       <div class="timeline">
         <div v-for="item in visibleSlots.slice(0, 4)" :key="item.id" class="timeline-item">
-          <time>{{ item.startAt.slice(11, 16) }}</time>
+          <time>{{ schoolDateTime(item.startAt).slice(11, 16) }}</time>
           <div class="timeline-dot"></div>
           <div>
             <strong>{{ item.location }}</strong>
-            <p>{{ timeRange(item) }}</p>
+            <p>{{ displaySlot(item) }}</p>
           </div>
           <span class="badge green">{{ statusLabel(item.status, 'schedule') }}</span>
         </div>
@@ -116,22 +135,19 @@ function open(card) {
         <RouterLink class="text-button" to="/app/emergency">全部工单 →</RouterLink>
       </div>
       <div
-        v-for="item in data.emergency
-          .filter((entry) => canReadRecord('emergency', entry))
-          .slice(0, 2)"
+        v-for="item in emergencyRows.slice(0, 2)"
         :key="item.id"
         class="urgent-item"
         @click="router.push(`/app/emergency/${item.id}`)"
       >
         <div class="urgent-title">
           <span class="urgent-symbol">!</span
-          ><strong
-            >{{ item.handlerTeacherId === session.user?.teacherId ? item.student : item.id }} ·
-            主动求助</strong
+          ><strong>{{ item.isHandler ? item.student.name : '待处理工单' }} · 主动求助</strong
           ><span class="badge orange">{{ statusLabel(item.status, 'emergency') }}</span>
         </div>
-        <p>{{ new Date(item.createdAt).toLocaleString('zh-CN') }}</p>
+        <p>{{ timeText(item.createdAt) }}</p>
       </div>
+      <p v-if="!emergencyRows.length" class="muted">暂无待处理求助</p>
       <div class="mini-divider"></div>
       <RouterLink class="attention-item" to="/app/emotions"
         ><span>◈</span>
@@ -139,9 +155,9 @@ function open(card) {
           <strong>学生情绪</strong
           ><small
             >近期有记录
-            {{ data.emotions.filter((x) => canAccessStudent() && x.days > 0).length }}
+            {{ recentEmotions }}
             人 · 暂无记录
-            {{ data.emotions.filter((x) => canAccessStudent() && x.days === 0).length }}
+            {{ withoutEmotions }}
             人</small
           >
         </div>

@@ -5,8 +5,34 @@
     <view class="header-desc">管理您的心理咨询预约</view>
   </view>
 
+  <view wx:if="{{selectedDetail}}" class="booking-list">
+    <button class="rebook-btn-small" bindtap="closeDetail">← 返回预约列表</button>
+    <view class="booking-card">
+      <view class="card-header"><view class="card-title">{{selectedDetail.preparation.topic}}</view><view class="status-badge status-{{selectedDetail.status}}">{{selectedDetail.statusText}}</view></view>
+      <view class="card-info">
+        <view class="info-row"><text>老师：{{selectedDetail.teacherName}}</text></view>
+        <view class="info-row"><text>时间：{{selectedDetail.dateTime}}</text></view>
+        <view class="info-row"><text>地点：{{selectedDetail.location}}</text></view>
+        <view class="info-row"><text>咨询期望：{{selectedDetail.preparation.expectation || '未填写'}}</text></view>
+        <view class="info-row"><text>备注：{{selectedDetail.preparation.notes || '未填写'}}</text></view>
+      </view>
+      <view wx:if="{{selectedDetail.status === 'RESCHEDULE_PROPOSED'}}" class="booking-detail-block">
+        <view class="card-title">老师的改约建议</view>
+        <text>{{selectedDetail.proposal.dateTime}} · {{selectedDetail.proposal.location}}</text><text>确认期限：{{selectedDetail.proposal.expiresText}}</text>
+        <view class="card-actions"><button class="rate-btn" data-id="{{selectedDetail.id}}" data-accept="yes" bindtap="respondReschedule">接受改约</button><button class="cancel-btn" data-id="{{selectedDetail.id}}" data-accept="no" bindtap="respondReschedule">拒绝改约</button></view>
+      </view>
+      <view class="booking-detail-block">
+        <view class="card-title">授权对话小结</view>
+        <view wx:for="{{selectedDetail.sharedArtifacts}}" wx:key="id" class="booking-detail-record"><text>{{item.title}}</text><text>{{item.consentStatus === 'ACTIVE' ? '已授权' : '已撤回授权'}}</text><text>{{item.text}}</text><button wx:if="{{item.consentStatus === 'ACTIVE'}}" class="cancel-btn" size="mini" data-id="{{item.consentId}}" bindtap="revoke">撤回授权</button></view>
+        <text wx:if="{{!selectedDetail.sharedArtifacts.length}}">未附加对话小结</text>
+      </view>
+      <view class="booking-detail-block"><view class="card-title">预约进度</view><view wx:for="{{selectedDetail.history}}" wx:key="id" class="booking-detail-record"><text>{{item.label}} · {{item.timeText}}</text><text wx:if="{{item.reason}}">{{item.reason}}</text></view></view>
+      <view wx:if="{{selectedDetail.rating}}" class="booking-detail-block"><view class="card-title">服务评价</view><text>{{selectedDetail.rating.starsText}}</text><text>{{selectedDetail.rating.comment}}</text></view>
+      <view class="card-actions"><button wx:if="{{selectedDetail.canCancel}}" class="cancel-btn" data-id="{{selectedDetail.id}}" bindtap="cancelBooking">取消预约</button><button wx:if="{{selectedDetail.canRate}}" class="rate-btn" data-item="{{selectedDetail}}" bindtap="openRating">服务评价</button></view>
+    </view>
+  </view>
   <!-- 加载状态 -->
-  <view wx:if="{{loading}}" class="loading-state">
+  <view wx:elif="{{loading && !list.length}}" class="loading-state">
     <view class="loading-spinner"></view>
     <view class="loading-text">加载中...</view>
   </view>
@@ -59,14 +85,14 @@
       </view>
 
       <view wx:if="{{item.status === 'RESCHEDULE_PROPOSED'}}" class="info-row">
-        <text>建议改约：{{item.proposal.startAt}} · {{item.proposal.location}}</text>
+        <text>建议改约：{{item.proposal.dateTime}} · {{item.proposal.location}}</text>
         <button size="mini" catchtap="respondReschedule" data-id="{{item.id}}" data-accept="yes">接受</button>
         <button size="mini" catchtap="respondReschedule" data-id="{{item.id}}" data-accept="no">拒绝</button>
       </view>
       <!-- 评分显示（如果已评分） -->
       <view class="rating-display" wx:if="{{item.rating}}">
         <view class="rating-stars">{{item.rating.starsText}}</view>
-        <text class="rating-hint" bindtap="viewRating" data-item="{{item}}">查看评价</text>
+        <text class="rating-hint" catchtap="viewRating" data-item="{{item}}">查看评价</text>
       </view>
 
       <!-- 操作按钮 -->

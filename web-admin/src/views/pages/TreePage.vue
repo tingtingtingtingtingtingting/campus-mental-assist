@@ -1,8 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { data, persist } from '../../data/store'
-import { session } from '../../data/auth'
+import { apiRequest, mediaUrl, session } from '../../data/auth'
 import { statusLabel } from '../../data/business'
 import './TreePage.css'
 
@@ -12,37 +11,138 @@ const query = ref('')
 const status = ref('ALL')
 const reason = ref('')
 const error = ref('')
-const rows = computed(() =>
-  data.tree.filter(
-    (post) =>
-      (status.value === 'ALL' || post.status === status.value) &&
-      `${post.content} ${post.tags.join(' ')}`.includes(query.value),
-  ),
-)
-const post = computed(() => data.tree.find((item) => item.id === props.id))
-const pendingCount = computed(
-  () =>
-    data.tree.flatMap((item) => item.reports).filter((item) => item.status === 'PENDING').length,
+const rows = ref([])
+const post = ref(null)
+const total = ref(0)
+const allCount = ref(0)
+const visibleCount = ref(0)
+const pendingCount = ref(0)
+const page = ref(1)
+const pageSize = 20
+const busy = ref(false)
+let objectUrls = []
+
+function clearImages() {
+  objectUrls.forEach(URL.revokeObjectURL)
+  objectUrls = []
+}
+
+async function loadImages(images) {
+  clearImages()
+  const urls = await Promise.all(
+    images.map(async (image) => {
+      try {
+        const access = await apiRequest('/media/' + image.mediaId + '/access')
+        const url = mediaUrl(access.url)
+        if (!access.requiresAuthorization) return url
+        const response = await fetch(url, {
+          headers: { Authorization: 'Bearer ' + session.user.accessToken },
+        })
+        if (!response.ok) return null
+        const localUrl = URL.createObjectURL(await response.blob())
+        objectUrls.push(localUrl)
+        return localUrl
+      } catch {
+        return null
+      }
+    }),
+  )
+  return urls.filter(Boolean)
+}
+
+onUnmounted(clearImages)
+
+async function run(action) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    await action()
+  } catch (exception) {
+    error.value = exception.message
+  } finally {
+    busy.value = false
+  }
+}
+
+async function loadList() {
+  const params = new URLSearchParams({ page: String(page.value), pageSize: String(pageSize) })
+  if (query.value.trim()) params.set('keyword', query.value.trim())
+  if (status.value !== 'ALL') params.set('status', status.value)
+  const [result, all, visible, pending] = await Promise.all([
+    apiRequest('/admin/tree-posts?' + params),
+    apiRequest('/admin/tree-posts?pageSize=1'),
+    apiRequest('/admin/tree-posts?status=VISIBLE&pageSize=1'),
+    apiRequest('/admin/content-reports?status=PENDING&pageSize=1'),
+  ])
+  rows.value = result.items.map((item) => ({ ...item, author: item.authorName }))
+  total.value = result.total
+  allCount.value = all.total
+  visibleCount.value = visible.total
+  pendingCount.value = pending.total
+}
+
+async function loadDetail() {
+  const id = props.id
+  const [item, replies, reports] = await Promise.all([
+    apiRequest('/admin/tree-posts/' + id),
+    apiRequest('/admin/tree-posts/' + id + '/replies?pageSize=100'),
+    apiRequest('/admin/content-reports?postId=' + id + '&pageSize=100'),
+  ])
+  if (props.id !== id) return
+  const imageUrls = await loadImages(item.images || [])
+  if (props.id !== id) return
+  post.value = {
+    ...item,
+    author: item.authorName,
+    replies: replies.items,
+    reports: reports.items,
+    history: item.moderationHistory || [],
+    imageUrls,
+  }
+}
+
+function search() {
+  page.value = 1
+  run(loadList)
+}
+
+function changePage(next) {
+  page.value = next
+  run(loadList)
+}
+
+watch(
+  () => props.id,
+  () => {
+    clearImages()
+    post.value = null
+    reason.value = ''
+    if (props.id) run(loadDetail)
+    else search()
+  },
+  { immediate: true },
 )
 
 function moderate(target, nextStatus) {
-  error.value = ''
-  if (!reason.value.trim()) {
-    error.value = '请填写处理原因。'
-    return
-  }
-  if (target.status === 'DELETED') return
-  target.status = nextStatus
-  post.value.history.unshift({
-    id: `moderation_${Date.now()}`,
-    targetId: target.id,
-    status: nextStatus,
-    reason: reason.value.trim(),
-    actor: session.user.name,
-    createdAt: new Date().toISOString(),
+  run(async () => {
+    if (!reason.value.trim()) throw new Error('请填写处理原因。')
+    if (target.targetType) {
+      await apiRequest('/admin/content-reports/' + target.id + '/resolve', {
+        method: 'POST',
+        body: { version: target.version, reason: reason.value, result: nextStatus },
+      })
+    } else {
+      const path = target.postId ? '/admin/tree-replies/' : '/admin/tree-posts/'
+      const action = nextStatus === 'HIDDEN' ? 'hide' : 'restore'
+      await apiRequest(path + target.id + '/' + action, {
+        method: 'POST',
+        body: { version: target.version, reason: reason.value },
+      })
+    }
+    reason.value = ''
+    await loadDetail()
   })
-  reason.value = ''
-  persist()
 }
 </script>
 
@@ -57,11 +157,10 @@ function moderate(target, nextStatus) {
   <template v-if="!id">
     <div class="tree-metrics">
       <div class="panel">
-        <span>全部帖子</span><strong>{{ data.tree.length }}</strong>
+        <span>全部帖子</span><strong>{{ allCount }}</strong>
       </div>
       <div class="panel">
-        <span>公开帖子</span
-        ><strong>{{ data.tree.filter((item) => item.status === 'VISIBLE').length }}</strong>
+        <span>公开帖子</span><strong>{{ visibleCount }}</strong>
       </div>
       <div class="panel">
         <span>待处理举报</span><strong>{{ pendingCount }}</strong>
@@ -69,33 +168,49 @@ function moderate(target, nextStatus) {
     </div>
     <div class="list-panel">
       <div class="list-toolbar">
-        <div class="search-box"><input v-model="query" placeholder="搜索内容、标签" /></div>
-        <select v-model="status">
+        <div class="search-box">
+          <input v-model="query" placeholder="搜索内容、标签" @keyup.enter="search" />
+        </div>
+        <select v-model="status" @change="search">
           <option value="ALL">全部状态</option>
           <option v-for="item in ['VISIBLE', 'HIDDEN', 'DELETED']" :key="item" :value="item">
             {{ statusLabel(item) }}
-          </option>
-        </select>
+          </option></select
+        ><button class="secondary" :disabled="busy" @click="search">搜索</button>
       </div>
       <div class="tree-list">
         <article v-for="item in rows" :key="item.id" class="tree-post">
           <div class="tree-post-head">
-            <strong>{{ item.author }}</strong
-            ><span class="badge" :class="item.status === 'VISIBLE' ? 'green' : 'orange'">{{
-              statusLabel(item.status)
-            }}</span>
+            <strong>{{ item.author }}</strong><span
+              class="badge"
+              :class="item.status === 'VISIBLE' ? 'green' : 'orange'"
+              >{{ statusLabel(item.status) }}</span
+            >
           </div>
           <p>{{ item.content }}</p>
           <div class="tree-post-foot">
             <span
-              >{{ item.tags.join(' · ') }} · {{ item.replies.length }} 条回复 ·
-              {{ item.reports.length }} 条举报</span
+              >{{ item.tags.join(' · ') }} · {{ item.replyCount }} 条回复 ·
+              {{ item.reportCount }} 条举报</span
             ><button class="text-button" @click="router.push(`/app/tree/${item.id}`)">
               查看详情 →
             </button>
           </div>
         </article>
-        <p v-if="!rows.length" class="empty">暂无符合条件的帖子</p>
+        <p v-if="!rows.length" class="empty">{{ busy ? '加载中…' : '暂无符合条件的帖子' }}</p>
+        <p v-if="error" class="form-error">{{ error }}</p>
+        <div class="tree-pagination">
+          <button class="secondary" :disabled="busy || page <= 1" @click="changePage(page - 1)">
+            上一页</button
+          ><span>第 {{ page }} / {{ Math.max(1, Math.ceil(total / pageSize)) }} 页</span
+          ><button
+            class="secondary"
+            :disabled="busy || page * pageSize >= total"
+            @click="changePage(page + 1)"
+          >
+            下一页
+          </button>
+        </div>
       </div>
     </div>
   </template>
@@ -109,12 +224,14 @@ function moderate(target, nextStatus) {
         </div>
         <small>{{ new Date(post.createdAt).toLocaleString('zh-CN') }}</small>
         <p class="tree-content">{{ post.content }}</p>
+        <div v-if="post.imageUrls.length" class="tree-images">
+          <img v-for="url in post.imageUrls" :key="url" :src="url" alt="帖子图片" />
+        </div>
         <div class="detail-block">
           <h3>回复 {{ post.replies.length }}</h3>
           <article v-for="reply in post.replies" :key="reply.id" class="tree-reply">
             <p>{{ reply.content }}</p>
-            <span class="badge">{{ statusLabel(reply.status) }}</span
-            ><button
+            <span class="badge">{{ statusLabel(reply.status) }}</span><button
               v-if="reply.status !== 'DELETED'"
               class="text-button"
               @click="moderate(reply, reply.status === 'VISIBLE' ? 'HIDDEN' : 'VISIBLE')"
@@ -153,7 +270,7 @@ function moderate(target, nextStatus) {
         <div class="detail-block">
           <h3>操作记录</h3>
           <p v-for="event in post.history" :key="event.id">
-            {{ statusLabel(event.status) }} · {{ event.actor }}<br />{{ event.reason }}
+            {{ event.action }} · {{ event.actor }}<br />{{ event.reason }}
           </p>
           <p v-if="!post.history.length">暂无操作记录</p>
         </div>

@@ -87,7 +87,7 @@
 
   <!-- 正文内容 -->
   <view class="article-content-section">
-    <rich-text class="article-content" nodes="{{article.content}}"></rich-text>
+    <towxml nodes="{{renderedContent}}" />
   </view>
 
   <!-- 相关推荐模块 -->
@@ -158,7 +158,7 @@
           <text class="comment-name">{{item.userName || '匿名用户'}}</text>
           <text class="comment-time">{{item.timeText}}</text>
         </view>
-        <view class="comment-text">{{item.content}}</view>
+        <view class="comment-text">{{item.content}}</view><view class="comment-head"><text wx:if="{{item.canDelete}}" bindtap="onDeleteComment" data-id="{{item.id}}">删除</text><text wx:else bindtap="onReportComment" data-id="{{item.id}}">举报</text></view>
       </view>
     </view>
   </view>

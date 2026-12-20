@@ -1,12 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import {
-  publishVersion,
-  saveVersionDraft,
-  scaleVersionLabels,
-  scoreRange,
-  validateVersion,
-} from '../data/assessmentAdmin'
+import { scaleVersionLabels, scoreRange, validateVersion } from '../data/assessmentAdmin'
+import { publishVersion, saveVersionDraft } from '../data/assessmentApi'
 import BaseIcon from './BaseIcon.vue'
 import './ScaleVersionEditor.css'
 
@@ -18,6 +13,7 @@ const emit = defineEmits(['saved'])
 const draft = ref(null)
 const error = ref('')
 const preview = ref(false)
+const saving = ref(false)
 const choices = ref({})
 const editing = computed(() => draft.value?.status === 'DRAFT')
 const range = computed(() => scoreRange(draft.value?.questions || []))
@@ -76,14 +72,18 @@ function addBand() {
     suggestion: '',
   })
 }
-function save(publish = false) {
+async function save(publish = false) {
+  if (saving.value) return
+  saving.value = true
   error.value = ''
   try {
-    const result = publish ? publishVersion(draft.value) : saveVersionDraft(draft.value)
+    const result = publish ? await publishVersion(draft.value) : await saveVersionDraft(draft.value)
     draft.value = JSON.parse(JSON.stringify(result))
     emit('saved', publish ? '量表版本已发布' : '草稿已保存')
   } catch (err) {
     error.value = err.message
+  } finally {
+    saving.value = false
   }
 }
 function openPreview() {
@@ -147,8 +147,7 @@ function previewValid() {
         :key="option.id"
         class="scale-option-edit"
       >
-        <span>{{ String.fromCharCode(65 + optionIndex) }}</span
-        ><input
+        <span>{{ String.fromCharCode(65 + optionIndex) }}</span><input
           v-model="option.label"
           :disabled="!editing"
           placeholder="选项内容"
@@ -227,8 +226,16 @@ function previewValid() {
     </article>
     <div v-if="editing" class="scale-editor-actions">
       <p v-if="error" role="alert">{{ error }}</p>
-      <button class="secondary" @click="save()">保存草稿</button
-      ><button class="primary" @click="save(true)">发布此版本</button>
+      <label class="scale-review-reference">
+        专业审核依据
+        <textarea
+          v-model="draft.reviewReference"
+          placeholder="填写量表出处、适用范围、计分规则审核记录"
+          maxlength="2000"
+        />
+      </label>
+      <button class="secondary" :disabled="saving" @click="save()">保存草稿</button
+      ><button class="primary" :disabled="saving" @click="save(true)">发布此版本</button>
     </div>
     <div v-if="preview" class="scale-preview-overlay" @click.self="preview = false">
       <section

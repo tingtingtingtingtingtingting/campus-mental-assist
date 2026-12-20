@@ -21,7 +21,7 @@
     <view class="anon-icon">🔒</view>
     <view class="anon-content">
       <text class="anon-title">匿名保护</text>
-      <text class="anon-desc">您的身份信息将完全保密，请放心倾诉</text>
+      <text class="anon-desc">匿名发布时其他学生无法查看您的身份信息</text>
     </view>
   </view>
 
@@ -96,7 +96,7 @@
           <view class="user-meta">
             <view class="user-name">{{item.user.isAnonymous ? '匿名用户' : (item.user.nickName || '匿名用户')}}</view>
             <view class="mood-badge" wx:if="{{item.mood}}">
-              <text>{{getMoodEmoji(item.mood)}}</text>
+              <text>{{item.mood}}</text>
               <text class="mood-badge-text">当前心情</text>
             </view>
           </view>
@@ -108,7 +108,7 @@
         <view class="content-text">{{item.content}}</view>
         <view class="content-tags" wx:if="{{item.tags && item.tags.length}}">
           <view wx:for="{{item.tags}}" wx:key="*this" class="content-tag">
-            {{getTagEmoji(item)}} {{item}}
+            {{item}}
           </view>
         </view>
       </view>

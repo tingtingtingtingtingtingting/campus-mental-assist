@@ -1,6 +1,5 @@
 // pages/test/conclusion/conclusion.js
-const { getAssessment, getAssessmentAnswers } = require('../../../utils/psychologyData')
-const catalog = require('../../../utils/scaleCatalog')
+const { getAssessmentReport } = require('../../../utils/psychologyData')
 
 Page({
   data: {
@@ -29,9 +28,10 @@ Page({
     testTime: ''
   },
 
-  onLoad: function (options) {
-    const result = getAssessment(options.assessmentId)
-    if (!result) {
+  onLoad: async function (options) {
+    let report
+    try { report = await getAssessmentReport(options.assessmentId) }
+    catch (error) {
       wx.showModal({
         title: '记录不可用',
         content: '请返回测评记录重新选择。',
@@ -40,9 +40,9 @@ Page({
       })
       return
     }
-    const version = catalog.scaleVersions.find((item) => item.id === result.scaleVersionId)
-    const savedAnswers = getAssessmentAnswers(result.id)
-    const answers = (version?.questions || []).map((question, index) => {
+    const result = report.assessment
+    const savedAnswers = report.answers
+    const answers = (report.questions || []).map((question, index) => {
       const answer = savedAnswers.find((item) => item.questionId === question.id)
       const option = question.options.find((item) => item.id === answer?.optionId)
       return {
@@ -54,7 +54,7 @@ Page({
     })
     this.setData({
       answers,
-      versionText: version ? `V${version.versionNumber}` : '历史版本',
+      versionText: result.versionNumber ? 'V' + result.versionNumber : result.scaleVersionId || '历史版本',
       scaleId: result.scaleId,
       scaleTitle: result.scaleTitle,
       totalScore: result.score,

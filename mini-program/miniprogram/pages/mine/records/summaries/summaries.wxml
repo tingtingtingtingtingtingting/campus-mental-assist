@@ -8,7 +8,7 @@
   <view wx:if="{{!summaries.length}}" class="empty-card">
     <view class="empty-icon">✦</view>
     <view class="empty-title">还没有对话小结</view>
-    <view class="empty-desc">先和 AI 聊聊，结束对话后即可在这里回看。</view>
+    <view class="empty-desc">{{selectMode ? '暂无已同步、可授权的对话小结，仍可直接预约。' : '先和 AI 聊聊，结束对话后即可在这里回看。'}}</view>
     <button wx:if="{{!selectMode}}" bindtap="goChat">去聊聊</button>
   </view>
 
@@ -19,7 +19,7 @@
       <view wx:else class="arrow">›</view>
     </view>
     <view class="card-title">{{item.title}}</view>
-    <view class="card-copy">{{item.text}}</view>
+    <view class="card-copy">{{selectMode ? "查看全文阅读本次对话小结" : item.text}}</view>
     <view class="card-foot"><text>{{item.count}} 条发言</text><text>{{item.emotionText}}</text></view>
     <view wx:if="{{selectMode}}" class="preview" data-id="{{item.id}}" catchtap="previewSummary">查看全文</view>
   </view>

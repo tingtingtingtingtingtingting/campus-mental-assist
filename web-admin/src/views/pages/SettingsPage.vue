@@ -1,4 +1,5 @@
 <script setup>
+import NotificationPreferences from '../../components/NotificationPreferences.vue'
 import './SettingsPage.css'
 import { onMounted, reactive, ref } from 'vue'
 import {
@@ -179,5 +180,6 @@ async function logout() {
       </div>
       <p v-if="message" class="form-message" role="status">{{ message }}</p>
     </section>
+    <NotificationPreferences v-if="session.user?.role === 'TEACHER'" />
   </div>
 </template>

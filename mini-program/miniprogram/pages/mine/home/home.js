@@ -4,6 +4,7 @@ const userProfile = require('../../../utils/userProfile')
 const db = require('../../../utils/localData')
 const { listSummaries } = require('../../../utils/sessionSummaries')
 const auth = require('../../../utils/auth')
+const support = require('../../../utils/supportApi')
 const { listAssessments } = require('../../../utils/psychologyData')
 
 Page({
@@ -26,21 +27,21 @@ Page({
     },
     latestAssessment: '暂无',
     // 订阅通知设置
-    subscriptionEnabled: true
+    unreadNotifications: 0
   },
 
   // 获取用户统计数据
   async getUserStats() {
     try {
-      const openid = await this.getOpenId()
-      const [treeHoleRes, consultRes] = await Promise.all([
-        db.collection('topic').where({ _openid: openid, hidden: db.command.neq(true) }).count(),
-        db.collection('appointments').where({ openid }).count()
+      const [treeHoleRes, consultRes, assessments] = await Promise.all([
+        auth.request('/me/tree-posts?pageSize=1'),
+        auth.request('/me/bookings?pageSize=1'),
+        listAssessments()
       ])
 
       this.setData({
         stats: {
-          assessmentCount: listAssessments().length,
+          assessmentCount: assessments.length,
           treeHoleCount: treeHoleRes.total || 0,
           consultCount: consultRes.total || 0,
           aiChatCount: listSummaries().length
@@ -51,8 +52,10 @@ Page({
     }
   },
 
-  getLatestAssessment() {
-    const latest = listAssessments()[0]
+  async getLatestAssessment() {
+    let latest
+    try { latest = (await listAssessments())[0] }
+    catch (error) { wx.showToast({ title: error.message, icon: 'none' }); return }
     if (latest) {
       const date = new Date(latest.submittedAt)
       this.setData({
@@ -94,7 +97,6 @@ Page({
     userProfile.syncFromLocal();
     
     // 加载订阅设置
-    this.loadSubscriptionSetting()
   },
 
   // 生命周期函数--监听页面显示
@@ -110,6 +112,7 @@ Page({
     userProfile.syncFromLocal();
     this.getUserStats()
     this.getLatestAssessment()
+    this.loadUnreadNotifications()
   },
 
   loadUserInfo() {
@@ -127,52 +130,9 @@ Page({
     }
   },
 
-  // 加载订阅设置
-  loadSubscriptionSetting() {
-    const enabled = wx.getStorageSync('subscriptionEnabled')
-    this.setData({ subscriptionEnabled: enabled !== false })
-  },
-
-  // 切换订阅通知
-  toggleSubscription(e) {
-    const enabled = e.detail.value
-    this.setData({ subscriptionEnabled: enabled })
-    wx.setStorageSync('subscriptionEnabled', enabled)
-    
-    if (enabled) {
-      // 请求订阅消息权限
-      this.requestSubscription()
-    }
-  },
-
-  // 请求订阅消息权限
-  requestSubscription() {
-    wx.requestSubscribeMessage({
-      tmplIds: [
-        '你的测评提醒模板ID',
-        '你的咨询预约模板ID',
-        '你的树洞回复模板ID',
-        '你的每日打卡模板ID'
-      ],
-      success: (res) => {
-        console.log('订阅成功:', res)
-        wx.showToast({ title: '已开启消息通知', icon: 'success' })
-      },
-      fail: (err) => {
-        console.error('订阅失败:', err)
-        wx.showToast({ title: '订阅失败', icon: 'none' })
-      }
-    })
-  },
-
-  // 管理订阅设置
-  manageSubscriptions() {
-    wx.showModal({
-      title: '消息通知',
-      content: '开启后将接收测评提醒、咨询预约通知、树洞回复提醒等消息',
-      showCancel: false,
-      confirmText: '知道了'
-    })
+  async loadUnreadNotifications() {
+    try { this.setData({ unreadNotifications: await support.unreadCount() }) }
+    catch (error) { this.setData({ unreadNotifications: 0 }) }
   },
 
   logout() {

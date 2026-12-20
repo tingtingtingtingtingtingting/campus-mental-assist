@@ -1,0 +1,234 @@
+.support-workspace {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.support-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 27px 30px;
+  border: 1px solid #e0eae9;
+  border-radius: 18px;
+  background: linear-gradient(125deg, #e2f4ed, #f1f8fa);
+  color: #274f54;
+}
+.urgent-banner {
+  background: linear-gradient(125deg, #fceee9, #fff7e9 65%, #edf7f7);
+  border-color: #f1e0d9;
+}
+.support-banner h2 {
+  margin: 7px 0;
+  font-size: 26px;
+}
+.support-banner p {
+  margin: 5px 0;
+  color: #657d84;
+}
+.support-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #edf0f4;
+  color: #52667a;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.support-badge[data-status='WAITING_ACK'],
+.support-badge[data-status='PENDING'] {
+  color: #b36b21;
+  background: #fff0d5;
+}
+.support-badge[data-status='IN_PROGRESS'],
+.support-badge[data-status='PROCESSING'],
+.support-badge[data-status='TRANSFERRED'] {
+  color: #286f8b;
+  background: #e5f4f8;
+}
+.support-badge[data-status='CLOSED'],
+.support-badge[data-status='RESOLVED'] {
+  color: #217865;
+  background: #e3f5ec;
+}
+.support-queue {
+  padding: 4px 20px;
+}
+.support-queue-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 7px;
+  border-bottom: 1px solid #e8efee;
+}
+.support-queue-row:last-child {
+  border-bottom: 0;
+}
+.support-icon {
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #dbf0ed;
+  color: #16877d;
+  display: grid;
+  place-items: center;
+}
+.support-icon.urgent {
+  background: #fbe7e5;
+  color: #c46666;
+}
+.support-queue-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.support-queue-text strong {
+  color: #2f5360;
+  font-size: 16px;
+}
+.support-queue-text p {
+  margin: 5px 0;
+  color: #637d86;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.support-queue-text small {
+  color: #879aa0;
+}
+.support-arrow {
+  color: #75929a;
+}
+.notification-row {
+  background: transparent;
+  width: 100%;
+  border-radius: 0;
+  text-align: left;
+}
+.notification-row:hover,
+.notification-row.unread {
+  background: #f2faf8;
+}
+.unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e18469;
+  margin-left: 5px;
+}
+.support-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+}
+.support-fields {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  gap: 12px 16px;
+  font-size: 15px;
+}
+.support-fields dt {
+  color: #819299;
+}
+.support-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.support-block {
+  border-top: 1px solid #e5eded;
+  padding-top: 18px;
+  margin-top: 20px;
+}
+.support-block p,
+.support-copy {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 15px;
+  color: #526772;
+  overflow-wrap: anywhere;
+}
+.support-record {
+  padding: 14px 0;
+  border-bottom: 1px solid #e6eded;
+}
+.support-record strong {
+  font-size: 15px;
+  color: #375a63;
+}
+.support-record small {
+  display: block;
+  color: #879aa0;
+  margin: 4px 0;
+}
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 15px 0;
+}
+.support-check {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+}
+.support-check input {
+  width: auto;
+}
+.support-notice {
+  padding: 12px 15px;
+  color: #237963;
+  background: #e5f7ed;
+  border-radius: 9px;
+  margin: 0;
+}
+.support-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.support-metrics article {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #64808a;
+}
+.support-metrics strong {
+  font-size: 29px;
+  color: #238b84;
+}
+.support-truncate {
+  max-width: 330px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-contact-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr auto;
+  gap: 9px;
+  align-items: center;
+  margin: 10px 0;
+}
+@media (max-width: 800px) {
+  .support-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .support-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .support-queue-row {
+    flex-wrap: wrap;
+  }
+  .support-contact-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.support-settings-panel {
+  margin-top: 20px;
+}

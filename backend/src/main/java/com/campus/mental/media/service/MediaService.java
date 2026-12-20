@@ -86,7 +86,7 @@ public class MediaService {
 
     public MediaInfo info(AuthPrincipal actor, String id) {
         MediaRow row = require(id, false);
-        if (!owned(actor, row) && !publicAvatar(row)) throw notFound();
+        if (!mayAccessPrivate(actor, row) && !publicContent(row)) throw notFound();
         return row.info();
     }
 
@@ -100,8 +100,8 @@ public class MediaService {
 
     public MediaAccess access(AuthPrincipal actor, String id) {
         MediaRow row = require(id, false);
-        boolean publiclyAccessible = publicAvatar(row);
-        if (!publiclyAccessible && !owned(actor, row)) throw notFound();
+        boolean publiclyAccessible = publicContent(row);
+        if (!publiclyAccessible && !mayAccessPrivate(actor, row)) throw notFound();
         if (!"READY".equals(row.info().status())) throw new BusinessException(ErrorCode.INVALID_STATE);
         Instant expires = Instant.now().plusSeconds(ticketSeconds);
         String ticket = tokens.mediaTicket(id, publiclyAccessible ? null : actor.sessionId(), expires);
@@ -119,8 +119,8 @@ public class MediaService {
         MediaRow row = require(id, false);
         String sid = claims.getClaimAsString("sid");
         if (sid == null) {
-            if (!publicAvatar(row)) throw notFound();
-        } else if (actor == null || !sid.equals(actor.sessionId()) || !owned(actor, row)) {
+            if (!publicContent(row)) throw notFound();
+        } else if (actor == null || !sid.equals(actor.sessionId()) || !mayAccessPrivate(actor, row)) {
             throw notFound();
         }
         if (!"READY".equals(row.info().status()) || !Files.isRegularFile(path(row.storageKey()))) throw notFound();
@@ -176,9 +176,16 @@ public class MediaService {
         return repository.find(id, lock).orElseThrow(MediaService::notFound);
     }
 
-    private boolean publicAvatar(MediaRow row) {
-        return row.info().purpose() == MediaPurpose.AVATAR && "READY".equals(row.info().status())
-                && repository.linkedAvatar(row.info().id());
+    private boolean publicContent(MediaRow row) {
+        return "READY".equals(row.info().status()) && (row.info().purpose() == MediaPurpose.AVATAR
+                ? repository.linkedAvatar(row.info().id())
+                : repository.linkedContent(row.info().id(), row.info().purpose(), false));
+    }
+
+    private boolean mayAccessPrivate(AuthPrincipal actor, MediaRow row) {
+        return owned(actor, row) || actor != null && actor.role() == Role.ADMIN
+                && row.info().purpose() == MediaPurpose.TREE_IMAGE
+                && repository.linkedContent(row.info().id(), row.info().purpose(), true);
     }
 
     private static boolean owned(AuthPrincipal actor, MediaRow row) {

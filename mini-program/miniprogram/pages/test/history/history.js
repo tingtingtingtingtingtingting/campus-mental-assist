@@ -25,8 +25,11 @@ Page({
     this.updateView(true)
   },
 
-  updateView(reset = false) {
-    const all = listAssessments()
+  async updateView(reset = false) {
+    let all
+    try { all = reset || !this.assessments ? await listAssessments() : this.assessments }
+    catch (error) { wx.showToast({ title: error.message, icon: 'none' }); return }
+    this.assessments = all
     const filters = [
       { id: 'all', label: '全部量表' },
       ...new Map(

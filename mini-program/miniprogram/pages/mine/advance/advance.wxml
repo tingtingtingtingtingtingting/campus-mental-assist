@@ -1,15 +1,23 @@
-<!--miniprogram/pages/advance/advance.wxml-->
-<view class="content">
-  <form bindsubmit="formSubmit">
-    <view class="cu-form-group margin-top">
-      <input name="input-title" placeholder="写个标题（选填）" value="{{title}}" bindinput="onTitleInput"></input>
-    </view>
-    <view class="cu-form-group align-start">
-      <textarea maxlength="-1" name="input-content" type="text" placeholder="输入详细描述~" value="{{textContent}}" bindblur='getTextAreaContent' style="height:500rpx;"></textarea>
-    </view>
-    <view class='btn-func'>
-      <button class="cu-btn bg-red margin-tb-sm lg" formType='submit'>提交意见</button>
-    </view>
-  </form>
-
+<view class="feedback-page">
+  <view class="feedback-hero"><text class="feedback-title">问题反馈</text><text>分享使用体验，让校园服务不断完善。</text></view>
+  <view class="feedback-card">
+    <text class="feedback-heading">提交意见</text>
+    <form bindsubmit="formSubmit">
+      <view class="feedback-label">标题</view><input value="{{title}}" bindinput="onTitleInput" maxlength="200" placeholder="填写反馈标题（选填）" />
+      <view class="feedback-label">反馈内容</view><textarea value="{{content}}" bindinput="getTextAreaContent" maxlength="2000" placeholder="请描述遇到的问题或建议" />
+      <view class="feedback-label">类型与联系方式（选填）</view><input value="{{type}}" bindinput="onType" maxlength="64" placeholder="例如功能建议、页面问题" /><input value="{{phone}}" bindinput="onPhone" maxlength="32" placeholder="联系电话" />
+      <button class="feedback-submit" formType="submit" loading="{{submitting}}" disabled="{{submitting}}">提交反馈</button>
+    </form>
+  </view>
+  <view wx:if="{{detail}}" class="feedback-card"><view class="feedback-head"><text class="feedback-heading">反馈详情</text><text bindtap="closeDetail">收起</text></view>
+    <text class="feedback-status">{{detail.statusText}}</text><text>{{detail.title || '问题反馈'}}</text><text class="feedback-copy">{{detail.content}}</text>
+    <view wx:for="{{detail.history}}" wx:key="index" class="feedback-record"><text>{{item.label}} · {{item.timeText}}</text><text class="feedback-copy" wx:if="{{item.reply}}">{{item.reply}}</text></view>
+  </view>
+  <view class="feedback-card"><text class="feedback-heading">我的反馈记录</text>
+    <view wx:for="{{records}}" wx:key="id" class="feedback-record" bindtap="openDetail" data-id="{{item.id}}">
+      <view class="feedback-head"><text>{{item.title || '问题反馈'}}</text><text class="feedback-status">{{item.statusText}}</text></view>
+      <text class="feedback-copy">{{item.content}}</text><text class="feedback-time">{{item.createdText}} · 查看处理详情 ›</text>
+      <text wx:if="{{item.reply}}" class="feedback-reply">处理回复：{{item.reply}}</text>
+    </view><text wx:if="{{!records.length}}" class="feedback-time">暂无反馈记录</text>
+  </view>
 </view>

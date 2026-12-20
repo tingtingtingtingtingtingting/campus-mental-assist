@@ -1,9 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onServerPrefetch, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { data } from '../../data/store'
-import { studentEmotionView } from '../../data/emotions'
-import { canAccessStudent } from '../../data/auth'
+import { apiRequest } from '../../data/auth'
+import { allPages } from '../../data/assessmentApi'
 import { emotionSources } from '../../data/assessmentContract'
 import { sourceColors } from '../../data/emotionAnalytics'
 import BaseIcon from '../../components/BaseIcon.vue'
@@ -15,22 +14,70 @@ const router = useRouter()
 const keyword = ref('')
 const college = ref('全部学院')
 const teacher = ref('全部老师')
-const accessibleStudents = computed(() => {
-  if (!canAccessStudent()) return []
-  const profiles = new Map(data.emotions.map((item) => [item.id, item]))
-  for (const account of data.accounts) {
-    profiles.set(account.id, {
-      ...profiles.get(account.id),
-      ...account,
-      teacher: profiles.get(account.id)?.teacher || '未分配',
-    })
-  }
-  return [...profiles.values()].map((profile) => studentEmotionView(profile, data.emotionRecords))
+const accessibleStudents = ref([])
+const student = ref(null)
+const overview = ref({
+  studentCount: 0,
+  withRecentRecords: 0,
+  withAssessments: 0,
+  colleges: [],
+  assignedTeachers: [],
 })
-const student = computed(() => accessibleStudents.value.find((item) => item.id === route.params.id))
-const colleges = computed(() =>
-  [...new Set(accessibleStudents.value.map((item) => item.college))].filter(Boolean),
+const loading = ref(false)
+const error = ref('')
+let sequence = 0
+
+function view(profile) {
+  return {
+    ...profile,
+    id: profile.studentId,
+    number: profile.studentNumber,
+    teacher: profile.assignedTeacher?.name || '未分配',
+    last: profile.lastRecordedAt
+      ? new Date(profile.lastRecordedAt).toLocaleString('zh-CN')
+      : '暂无记录',
+    days: profile.observedDays,
+    sources: Object.keys(profile.sourceCounts || {}).map((key) => emotionSources[key]),
+    change: profile.recordCount ? '近7天共有 ' + profile.recordCount + ' 条记录' : '近7天暂无记录',
+  }
+}
+
+async function load(id) {
+  const current = ++sequence
+  loading.value = true
+  error.value = ''
+  student.value = null
+  try {
+    if (id) {
+      const result = await apiRequest('/staff/students/' + id + '/emotion-profile')
+      if (current === sequence) student.value = view(result)
+    } else {
+      const [summary, rows] = await Promise.all([
+        apiRequest('/staff/student-emotion-overview'),
+        allPages('/staff/student-emotions'),
+      ])
+      if (current === sequence) {
+        overview.value = summary
+        accessibleStudents.value = rows.map(view)
+      }
+    }
+  } catch (exception) {
+    if (current === sequence) error.value = exception.message
+  } finally {
+    if (current === sequence) loading.value = false
+  }
+}
+
+let pending
+watch(
+  () => route.params.id,
+  (id) => {
+    pending = load(id)
+  },
+  { immediate: true },
 )
+onServerPrefetch(() => pending)
+const colleges = computed(() => overview.value.colleges)
 const teachers = computed(() => [...new Set(accessibleStudents.value.map((item) => item.teacher))])
 const list = computed(() =>
   accessibleStudents.value.filter(
@@ -40,31 +87,23 @@ const list = computed(() =>
       (teacher.value === '全部老师' || item.teacher === teacher.value),
   ),
 )
-const recentCount = computed(() => accessibleStudents.value.filter((item) => item.days > 0).length)
-const withAssessment = computed(
-  () =>
-    new Set(
-      data.emotionRecords
-        .filter(
-          (item) =>
-            item.source === 'ASSESSMENT' &&
-            item.visibility === 'STUDENT_AND_TEACHER' &&
-            accessibleStudents.value.some((student) => student.id === item.studentId),
-        )
-        .map((item) => item.studentId),
-    ).size,
-)
 const sourceMap = Object.fromEntries(
   Object.entries(emotionSources).map(([key, label]) => [label, sourceColors[key]]),
 )
 const cards = computed(() => [
-  { label: '学生总数', value: accessibleStudents.value.length, icon: 'users', tone: 'teal' },
-  { label: '近7天有记录', value: recentCount.value, icon: 'activity', tone: 'blue' },
-  { label: '已有测评记录', value: withAssessment.value, icon: 'clipboard', tone: 'purple' },
+  { label: '学生总数', value: overview.value.studentCount, icon: 'users', tone: 'teal' },
+  { label: '近7天有记录', value: overview.value.withRecentRecords, icon: 'activity', tone: 'blue' },
+  {
+    label: '已有测评记录',
+    value: overview.value.withAssessments,
+    icon: 'clipboard',
+    tone: 'purple',
+  },
 ])
 </script>
 
 <template>
+  <p v-if="error" class="form-error">{{ error }}</p>
   <div v-if="!route.params.id" class="emotion-directory">
     <div class="page-head">
       <div>
@@ -113,8 +152,7 @@ const cards = computed(() => [
                 <div class="emotion-student-cell">
                   <span class="emotion-student-avatar">{{ item.name?.slice(0, 1) }}</span>
                   <div>
-                    <strong>{{ item.name }}</strong
-                    ><small class="subline">{{ item.number }}</small>
+                    <strong>{{ item.name }}</strong><small class="subline">{{ item.number }}</small>
                   </div>
                 </div>
               </td>
@@ -141,16 +179,16 @@ const cards = computed(() => [
               </td>
             </tr>
             <tr v-if="!list.length">
-              <td colspan="7" class="empty">没有符合条件的学生</td>
+              <td colspan="7" class="empty">{{ loading ? '加载中…' : '没有符合条件的学生' }}</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
   </div>
-  <StudentEmotionDetail v-else-if="student" :student="student" />
+  <StudentEmotionDetail v-else-if="student" :key="student.id" :student="student" />
   <div v-else class="state-panel">
-    <h2>未找到学生</h2>
+    <h2>{{ loading ? '加载中…' : '未找到学生' }}</h2>
     <RouterLink to="/app/emotions">返回学生列表</RouterLink>
   </div>
 </template>

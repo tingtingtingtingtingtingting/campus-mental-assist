@@ -71,6 +71,31 @@
 .article-preview div {
   font-size: 15px;
   line-height: 2;
+  white-space: pre-wrap;
+}
+.content-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+}
+.content-comment {
+  padding: 14px 0;
+  border-bottom: 1px solid #e1eae6;
+}
+.content-comment p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+.content-checkbox {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.content-checkbox input {
+  width: auto;
 }
 .article-row {
   padding: 25px 28px;

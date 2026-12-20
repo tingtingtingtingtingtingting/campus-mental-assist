@@ -1,10 +1,10 @@
 // pages/test/home/home.js
 const app = getApp()
-const { publishedScales, listAssessments } = require('../../../utils/psychologyData')
+const { publishedScales, listAssessments, recommendation } = require('../../../utils/psychologyData')
 const { comparableAssessments, businessDate } = require('../../../utils/assessmentContract')
 
-function scaleCards() {
-  return publishedScales().map(scale => ({
+async function scaleCards() {
+  return (await publishedScales()).map(scale => ({
     ...scale,
     _id: scale.id,
     scaleId: scale.id,
@@ -25,7 +25,7 @@ Page({
     // 筛选状态
     ageOptions: ['不限', '儿童', '青少年', '成年', '中老年'],
     problemOptions: ['不限', '焦虑', '抑郁', '压力', '睡眠', '人际', '综合'],
-    categoryOptions: ['全部', '情绪', '焦虑', '压力', '睡眠', '人际', '综合'],
+    categoryOptions: ['全部', '情绪', '焦虑', '抑郁', '压力', '睡眠', '人际', '综合'],
     
     ageIndex: 0,
     problemIndex: 0,
@@ -45,26 +45,10 @@ Page({
     showSearch: false
   },
 
-  onLoad: function(options) {
-    wx.showLoading({
-      title: '加载中...',
-      mask: true
-    })
-    
-    // 加载偏好设置
-    this.loadPreferences()
-    
-    // 加载量表数据
-    this.loadScales()
-    
-    // 获取心理趋势数据
-    this.loadTrendData()
-  },
-
   onShow: function() {
     this.loadPreferences()
+    this.loadScales()
     this.loadTrendData()
-    this.updateRecommend()
   },
 
   // 加载偏好设置
@@ -82,16 +66,25 @@ Page({
   },
 
   // 加载量表数据
-  loadScales: function() {
-    const scales = scaleCards()
-    this.setData({ scales, filteredScales: scales, isLoading: false })
-    this.updateRecommend()
-    wx.hideLoading()
+  loadScales: async function() {
+    this.setData({ isLoading: true })
+    try {
+      const [scales, recommended] = await Promise.all([scaleCards(), recommendation()])
+      this.setData({ scales, isLoading: false })
+      this.filterScales()
+      this.serverRecommendation = recommended?.scale?.id
+      this.updateRecommend()
+    } catch (error) {
+      this.setData({ scales: [], filteredScales: [], isLoading: false })
+      wx.showToast({ title: error.message, icon: 'none' })
+    } finally { wx.hideLoading(); wx.stopPullDownRefresh() }
   },
 
   // 同量表、同版本的最近测评，直接从统一结果计算。
-  loadTrendData: function() {
-    const assessments = listAssessments()
+  loadTrendData: async function() {
+    let assessments
+    try { assessments = await listAssessments() }
+    catch (error) { wx.showToast({ title: error.message, icon: 'none' }); return }
     const latest = assessments[0]
     const trend = comparableAssessments(assessments, latest).slice(-7)
     this.setData({
@@ -107,7 +100,7 @@ Page({
   // 更新AI推荐
   updateRecommend: function() {
     const problemLabel = this.data.problemOptions[this.data.problemIndex]
-    const scales = this.data.filteredScales.length > 0 ? this.data.filteredScales : scaleCards()
+    const scales = this.data.scales
     
     const recommendMap = {
       '焦虑': scales.find(s => s.title.includes('焦虑')),
@@ -117,7 +110,7 @@ Page({
       '人际': scales.find(s => s.title.includes('社交')),
     }
     
-    const recommendScale = recommendMap[problemLabel] || scales[0]
+    const recommendScale = recommendMap[problemLabel] || scales.find(item => item.id === this.serverRecommendation) || scales[0]
     
     this.setData({
       recommendTitle: recommendScale?.title || '',
