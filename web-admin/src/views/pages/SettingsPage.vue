@@ -1,4 +1,5 @@
 <script setup>
+import PasswordField from '../../components/PasswordField.vue'
 import NotificationPreferences from '../../components/NotificationPreferences.vue'
 import './SettingsPage.css'
 import { onMounted, reactive, ref } from 'vue'
@@ -165,14 +166,14 @@ async function logout() {
       <h3>账号安全</h3>
       <div class="form-grid single">
         <label
-          >原密码<input v-model="password.old" type="password" autocomplete="current-password"
-        /></label>
+          >原密码<PasswordField v-model="password.old" autocomplete="current-password"
+         /></label>
         <label
-          >新密码<input v-model="password.next" type="password" autocomplete="new-password"
-        /></label>
+          >新密码<PasswordField v-model="password.next" autocomplete="new-password"
+         /></label>
         <label
-          >确认新密码<input v-model="password.confirm" type="password" autocomplete="new-password"
-        /></label>
+          >确认新密码<PasswordField v-model="password.confirm" autocomplete="new-password"
+         /></label>
       </div>
       <div class="drawer-actions">
         <button class="secondary" :disabled="busy" @click="changePassword">修改密码</button>

@@ -1,5 +1,8 @@
 <!--miniprogram/pages/post/post_article/post-article.wxml-->
-<view class="topic-banner" wx:if="{{filterTitle}}">当前专题：{{filterTitle}}</view>
+<view class="article-filters">
+  <picker range="{{categories}}" value="{{categoryIndex}}" bindchange="changeCategory">{{categories[categoryIndex]}} ▾</picker>
+  <picker range="{{tags}}" value="{{tagIndex}}" bindchange="changeTag">{{tags[tagIndex]}} ▾</picker>
+</view>
 <navigator class="cu-card article no-card" wx:for="{{articleList}}" wx:key="id" url="/pages/post/postArticleDetail/postArticleDetail?id={{item.id}}">
   <view class="cu-item shadow">
     <view class="title">

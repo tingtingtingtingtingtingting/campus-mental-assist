@@ -36,8 +36,7 @@ Page({
       type: 'tip'
     },
     
-    // 最近文章
-    articleList: [],
+
     
     
     postElements: [{
@@ -133,18 +132,13 @@ Page({
   },
 
   /**
-   * 获取最近的心理文章
+   * 获取今日推荐
    */
-  async getRecentArticles() {
+  async getTodayRecommendation() {
     try {
-      const [recent, featured] = await Promise.all([
-        content.query('/articles', { type: 'ARTICLE', pageSize: 4 }),
-        content.query('/articles/featured', { limit: 1 })
-      ])
-      const items = await Promise.all(recent.items.map(content.article))
+      const featured = await content.query('/articles/featured', { limit: 1 })
       const today = featured.items[0]
-      this.setData({ articleList: items.map(item => ({ ...item, imageUrl: item.coverImage, url: '/pages/post/postKnowledgeDetail/postKnowledgeDetail?id=' + item.id })),
-        todayRecommend: today ? { id: today.id, title: today.title, content: today.summary, type: 'article' } : { title: '心晴驿站 · 今日小贴士', content: '给自己留一些休息时间。', type: 'tip' } })
+      this.setData({ todayRecommend: today ? { id: today.id, title: today.title, content: today.summary, type: 'article' } : { title: '心晴驿站 · 今日小贴士', content: '给自己留一些休息时间。', type: 'tip' } })
     } catch (error) { content.showError(error) }
   },
 
@@ -187,7 +181,7 @@ Page({
    */
   onShow: function () {
     this.maybeShowPrivacyNotice()
-    this.getRecentArticles()
+    this.getTodayRecommendation()
   },
 
   /**

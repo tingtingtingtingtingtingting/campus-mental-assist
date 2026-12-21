@@ -48,6 +48,12 @@ mybatis-plus:
     banner: false
 
 campus:
+  chat:
+    base-url: ${CHAT_BASE_URL:https://api.siliconflow.cn/v1}
+    model: ${CHAT_MODEL:deepseek-ai/DeepSeek-R1}
+    api-key: ${SILICONFLOW_API_KEY:}
+    timeout-seconds: 90
+    task-check-ms: 1000
   consultation:
     confirm-hours: 24
     reschedule-hours: 24

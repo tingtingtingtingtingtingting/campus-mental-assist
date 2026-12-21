@@ -2,7 +2,6 @@
 var app = getApp()
 const userProfile = require('../../../utils/userProfile')
 const db = require('../../../utils/localData')
-const { listSummaries } = require('../../../utils/sessionSummaries')
 const auth = require('../../../utils/auth')
 const support = require('../../../utils/supportApi')
 const { listAssessments } = require('../../../utils/psychologyData')
@@ -33,10 +32,11 @@ Page({
   // 获取用户统计数据
   async getUserStats() {
     try {
-      const [treeHoleRes, consultRes, assessments] = await Promise.all([
+      const [treeHoleRes, consultRes, assessments, summaryRes] = await Promise.all([
         auth.request('/me/tree-posts?pageSize=1'),
         auth.request('/me/bookings?pageSize=1'),
-        listAssessments()
+        listAssessments(),
+        auth.request('/me/ai-summaries?pageSize=1')
       ])
 
       this.setData({
@@ -44,7 +44,7 @@ Page({
           assessmentCount: assessments.length,
           treeHoleCount: treeHoleRes.total || 0,
           consultCount: consultRes.total || 0,
-          aiChatCount: listSummaries().length
+          aiChatCount: summaryRes.total || 0
         }
       })
     } catch (error) {

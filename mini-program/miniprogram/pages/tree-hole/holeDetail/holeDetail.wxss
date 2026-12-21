@@ -243,3 +243,12 @@
     transform: translateY(-8rpx);
   }
 }
+
+.topic-tools { display:flex; align-items:center; gap:16rpx; padding:18rpx 28rpx; flex-wrap:wrap; }
+.topic-tools button { margin:0; font-size:25rpx; line-height:64rpx; border-radius:40rpx; }
+.topic-tools button::after { border:0; }
+.topic-pill { background:#edf4f3; color:#365e59; padding:0 24rpx; }
+.topic-pill text { font-size:31rpx; vertical-align:middle; }
+.topic-pill.liked { background:#fce8eb; color:#a63e58; }
+.topic-pill.saved { background:#fff1d5; color:#865c17; }
+.topic-tools .topic-report { margin-left:auto; background:transparent; color:#626d74; padding:0 12rpx; }

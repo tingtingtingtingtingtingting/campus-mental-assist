@@ -91,7 +91,7 @@ public class ArticleService {
     public List<Map<String,Object>> related(AuthPrincipal actor,String id,int limit) {
         var article = detail(actor,id,false);
         Filters filters = new Filters().add("a.status='PUBLISHED'").add("a.id<>?",id)
-                .add("a.type=?",article.get("type")).add("a.category=?",article.get("category"));
+                .add("a.category=?",article.get("category"));
         PageQuery page = new PageQuery();
         page.setPageSize(limit);
         var result = repo.page(SELECT,FROM,filters,"a.published_at DESC,a.id DESC",page);
@@ -106,7 +106,7 @@ public class ArticleService {
         repo.update("""
                 INSERT INTO article(id,author_id,type,category,tags,featured,title,summary,cover_media_id,content,content_format,created_at,updated_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
-                """,id,actor.teacherId(),input.type(),input.category(),repo.json(tags(input)),Boolean.TRUE.equals(input.featured()),
+                """,id,actor.teacherId(),"ARTICLE",input.category(),repo.json(tags(input)),Boolean.TRUE.equals(input.featured()),
                 input.title(),input.summary(),input.coverMediaId(),input.content(),input.contentFormat(),now(),now());
         references(id,input.coverMediaId());
         audit.record(actor,"CREATE","ARTICLE",id,null,"SUCCESS");
@@ -123,7 +123,7 @@ public class ArticleService {
         repo.versionedUpdate("""
                 UPDATE article SET type=?,category=?,tags=?,featured=?,title=?,summary=?,cover_media_id=?,content=?,
                 content_format=?,updated_at=?,version=version+1 WHERE id=? AND author_id=? AND version=?
-                """,input.type(),input.category(),repo.json(tags(input)),Boolean.TRUE.equals(input.featured()),input.title(),
+                ""","ARTICLE",input.category(),repo.json(tags(input)),Boolean.TRUE.equals(input.featured()),input.title(),
                 input.summary(),input.coverMediaId(),input.content(),input.contentFormat(),now(),id,actor.teacherId(),input.version());
         references(id,input.coverMediaId());
         audit.record(actor,"UPDATE","ARTICLE",id,null,"SUCCESS");

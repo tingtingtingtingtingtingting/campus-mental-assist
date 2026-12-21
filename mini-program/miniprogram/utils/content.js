@@ -33,7 +33,12 @@ async function media(id, fallback = '') {
 }
 
 async function article(item) {
-  const cover = await media(item.coverMediaId, '/images/logo.png')
+  const themes = { 情绪管理: 'mood', 学习压力: 'plan', 校园服务: 'support' }
+  const variants = ['mood', 'plan', 'support']
+  const index = Array.from(String(item.id)).reduce((sum, char) => sum + char.charCodeAt(0), 0)
+  const theme = themes[item.category] || variants[index % variants.length]
+  const fallback = '/images/knowledge/' + theme + '.svg'
+  const cover = await media(item.coverMediaId, fallback)
   return {
     ...item, _id: item.id, id: item.id, coverImage: cover, img: cover,
     description: item.summary, author: item.authorName, author_name: item.authorName,

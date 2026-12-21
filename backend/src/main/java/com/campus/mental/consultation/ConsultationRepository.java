@@ -5,6 +5,7 @@ import com.campus.mental.common.exception.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.LinkedCaseInsensitiveMap;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.*;
@@ -33,7 +34,9 @@ public class ConsultationRepository {
     }
     public String encode(Object value){try{return json.writeValueAsString(value);}catch(Exception ex){throw new BusinessException(ErrorCode.INVALID_ARGUMENT);}}
     private Map<String,Object> normalize(Map<String,Object> input){
-        Map<String,Object> row=new LinkedHashMap<>(input);
+        // JDBC drivers may normalize unquoted column aliases differently.
+        Map<String,Object> row=new LinkedCaseInsensitiveMap<>(input.size(), Locale.ROOT);
+        row.putAll(input);
         row.replaceAll((key,value)->value instanceof Timestamp ts?ts.toInstant():value instanceof LocalDateTime date?date.toInstant(ZoneOffset.UTC):value);
         for(String field:List.of("specialties","emotionLabels")){
             Object value=row.get(field);

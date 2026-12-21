@@ -9,6 +9,12 @@ import { emotionAnalysisPlugin } from './server/emotionAnalysisPlugin.js'
 export default defineConfig({
   plugins: [vue(), vueDevTools(), emotionAnalysisPlugin()],
   server: {
+    fs: {
+      allow: [
+        fileURLToPath(new URL('.', import.meta.url)),
+        fileURLToPath(new URL('../mini-program/miniprogram/utils/articleCatalog.js', import.meta.url)),
+      ],
+    },
     proxy: {
       '/api/v1': { target: 'http://127.0.0.1:8080', changeOrigin: true },
     },

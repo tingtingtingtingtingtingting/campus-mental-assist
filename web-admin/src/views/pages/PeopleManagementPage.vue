@@ -1,4 +1,5 @@
 <script setup>
+import PasswordField from '../../components/PasswordField.vue'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { apiRequest } from '../../data/auth'
@@ -444,8 +445,8 @@ function importStudents(mode) {
       <form v-if="form.account !== undefined" class="form-grid people-form" @submit.prevent="save">
         <label>登录账号<input v-model="form.account" :readonly="id !== 'new'" required /></label>
         <label v-if="id === 'new'"
-          >初始密码<input v-model="form.initialPassword" type="password" minlength="8" required
-        /></label>
+          >初始密码<PasswordField v-model="form.initialPassword" minlength="8" required
+         /></label>
         <label>姓名<input v-model="form.name" required /></label>
         <template v-if="isStudent">
           <label>学号<input v-model="form.studentNumber" required /></label>
@@ -478,7 +479,7 @@ function importStudents(mode) {
       <h3>账号安全</h3>
       <div class="form-grid people-form">
         <label>操作原因<input v-model="reason" placeholder="填写启停或重置原因" /></label>
-        <label>重置密码<input v-model="resetPassword" type="password" minlength="8" /></label>
+        <label>重置密码<PasswordField v-model="resetPassword" minlength="8"  /></label>
       </div>
       <div class="people-actions">
         <button class="secondary" :disabled="busy" @click="changeStatus">

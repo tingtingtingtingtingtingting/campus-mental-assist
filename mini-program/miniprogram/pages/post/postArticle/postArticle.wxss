@@ -8,3 +8,6 @@
   font-size: 28rpx;
   color: #1a5a96;
 }
+
+.article-filters { display: flex; gap: 20rpx; padding: 24rpx; }
+.article-filters picker { padding: 12rpx 22rpx; background: #e4f0eb; border-radius: 32rpx; color: #295e50; }

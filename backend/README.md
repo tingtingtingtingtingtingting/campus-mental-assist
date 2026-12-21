@@ -1,6 +1,10 @@
 # 高校心理辅助系统 Java 后端
 
-当前已实现第 1–5 阶段，并新增第六阶段紧急求助、问题反馈和站内通知接口，与 [后端接口设计文档](product_document/后端接口设计文档.md) 及 [后端开发实施规划](product_document/后端开发实施规划.md) 配套。物理表见 [数据库设计文档](product_document/数据库设计文档.md)。
+当前已实现第 1–6 阶段，并新增第七阶段学生 AI 文本对话、会话小结接口，与 [后端接口设计文档](product_document/后端接口设计文档.md) 及 [后端开发实施规划](product_document/后端开发实施规划.md) 配套。物理表见 [数据库设计文档](product_document/数据库设计文档.md)。
+
+### AI 文本对话配置
+
+在本地忽略的 `config/application-local.yml` 中配置 `campus.chat.api-key`，或设置环境变量 `SILICONFLOW_API_KEY`。默认使用硅基流动 OpenAI 兼容接口，模型默认 `deepseek-ai/DeepSeek-R1`，可分别通过 `CHAT_BASE_URL`、`CHAT_MODEL` 或同名配置项 `campus.chat.base-url`、`campus.chat.model` 调整。修改配置后重启后端。模型任务写入 `async_task`，小程序轮询回复和小结状态，鉴权、限流和超时等失败保留原发言并可重试；文本对话不依赖情绪识别模型，也不会写入模拟情绪记录。
 
 ## 开发环境
 

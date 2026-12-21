@@ -22,7 +22,11 @@
     </view>
   </view>
 
-  <view wx:if="{{topic && topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="container-content"><button size="mini" bindtap="onLikeClick">{{topic.liked ? '取消点赞' : '点赞'}} {{topic.likeCount}}</button><button size="mini" bindtap="onBookmarkClick">{{topic.bookmarked ? '取消收藏' : '收藏'}}</button><button wx:if="{{!topic.isOwn}}" size="mini" bindtap="onReportTopic">举报</button></view>
+  <view wx:if="{{topic && topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="topic-tools">
+    <button class="topic-pill {{topic.liked ? 'liked' : ''}}" bindtap="onLikeClick"><text>{{topic.liked ? '♥' : '♡'}}</text> 点赞 {{topic.likeCount}}</button>
+    <button class="topic-pill {{topic.bookmarked ? 'saved' : ''}}" bindtap="onBookmarkClick"><text>{{topic.bookmarked ? '★' : '☆'}}</text> {{topic.bookmarked ? '已收藏' : '收藏'}}</button>
+    <button wx:if="{{!topic.isOwn}}" class="topic-report" bindtap="onReportTopic">⚑ 举报</button>
+  </view>
   <view wx:if="{{topic && topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="replay-content-panel">
     <view class="title">回复信箱</view>
     <block wx:if="{{replays.length > 0}}">

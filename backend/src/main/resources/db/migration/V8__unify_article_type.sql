@@ -1,0 +1,1 @@
+UPDATE article SET type = 'ARTICLE' WHERE type = 'KNOWLEDGE';

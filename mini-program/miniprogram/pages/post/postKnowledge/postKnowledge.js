@@ -1,11 +1,18 @@
+import { categories as catalog } from '../../../utils/articleCatalog'
 const content = require('../../../utils/content')
 
-const categories = [
+const styled = [
   ['all', '全部', '📚', '#667eea'], ['情绪管理', '情绪管理', '😊', '#f093fb'],
   ['学业压力', '学业压力', '📖', '#4facfe'], ['人际关系', '人际关系', '👥', '#43e97b'],
   ['心理科普', '心理科普', '💡', '#fa709a'], ['危机干预', '危机干预', '💬', '#ff6b6b'],
   ['成长发展', '成长发展', '🌱', '#a8edea'], ['热点话题', '热点话题', '🔥', '#ffcc80']
 ].map(([value, name, icon, color]) => ({ value, name, icon, color }))
+
+const categories = [
+  styled[0],
+  ...catalog.map(name => styled.find(item => item.value === name)
+    || { value: name, name, icon: '📘', color: '#578778' })
+]
 
 Page({
   data: {
@@ -24,7 +31,7 @@ Page({
   },
   async loadRecommendData() {
     try {
-      const result = await content.query('/articles/featured', { type: 'KNOWLEDGE', limit: 5 })
+      const result = await content.query('/articles/featured', { limit: 5 })
       this.setData({ recommendList: await Promise.all(result.items.map(content.article)) })
     } catch (error) { content.showError(error) }
   },
@@ -36,7 +43,7 @@ Page({
     this.setData({ isLoading: true })
     try {
       const result = await content.query('/articles', {
-        type: 'KNOWLEDGE', category: this.data.selectedCategory === 'all' ? '' : this.data.selectedCategory,
+        category: this.data.selectedCategory === 'all' ? '' : this.data.selectedCategory,
         keyword: this.data.searchKeyword, page, pageSize: this.data.pageSize
       })
       const items = await Promise.all(result.items.map(content.article))

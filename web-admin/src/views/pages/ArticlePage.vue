@@ -1,5 +1,6 @@
 ﻿<script setup>
 import './ArticlePage.css'
+import { categories, tags } from '../../../../mini-program/miniprogram/utils/articleCatalog.js'
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { apiRequest } from '../../data/auth'
@@ -21,13 +22,11 @@ const page = ref(1)
 const total = ref(0)
 const pageSize = 20
 const statusNames = { DRAFT: '草稿', PUBLISHED: '已发布', OFFLINE: '已下架' }
-const typeNames = { ARTICLE: '心理文章', KNOWLEDGE: '心理知识' }
 const statusCodes = { 草稿: 'DRAFT', 已发布: 'PUBLISHED', 已下架: 'OFFLINE' }
 
 function view(item) {
   return {
     ...item,
-    type: typeNames[item.type],
     status: statusNames[item.status],
     author: item.authorName,
     updated: new Date(item.updatedAt).toLocaleDateString('zh-CN'),
@@ -36,7 +35,7 @@ function view(item) {
     favorites: item.bookmarkCount,
     comments: item.commentCount,
     body: item.content,
-    tagText: (item.tags || []).join('、'),
+    tags: item.tags || [],
   }
 }
 
@@ -89,9 +88,8 @@ function emptyDraft() {
     title: '',
     summary: '',
     body: '',
-    type: '心理文章',
     category: '',
-    tagText: '',
+    tags: [],
     featured: false,
     status: '草稿',
   }
@@ -140,15 +138,8 @@ function save(nextStatus) {
         title: item.title,
         summary: item.summary,
         category: item.category,
-        type: item.type === '心理知识' ? 'KNOWLEDGE' : 'ARTICLE',
-        tags: [
-          ...new Set(
-            item.tagText
-              .split(/[、,，]/)
-              .map((x) => x.trim())
-              .filter(Boolean),
-          ),
-        ],
+        type: 'ARTICLE',
+        tags: item.tags,
         featured: item.featured,
         content: item.body,
         contentFormat: 'MARKDOWN',
@@ -171,6 +162,12 @@ function save(nextStatus) {
     }
     router.push('/app/articles')
   })
+}
+
+function addTag(event) {
+  const value = event.target.value
+  if (value && !draft.value.tags.includes(value)) draft.value.tags = [...draft.value.tags, value]
+  event.target.value = ''
 }
 
 function uploadCover(event) {
@@ -216,7 +213,7 @@ function resolve(item, result) {
     <div>
       <div class="eyebrow">内容管理</div>
       <h1>文章管理</h1>
-      <p>编辑文章与心理知识，查看小程序互动统计。</p>
+      <p>发布的文章将展示在学生端「心理百科」。</p>
     </div>
     <button v-if="!route.params.id" class="primary" @click="router.push('/app/articles/new')">
       ＋ 新建文章
@@ -243,7 +240,7 @@ function resolve(item, result) {
           <div class="article-cover">▤</div>
           <div class="article-info">
             <div>
-              <span class="badge green">{{ item.type }}</span><span class="badge gray">{{
+              <span class="badge gray">{{
                 item.status
               }}</span>
             </div>
@@ -295,7 +292,7 @@ function resolve(item, result) {
         <strong>{{ x[1] }}</strong><span>{{ x[0] }}</span>
       </div>
     </div>
-    <div class="detail-grid">
+    <div class="detail-grid" :class="{ 'article-compose': !article }">
       <section class="panel">
         <div class="panel-head">
           <div>
@@ -314,17 +311,28 @@ function resolve(item, result) {
         <div v-else class="form-grid single">
           <label>文章标题<input v-model="draft.title" placeholder="请输入文章标题" /></label
           ><label
-            >文章摘要<textarea v-model="draft.summary" placeholder="概括文章内容"></textarea></label
-          ><label
-            >类型<select v-model="draft.type">
-              <option>心理文章</option>
-              <option>心理知识</option>
-            </select></label
-          ><label>分类<input v-model="draft.category" placeholder="例如：压力管理" /></label
-          ><label>标签<input v-model="draft.tagText" placeholder="以顿号或逗号分隔" /></label>
-          <label class="content-checkbox"
-            ><input v-model="draft.featured" type="checkbox" />设为精选</label
-          >
+            >文章摘要<textarea v-model="draft.summary" placeholder="概括文章内容"></textarea></label>
+          <label>文章分类
+            <select v-model="draft.category">
+              <option disabled value="">请选择分类</option>
+              <option v-for="name in new Set([...categories, draft.category].filter(Boolean))" :key="name">{{ name }}</option>
+            </select>
+          </label>
+          <label>文章标签
+            <select value="" @change="addTag">
+              <option disabled value="">选择标签，可添加多个</option>
+              <option v-for="tag in tags" :key="tag" :disabled="draft.tags.includes(tag)">{{ tag }}</option>
+            </select>
+          </label>
+          <div v-if="draft.tags.length" class="editor-tags">
+            <button v-for="tag in draft.tags" :key="tag" type="button" :aria-label="'移除标签' + tag"
+              @click="draft.tags = draft.tags.filter(value => value !== tag)">{{ tag }} ×</button>
+          </div>
+          <button type="button" class="editor-feature" role="switch" :aria-checked="draft.featured"
+            @click="draft.featured = !draft.featured">
+            <span><strong>设为精选</strong><small>在学生端推荐区优先展示</small></span>
+            <span class="editor-switch" aria-hidden="true"></span>
+          </button>
           <label
             >封面图片<input type="file" accept="image/*" @change="uploadCover" /><small
               v-if="draft.coverMediaId"
@@ -358,7 +366,7 @@ function resolve(item, result) {
           </button>
         </div>
       </section>
-      <aside class="panel">
+      <aside v-if="article" class="panel">
         <h3>评论管理</h3>
         <label class="form-grid single"
           >处理原因<textarea v-model="reason" placeholder="填写评论、举报或文章下架原因" />

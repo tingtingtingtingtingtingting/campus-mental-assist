@@ -500,3 +500,49 @@ button::after {
     font-size: 20rpx;
   }
 }
+
+
+.chat-status-error {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 10rpx;
+  color: #a75d4e;
+  font-size: 23rpx;
+}
+.chat-retry {
+  margin: 0;
+  padding: 0 18rpx;
+  background: #fff1e9;
+  color: #a75d4e;
+  border-radius: 16rpx;
+}
+.chat-working {
+  margin-left: 12rpx;
+  font-size: 23rpx;
+  color: #66888b;
+}
+.chat-connection-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18rpx 22rpx;
+  margin: 12rpx 20rpx;
+  border-radius: 18rpx;
+  background: #fff5e7;
+  color: #926333;
+  font-size: 24rpx;
+}
+.chat-refresh {
+  color: #257c77;
+  font-weight: 600;
+}
+.chat-action-disabled {
+  opacity: .58;
+}
+.chat-bottom {
+  height: 18rpx;
+  flex-shrink: 0;
+}

@@ -12,7 +12,7 @@ import static com.campus.mental.consultation.ConsultationRequests.*;
 
 @Service
 public class SharingService {
-    private static final String SUMMARY="SELECT id,student_id studentId,session_id sessionId,title,emotion_labels emotionLabels,message_count messageCount,created_at createdAt,version";
+    private static final String SUMMARY="SELECT id,student_id studentId,session_id sessionId,title,emotion_labels emotionLabels,message_count messageCount,created_at createdAt,version,model_name modelName";
     private final ConsultationRepository repo;
     private final AuditService audit;
     public SharingService(ConsultationRepository repo,AuditService audit){this.repo=repo;this.audit=audit;}
