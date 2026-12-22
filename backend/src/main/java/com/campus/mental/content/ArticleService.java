@@ -21,7 +21,7 @@ import static com.campus.mental.content.ContentRequests.*;
 public class ArticleService {
     private static final String FROM = "FROM article a JOIN teacher t ON a.author_id=t.id";
     private static final String SELECT = """
-            SELECT a.id,a.author_id authorId,t.name authorName,a.type,a.category,a.tags,a.featured,a.title,a.summary,
+            SELECT a.id,a.author_id authorId,t.name authorName,'ARTICLE' AS type,a.category,a.tags,a.featured,a.title,a.summary,
             a.cover_media_id coverMediaId,a.content,a.content_format contentFormat,a.status,a.published_at publishedAt,
             a.created_at createdAt,a.updated_at updatedAt,a.version,
             (SELECT COUNT(*) FROM article_view v WHERE v.article_id=a.id) viewCount,
@@ -55,7 +55,7 @@ public class ArticleService {
         Filters filters = new Filters();
         if (staff) filters.add("a.author_id=?",actor.teacherId()).optional("a.status=?",status);
         else filters.add("a.status='PUBLISHED'");
-        filters.optional("a.type=?",type).optional("a.category=?",category).optional("JSON_CONTAINS(a.tags,JSON_QUOTE(?))",tag);
+        filters.optional("a.category=?",category).optional("JSON_CONTAINS(a.tags,JSON_QUOTE(?))",tag);
         if (featured != null) filters.add("a.featured=?",featured);
         if (keyword != null && !keyword.isBlank()) {
             String pattern = "%" + keyword + "%";
@@ -80,7 +80,7 @@ public class ArticleService {
     }
 
     public List<Map<String,Object>> featured(String type,int limit) {
-        Filters filters = new Filters().add("a.status='PUBLISHED'").optional("a.type=?",type);
+        Filters filters = new Filters().add("a.status='PUBLISHED'");
         PageQuery page = new PageQuery();
         page.setPageSize(limit);
         var result = repo.page(SELECT,FROM,filters,"a.featured DESC,viewCount DESC,a.published_at DESC,a.id DESC",page);
@@ -104,9 +104,9 @@ public class ArticleService {
         support.requireMedia(actor,input.coverMediaId(),"ARTICLE_IMAGE");
         String id = id();
         repo.update("""
-                INSERT INTO article(id,author_id,type,category,tags,featured,title,summary,cover_media_id,content,content_format,created_at,updated_at)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
-                """,id,actor.teacherId(),"ARTICLE",input.category(),repo.json(tags(input)),Boolean.TRUE.equals(input.featured()),
+                INSERT INTO article(id,author_id,category,tags,featured,title,summary,cover_media_id,content,content_format,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+                """,id,actor.teacherId(),input.category(),repo.json(tags(input)),Boolean.TRUE.equals(input.featured()),
                 input.title(),input.summary(),input.coverMediaId(),input.content(),input.contentFormat(),now(),now());
         references(id,input.coverMediaId());
         audit.record(actor,"CREATE","ARTICLE",id,null,"SUCCESS");
@@ -121,9 +121,9 @@ public class ArticleService {
             throw new BusinessException(ErrorCode.INVALID_ARGUMENT,"已发布文章正文不能为空",null);
         support.requireMedia(actor,input.coverMediaId(),"ARTICLE_IMAGE");
         repo.versionedUpdate("""
-                UPDATE article SET type=?,category=?,tags=?,featured=?,title=?,summary=?,cover_media_id=?,content=?,
+                UPDATE article SET category=?,tags=?,featured=?,title=?,summary=?,cover_media_id=?,content=?,
                 content_format=?,updated_at=?,version=version+1 WHERE id=? AND author_id=? AND version=?
-                ""","ARTICLE",input.category(),repo.json(tags(input)),Boolean.TRUE.equals(input.featured()),input.title(),
+                """,input.category(),repo.json(tags(input)),Boolean.TRUE.equals(input.featured()),input.title(),
                 input.summary(),input.coverMediaId(),input.content(),input.contentFormat(),now(),id,actor.teacherId(),input.version());
         references(id,input.coverMediaId());
         audit.record(actor,"UPDATE","ARTICLE",id,null,"SUCCESS");

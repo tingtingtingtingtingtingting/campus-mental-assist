@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import './ArticlePage.css'
 import { categories, tags } from '../../../../mini-program/miniprogram/utils/articleCatalog.js'
 import { ref, watch } from 'vue'
@@ -138,7 +138,6 @@ function save(nextStatus) {
         title: item.title,
         summary: item.summary,
         category: item.category,
-        type: 'ARTICLE',
         tags: item.tags,
         featured: item.featured,
         content: item.body,

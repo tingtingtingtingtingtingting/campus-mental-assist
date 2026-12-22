@@ -9,7 +9,7 @@ public final class ContentRequests {
     public record ArticleInput(@NotBlank @Size(max=200) String title,
                                @NotBlank @Size(max=1000) String summary,
                                @NotBlank @Size(max=128) String category,
-                               @Pattern(regexp="ARTICLE|KNOWLEDGE") @NotNull String type,
+                               @Pattern(regexp="ARTICLE|KNOWLEDGE") String type,
                                @Size(max=10) List<@NotBlank @Size(max=40) String> tags,
                                Boolean featured,
                                String coverMediaId,

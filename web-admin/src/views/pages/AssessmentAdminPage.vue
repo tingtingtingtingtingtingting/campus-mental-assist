@@ -118,6 +118,22 @@ function openVersion(scale) {
   error.value = ''
   tab.value = 'versions'
 }
+async function editQuestions(scale) {
+  if (busy.value) return
+  openVersion(scale)
+  const draft = versions.value.find(item => item.status === 'DRAFT')
+  if (draft) {
+    selectedVersionId.value = draft.id
+    return
+  }
+  busy.value = true
+  try {
+    await newVersion()
+  } finally {
+    busy.value = false
+  }
+}
+
 function switchTab(key) {
   tab.value = key
   error.value = ''
@@ -227,8 +243,11 @@ async function availability(scale) {
             ><span>{{ scale.timeEstimate || '—' }}</span>
           </div>
           <footer>
-            <button class="text-button" @click="openVersion(scale)">题库与版本 →</button
-            ><button class="secondary" @click="openForm(scale)">编辑</button
+            <button class="text-button" @click="openVersion(scale)">查看版本</button
+            ><button class="secondary" @click="openForm(scale)">编辑资料</button
+            ><button class="primary" :disabled="busy" @click="editQuestions(scale)">
+              {{ scale.status === 'DRAFT' ? '配置并发布' : '修订题目' }}
+            </button
             ><button v-if="scale.currentVersionId" class="secondary" @click="availability(scale)">
               {{ scale.status === 'OFFLINE' ? '上架' : '下架' }}
             </button>

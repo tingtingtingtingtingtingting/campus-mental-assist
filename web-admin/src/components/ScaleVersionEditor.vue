@@ -15,6 +15,16 @@ const error = ref('')
 const preview = ref(false)
 const saving = ref(false)
 const choices = ref({})
+const search = ref('')
+const matches = computed(() => {
+  const key = search.value.trim().toLowerCase()
+  return (draft.value?.questions || [])
+    .map((question, index) => ({ question, index }))
+    .filter(({ question, index }) =>
+      [String(index + 1), question.text, question.dimensionCode, ...question.options.map(option => option.label)]
+        .some(value => String(value || '').toLowerCase().includes(key)),
+    )
+})
 const editing = computed(() => draft.value?.status === 'DRAFT')
 const range = computed(() => scoreRange(draft.value?.questions || []))
 const previewResult = computed(() => {
@@ -50,6 +60,7 @@ function uniqueId(prefix) {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
 }
 function addQuestion() {
+  search.value = ''
   draft.value.questions.push({
     id: uniqueId('q'),
     text: '',
@@ -120,10 +131,14 @@ function previewValid() {
       <h3>题库设置</h3>
       <button v-if="editing" class="secondary" @click="addQuestion">＋ 添加题目</button>
     </div>
+    <label class="search-box">
+      <input v-model="search" type="search" aria-label="搜索当前版本题库" placeholder="搜索题号、题干、选项或维度" />
+    </label>
+    <p v-if="search.trim()" role="status">找到 {{ matches.length }} 道题目</p>
     <div v-if="!draft.questions.length" class="scale-editor-empty">
       还没有题目，添加题目与选项开始配置。
     </div>
-    <article v-for="(question, index) in draft.questions" :key="question.id" class="scale-question">
+    <article v-for="{ question, index } in matches" :key="question.id" class="scale-question">
       <div class="scale-question-head">
         <strong>第 {{ index + 1 }} 题</strong
         ><button v-if="editing" class="scale-remove" @click="draft.questions.splice(index, 1)">

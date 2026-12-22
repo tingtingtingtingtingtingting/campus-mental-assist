@@ -287,20 +287,22 @@ Page({
       sessionFinishing,
       summaryFailed,
     } = this.data;
-    if (
-      !session ||
-      isLoading ||
-      isTyping ||
-      sessionEnded ||
-      (sessionFinishing && !summaryFailed)
-    )
+    const hint = isLoading ? "正在处理，请稍候"
+      : isTyping ? "请等待当前回复完成"
+      : !session ? "请先发送一条消息"
+      : sessionFinishing && !summaryFailed ? "正在生成对话小结"
+      : sessionEnded ? "本次对话已结束" : "";
+    if (hint) {
+      wx.showToast({ title: hint, icon: "none" });
       return;
+    }
     if (summaryFailed) return this.generateSummary();
     wx.showModal({
       title: "结束本次对话？",
       content:
         "结束后会生成一份小结，保存到「我的小结」，可在预约时选择授权给教师。",
-      confirmText: "结束并保存",
+      confirmText: "结束对话",
+      fail: () => wx.showToast({ title: "确认框打开失败，请重试", icon: "none" }),
       success: ({ confirm }) => {
         if (confirm) this.generateSummary();
       },

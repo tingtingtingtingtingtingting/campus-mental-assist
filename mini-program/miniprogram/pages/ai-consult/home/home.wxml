@@ -94,7 +94,7 @@
     <view class="action-buttons">
       <view wx:if="{{!sessionEnded}}" class="action-btn finish-btn {{isTyping || isLoading ? 'chat-action-disabled' : ''}}" bindtap="endSession">
         <text class="icon">✓</text>
-        <text>{{summaryFailed ? '重试小结' : '结束本次对话'}}</text>
+        <text>{{summaryFailed ? '重试小结' : sessionFinishing ? '正在生成小结' : isTyping ? '等待回复完成' : '结束本次对话'}}</text>
       </view>
       <view wx:else class="action-btn finish-btn" bindtap="startNewSession">
         <text class="icon">＋</text>
