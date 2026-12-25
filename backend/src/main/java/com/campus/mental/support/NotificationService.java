@@ -1,6 +1,8 @@
 package com.campus.mental.support;
 
 import com.campus.mental.common.api.*;
+import com.campus.mental.common.exception.BusinessException;
+import com.campus.mental.common.exception.ErrorCode;
 // Domain events are written with their inbox messages in the business transaction.
 import com.campus.mental.security.AuthPrincipal;
 import org.springframework.stereotype.Service;
@@ -80,21 +82,46 @@ public class NotificationService {
     }
     private Object value(Boolean next,Object previous){return next==null?previous:next;}
 
-    public PageResult<Map<String,Object>> list(AuthPrincipal actor,PageQuery page,String type,Boolean unread){
-        Filter filter=new Filter().add("recipient_account_id=?",actor.accountId()).optional("type=?",type);
-        if(unread!=null)filter.add(unread?"read_at IS NULL":"read_at IS NOT NULL");
-        return repo.page(SELECT,"FROM notification",filter,"created_at DESC,id DESC",page);
+    public PageResult<Map<String, Object>> list(AuthPrincipal actor, PageQuery page, String type, Boolean unread) {
+        Filter filter = new Filter().add("recipient_account_id=? AND deleted_at IS NULL", actor.accountId())
+                .optional("type=?", type);
+        if (unread != null) filter.add(unread ? "read_at IS NULL" : "read_at IS NOT NULL");
+        return repo.page(SELECT, "FROM notification", filter, "created_at DESC,id DESC", page);
     }
-    public long unread(String account){return repo.count("SELECT COUNT(*) FROM notification WHERE recipient_account_id=? AND read_at IS NULL",account);}
-    @Transactional
-    public Map<String,Object> read(AuthPrincipal actor,String id){
-        repo.one("SELECT id FROM notification WHERE id=? AND recipient_account_id=?",id,actor.accountId());
-        repo.update("UPDATE notification SET read_at=? WHERE id=? AND recipient_account_id=? AND read_at IS NULL",now(),id,actor.accountId());
-        return repo.one(SELECT+" FROM notification WHERE id=? AND recipient_account_id=?",id,actor.accountId());
+
+    public long unread(String account) {
+        return repo.count("""
+                SELECT COUNT(*) FROM notification
+                WHERE recipient_account_id=? AND read_at IS NULL AND deleted_at IS NULL
+                """, account);
     }
+
     @Transactional
-    public long readAll(AuthPrincipal actor,String type){
-        return type==null||type.isBlank()?repo.update("UPDATE notification SET read_at=? WHERE recipient_account_id=? AND read_at IS NULL",now(),actor.accountId())
-                :repo.update("UPDATE notification SET read_at=? WHERE recipient_account_id=? AND type=? AND read_at IS NULL",now(),actor.accountId(),type);
+    public void delete(AuthPrincipal actor, String id) {
+        int changed = repo.update("""
+                UPDATE notification SET deleted_at=?
+                WHERE id=? AND recipient_account_id=? AND deleted_at IS NULL
+                """, now(), id, actor.accountId());
+        if (changed == 0) throw new BusinessException(ErrorCode.NOT_FOUND);
+    }
+
+    @Transactional
+    public Map<String, Object> read(AuthPrincipal actor, String id) {
+        repo.update("""
+                UPDATE notification SET read_at=?
+                WHERE id=? AND recipient_account_id=? AND read_at IS NULL AND deleted_at IS NULL
+                """, now(), id, actor.accountId());
+        return repo.one(SELECT + " FROM notification WHERE id=? AND recipient_account_id=? AND deleted_at IS NULL",
+                id, actor.accountId());
+    }
+
+    @Transactional
+    public long readAll(AuthPrincipal actor, String type) {
+        String sql = """
+                UPDATE notification SET read_at=?
+                WHERE recipient_account_id=? AND read_at IS NULL AND deleted_at IS NULL
+                """;
+        return type == null || type.isBlank() ? repo.update(sql, now(), actor.accountId())
+                : repo.update(sql + " AND type=?", now(), actor.accountId(), type);
     }
 }

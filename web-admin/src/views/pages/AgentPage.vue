@@ -1,147 +1,242 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, nextTick, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { data } from '../../data/store'
-import { session } from '../../data/auth'
-import { canReadRecord, isAdmin } from '../../data/permissions'
 import BaseIcon from '../../components/BaseIcon.vue'
+import { apiRequest } from '../../data/auth'
+import { timeText } from '../../data/supportApi'
+import { isAdmin } from '../../data/permissions'
 import './AgentPage.css'
 
 const router = useRouter()
 const question = ref('')
-const answer = ref(null)
+const turns = ref([])
+const thread = ref(null)
+const busy = ref(false)
+const conversations = ref([])
+const currentId = ref('')
+const historyVisible = ref(false)
+const loadError = ref('')
+const historyUrl = '/workspace/agent/conversations'
+const currentTitle = computed(
+  () =>
+    conversations.value.find((item) => item.conversationId === currentId.value)?.title || '新对话',
+)
+const sourceLabels = {
+  bookings: '咨询管理',
+  schedule: '日程安排',
+  emergency: '紧急求助',
+  emotions: '学生情绪',
+  feedback: '问题反馈',
+  tree: '树洞管理',
+  assessments: '测评管理',
+  teachers: '教师管理',
+  accounts: '学生管理',
+}
 const prompts = computed(() =>
   isAdmin()
     ? [
-        '查看待处理的问题反馈',
+        '今天星期几？',
+        '还有多少条待处理反馈？',
+        '查看待审核的树洞举报',
+        '有多少个已发布量表？',
         '查看学生账号状态',
         '查看教师账号状态',
-        '查看树洞举报',
-        '查看已发布量表',
       ]
-    : ['查看今天待处理的预约', '查询开放的咨询时段', '查看待接收求助', '学生最近的情绪变化'],
+    : [
+        '今天星期几？',
+        '我今天有哪些待确认预约？',
+        '下周有哪些可约时段？',
+        '推荐缓解压力的文章',
+        '查看当前待接收的求助',
+        '最近学生的情绪怎么样？',
+      ],
 )
 
-function adminAnswer(text) {
-  if (/量表|测评/.test(text))
-    return {
-      target: 'assessments',
-      message: `当前共有 ${data.scales.length} 个量表，其中 ${data.scales.filter((item) => item.status === 'PUBLISHED').length} 个已发布。可在测评管理查看版本及匿名统计。`,
+async function scrollToEnd() {
+  await nextTick()
+  if (thread.value) thread.value.scrollTop = thread.value.scrollHeight
+}
+
+async function loadConversation(id) {
+  if (busy.value) return
+  busy.value = true
+  loadError.value = ''
+  try {
+    if (!id) {
+      conversations.value = await apiRequest(historyUrl)
+      id = conversations.value[0]?.conversationId
     }
-  if (/树洞|举报/.test(text))
-    return {
-      target: 'tree',
-      message: `当前有 ${data.tree.flatMap((post) => post.reports).filter((report) => report.status === 'PENDING').length} 条待处理树洞举报。`,
-    }
-  if (/反馈|待办/.test(text))
-    return {
-      target: 'feedback',
-      message: `当前有 ${data.feedback.filter((item) => item.status === '待处理').length} 条待处理反馈。`,
-    }
-  if (/学生|账号/.test(text) && !/教师|老师/.test(text))
-    return {
-      target: 'accounts',
-      message: `学生账号共 ${data.accounts.length} 个，其中 ${data.accounts.filter((item) => item.status === '正常').length} 个正常使用。`,
-    }
-  if (/教师|老师/.test(text))
-    return {
-      target: 'teachers',
-      message: `教师账号共 ${data.teachers.length} 个，其中 ${data.teachers.filter((item) => item.status === '正常').length} 个正常使用。`,
-    }
-  if (/设置|资料|密码/.test(text))
-    return { target: 'settings', message: '可在个人设置中维护当前账号资料。' }
-  return {
-    target: 'feedback',
-    message: '可以查询问题反馈、学生账号、教师账号、树洞管理、测评管理和个人设置。',
+    turns.value = id ? await apiRequest(historyUrl + '/' + encodeURIComponent(id)) : []
+    currentId.value = id || ''
+    question.value = ''
+    historyVisible.value = false
+    scrollToEnd()
+  } catch (error) {
+    loadError.value = error.message
+  } finally {
+    busy.value = false
   }
 }
 
-function teacherAnswer(text) {
-  if (/情绪/.test(text))
-    return {
-      target: 'emotions',
-      message: `近期有情绪记录的学生 ${data.emotions.filter((item) => item.days > 0).length} 人。`,
-    }
-  if (/预约|待办/.test(text))
-    return {
-      target: 'bookings',
-      message: `当前有 ${data.bookings.filter((item) => canReadRecord('bookings', item) && item.status === 'PENDING').length} 个待确认预约。`,
-    }
-  if (/求助/.test(text))
-    return {
-      target: 'emergency',
-      message: `当前有 ${data.emergency.filter((item) => canReadRecord('emergency', item) && item.status === 'WAITING_ACK').length} 条待接收求助。`,
-    }
-  if (/时段|日程/.test(text))
-    return {
-      target: 'schedule',
-      message: `当前开放 ${data.schedule.filter((item) => item.teacherId === session.user?.teacherId && item.status === 'OPEN').length} 个本人时段。`,
-    }
-  return { target: 'dashboard', message: '可以查询本人预约、日程、紧急求助和学生情绪。' }
+onMounted(() => loadConversation())
+
+function newConversation() {
+  currentId.value = ''
+  turns.value = []
+  question.value = ''
+  historyVisible.value = false
+  loadError.value = ''
 }
 
-function ask(text = question.value) {
-  const value = text.trim()
-  if (!value) return
-  answer.value = isAdmin() ? adminAnswer(value) : teacherAnswer(value)
+function sendOnEnter(event) {
+  if (event.isComposing) return
+  event.preventDefault()
+  ask()
+}
+
+async function ask(value = question.value) {
+  const text = value.trim()
+  if (!text || busy.value) return
   question.value = ''
+  busy.value = true
+  turns.value.push({ question: text, answer: null, error: '' })
+  const turn = turns.value.at(-1)
+  scrollToEnd()
+  try {
+    const answer = await apiRequest('/workspace/agent', {
+      method: 'POST',
+      body: { question: text, conversationId: currentId.value || null },
+    })
+    turn.answer = answer
+    const conversationId = answer.conversationId
+    const title = currentId.value ? currentTitle.value : text
+    currentId.value = conversationId
+    conversations.value = [
+      { conversationId, title, updatedAt: new Date().toISOString() },
+      ...conversations.value.filter((item) => item.conversationId !== conversationId),
+    ]
+  } catch (failure) {
+    turn.error = failure.message
+    if (!question.value) question.value = text
+  } finally {
+    busy.value = false
+    scrollToEnd()
+  }
 }
 </script>
 
 <template>
-  <div :class="['agent-page', { 'agent-page-admin': isAdmin() }]">
-    <div class="page-head">
+  <main :class="['agent-page', { 'agent-page-admin': isAdmin() }]">
+    <header class="agent-heading">
+      <span class="agent-symbol"><BaseIcon name="sparkles" :size="24" /></span>
       <div>
-        <div class="eyebrow">WORKSPACE ASSISTANT</div>
-        <h1>AI Agent</h1>
-        <p>
-          {{
-            isAdmin()
-              ? '查看反馈与账号管理概况，快速进入对应页面。'
-              : '查询有来源的咨询事项与情绪记录。'
-          }}
-        </p>
+        <h1>AI 助手</h1>
+        <p>{{ isAdmin() ? '日常问答与管理事务' : '日常问答与咨询工作' }}</p>
       </div>
-    </div>
-    <div class="agent-layout">
-      <section class="panel agent-main">
-        <div class="agent-orb"><BaseIcon name="sparkles" :size="34" /></div>
-        <h2>{{ isAdmin() ? '管理事务，一处掌握' : '有什么需要我协助？' }}</h2>
-        <p>
-          {{
-            isAdmin()
-              ? '从反馈处理到账号状态，选择一个问题开始。'
-              : '可以查询待办、可预约时段与学生情绪变化。'
-          }}
-        </p>
-        <div class="agent-prompts">
-          <button v-for="item in prompts" :key="item" @click="ask(item)">
-            {{ item }} <span>↗</span>
-          </button>
+      <div class="agent-header-actions">
+        <button
+          class="agent-history-toggle"
+          :aria-expanded="historyVisible"
+          @click="historyVisible = !historyVisible"
+        >
+          <BaseIcon name="message" :size="18" /> 历史对话
+        </button>
+        <button class="agent-new" :disabled="busy || !turns.length" @click="newConversation">
+          ＋ 新对话
+        </button>
+      </div>
+    </header>
+    <p v-if="loadError" class="agent-error" role="alert">
+      {{ loadError }} <button class="agent-source" @click="loadConversation()">重新加载</button>
+    </p>
+    <section class="agent-sheet">
+      <aside v-if="historyVisible" class="agent-history" aria-label="历史对话">
+        <div class="agent-history-head">
+          <strong>历史对话</strong>
+          <button aria-label="关闭历史对话" @click="historyVisible = false">×</button>
         </div>
-        <div v-if="answer" class="agent-answer">
-          <strong>查询结果</strong>
-          <p>{{ answer.message }}</p>
-          <button class="text-button" @click="router.push(`/app/${answer.target}`)">
-            查看来源 →
-          </button>
-        </div>
-        <div class="agent-input">
-          <input
-            v-model="question"
-            :placeholder="isAdmin() ? '输入反馈或账号管理问题' : '输入工作相关问题'"
-            @keyup.enter="ask()"
-          />
-          <button @click="ask()">发送 →</button>
-        </div>
-      </section>
-      <aside class="panel agent-side">
-        <h3>使用说明</h3>
-        <p>结果只基于当前账号有权查看的信息。</p>
-        <div class="rule">✓ 查询结果可跳转来源页面</div>
-        <div class="rule">✓ 资料变更由本人确认</div>
-        <div class="rule">✓ 访问范围遵循角色权限</div>
+        <p v-if="!conversations.length">还没有历史对话</p>
+        <button
+          v-for="item in conversations"
+          :key="item.conversationId"
+          class="agent-history-item"
+          :class="{ selected: item.conversationId === currentId }"
+          :disabled="busy"
+          @click="loadConversation(item.conversationId)"
+        >
+          <span>{{ item.title }}</span>
+          <small>{{ timeText(item.updatedAt) }}</small>
+        </button>
       </aside>
-    </div>
-  </div>
+      <div ref="thread" class="agent-thread" role="log" aria-live="polite">
+        <div v-if="!turns.length" class="agent-intro">
+          <h2>{{ busy ? '正在加载对话…' : '你好，今天想聊些什么？' }}</h2>
+          <div v-if="!busy" class="agent-shortcuts">
+            <button v-for="item in prompts" :key="item" @click="ask(item)">{{ item }} ↗</button>
+          </div>
+        </div>
+        <h2 v-else class="agent-thread-title">{{ currentTitle }}</h2>
+        <article v-for="(turn, index) in turns" :key="index" class="agent-turn">
+          <p class="agent-question">{{ turn.question }}</p>
+          <div class="agent-reply">
+            <span class="agent-avatar"><BaseIcon name="sparkles" :size="18" /></span>
+            <div class="agent-answer">
+              <p v-if="turn.error" class="agent-error" role="alert">{{ turn.error }}</p>
+              <p v-else-if="!turn.answer" class="agent-loading">正在思考…</p>
+              <template v-else>
+                <p>
+                  <template
+                    v-for="(part, i) in turn.answer.message.split(/(\*\*[^*\n]+\*\*)/g)"
+                    :key="i"
+                  >
+                    <strong v-if="i % 2">{{ part.slice(2, -2) }}</strong>
+                    <template v-else>{{ part }}</template>
+                  </template>
+                </p>
+                <ul v-if="turn.answer.cards.length">
+                  <li v-for="card in turn.answer.cards" :key="card.id">
+                    <BaseIcon
+                      :name="
+                        card.kind === 'ARTICLE'
+                          ? 'book'
+                          : card.kind === 'TEACHER'
+                            ? 'user'
+                            : 'calendar'
+                      "
+                      :size="21"
+                    />
+                    <div>
+                      <strong>{{ card.title }}</strong>
+                      <span>{{ card.detail }}</span>
+                    </div>
+                  </li>
+                </ul>
+                <button
+                  v-if="turn.answer.section"
+                  class="agent-source"
+                  @click="router.push('/app/' + turn.answer.section)"
+                >
+                  打开{{ sourceLabels[turn.answer.section] }} →
+                </button>
+              </template>
+            </div>
+          </div>
+        </article>
+      </div>
+      <form class="agent-compose" @submit.prevent="ask()">
+        <textarea
+          v-model="question"
+          rows="2"
+          maxlength="500"
+          aria-label="发送消息"
+          placeholder="输入问题，或接着上面的话题聊聊…"
+          @keydown.enter.exact="sendOnEnter"
+        ></textarea>
+        <div class="agent-actions">
+          <span>Enter 发送 · Shift + Enter 换行</span>
+          <button :disabled="busy || !question.trim()">发送 ↑</button>
+        </div>
+      </form>
+    </section>
+  </main>
 </template>

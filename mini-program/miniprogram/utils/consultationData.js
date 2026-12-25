@@ -69,9 +69,12 @@ async function listSummaries() {
   return rows.map(item => ({ ...item, dateText: dateTime(item.createdAt), labels: item.emotionLabels, count: item.messageCount }))
 }
 async function summaryDetail(id) { return content.request('/me/ai-summaries/' + id) }
+function deleteSummary(id) {
+  return content.request('/me/ai-summaries/' + encodeURIComponent(id), 'DELETE')
+}
 async function revokeConsent(id, version) {
   return content.request('/me/sharing-consents/' + id + '/revoke', 'POST', { version })
 }
 
 module.exports = { listTeachers, availableSlots, createBooking, listBookings, bookingDetail, cancelBooking, rateBooking,
-  respondReschedule, listSummaries, summaryDetail, revokeConsent }
+  respondReschedule, listSummaries, summaryDetail, deleteSummary, revokeConsent }

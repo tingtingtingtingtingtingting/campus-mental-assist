@@ -1,5 +1,6 @@
 package com.campus.mental.chat;
 
+import com.campus.mental.agent.AgentResult;
 import com.campus.mental.consultation.ConsultationRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -149,6 +150,11 @@ public class ChatJobService {
 
     @Transactional
     public void completeReply(Job job, String answer) {
+        completeReply(job, answer, List.of());
+    }
+
+    @Transactional
+    public void completeReply(Job job, String answer, List<AgentResult.Card> cards) {
         var session = lockSession(job);
         if (!ownsLease(job)) {
             return;
@@ -165,9 +171,9 @@ public class ChatJobService {
         }
         long sequence = ((Number) message.get("sequenceNo")).longValue() + 1;
         repo.update("""
-                INSERT INTO ai_message(id,session_id,sender,text,status,reply_to_message_id,sequence_no,created_at,updated_at)
-                VALUES(?,?,'ASSISTANT',?,'COMPLETED',?,?,?,?)
-                """, id(), job.sessionId(), answer, job.targetId(), sequence, now(), now());
+                INSERT INTO ai_message(id,session_id,sender,text,status,reply_to_message_id,sequence_no,created_at,updated_at,agent_cards)
+                VALUES(?,?,'ASSISTANT',?,'COMPLETED',?,?,?,?,?)
+                """, id(), job.sessionId(), answer, job.targetId(), sequence, now(), now(), cards.isEmpty() ? null : repo.encode(cards));
         repo.update("UPDATE ai_message SET status='COMPLETED',error_code=NULL,updated_at=? WHERE id=?",
                 now(), job.targetId());
         repo.update("UPDATE ai_session SET updated_at=?,version=version+1 WHERE id=?", now(), job.sessionId());

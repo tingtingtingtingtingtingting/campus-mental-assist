@@ -14,11 +14,29 @@ const errors = {
   MODEL_INVALID_SUMMARY: "小结生成失败，请重试",
 };
 
+const cardStyles = {
+  TEACHER: { label: "咨询师", action: "查看排班", icon: "people" },
+  SLOT: { label: "线下咨询", action: "去预约", icon: "calendar" },
+  CONSULT: { label: "线下咨询", action: "查看排班", icon: "calendar" },
+  ARTICLE: { label: "心理百科", action: "阅读", icon: "read" },
+  SCALE: { label: "心理测评", action: "查看", icon: "form" },
+};
+
 function messageView(item) {
+  const agentCards = (item.agentCards || [])
+    .filter((card) => cardStyles[card.kind])
+    .map((card) => ({ ...card, ...cardStyles[card.kind] }));
   return {
     ...item,
+    agentCards,
     type: item.sender === "STUDENT" ? "user" : "ai",
     content: item.text,
+    parts: item.sender === "ASSISTANT"
+      ? item.text.split(/(\*\*[^*\n]+\*\*)/g).map((part, index) => ({
+        bold: index % 2 === 1,
+        text: index % 2 === 1 ? part.slice(2, -2) : part,
+      }))
+      : null,
     timeText: time(item.createdAt),
     errorText: errors[item.errorCode] || "回复生成失败，请重试",
   };

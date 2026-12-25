@@ -106,8 +106,29 @@
   border-radius: 0;
   text-align: left;
 }
-.notification-row:hover,
-.notification-row.unread {
+.notice-entry {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #e8efee;
+}
+.notice-entry .notification-row {
+  flex: 1;
+  min-width: 0;
+  border: none;
+}
+.notice-entry .notice-delete {
+  color: #886368;
+  background: transparent;
+  padding: 10px 14px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.notice-entry .notice-delete:hover {
+  color: #a33d44;
+  background: #fff0ef;
+}
+.notice-entry:hover,
+.notice-entry.unread {
   background: #f2faf8;
 }
 .unread-dot {

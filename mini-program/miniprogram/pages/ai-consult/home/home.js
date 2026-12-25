@@ -26,6 +26,10 @@ Page({
     userInfo: null,
     scrollIntoView: "",
     quickQuestions: {
+      campus: {
+        title: "校园资源",
+        questions: ["可以介绍这几个心理咨询老师吗？", "这周五下午哪位老师可以预约？", "有哪些缓解压力的文章？", "有哪些关于睡眠的量表？"],
+      },
       stress: {
         title: "💼 压力管理",
         questions: [
@@ -59,7 +63,7 @@ Page({
         ],
       },
     },
-    activeCategory: "stress",
+    activeCategory: "campus",
   },
 
   onShow() {
@@ -168,7 +172,12 @@ Page({
     if (pending) this.pollMessage(session.id, pending.id);
     if (session.status === "FINISHING" && !this.data.summaryFailed)
       this.pollSummary(session.id);
-    this.scrollToBottom();
+    const latest = rows[rows.length - 1];
+    if (latest?.agentCards?.length && !summary) {
+      this.setData({ scrollIntoView: "msg-" + rows.length });
+    } else {
+      this.scrollToBottom();
+    }
   },
 
   schedulePoll(callback, delay = 1800) {
@@ -353,6 +362,19 @@ Page({
         }
       },
     });
+  },
+
+  openAgentCard(event) {
+    const card = event.currentTarget.dataset.card;
+    const id = encodeURIComponent(card.id);
+    const routes = {
+      CONSULT: "/pages/consult/consult",
+      TEACHER: "/pages/consult/consult?teacherId=" + id,
+      SLOT: "/pages/consult/consult?slotId=" + id + "&teacherId=" + encodeURIComponent(card.teacherId || ""),
+      ARTICLE: "/pages/post/postKnowledgeDetail/postKnowledgeDetail?id=" + id,
+      SCALE: "/pages/test/test-try/test-try?scaleId=" + id + "&title=" + encodeURIComponent(card.title),
+    };
+    if (routes[card.kind]) wx.navigateTo({ url: routes[card.kind] });
   },
 
   goConsult() {

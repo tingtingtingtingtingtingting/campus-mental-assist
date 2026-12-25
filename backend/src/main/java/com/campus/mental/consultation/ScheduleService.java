@@ -43,12 +43,30 @@ public class ScheduleService {
         return repo.page(TEACHER_SELECT,"FROM teacher t JOIN account a ON a.id=t.account_id",filter,"t.name,t.id",page);
     }
     @Transactional
-    public List<Map<String,Object>> publicSlots(String teacher,LocalDate from,LocalDate to){
-        repo.lockSchedule();lifecycle.expireLocked();
+    public List<Map<String, Object>> publicSlots(String teacher, LocalDate from, LocalDate to) {
+        Filter filter = openSlots(teacher, from, to);
         requireTeacherAvailable(teacher);
-        Filter filter=ConsultationDates.filter(new Filter().add("teacher_id=? AND status='OPEN' AND start_at>?",teacher,now()),"start_at",from,to);
-        return repo.list(SLOT_SELECT+" FROM availability_slot"+filter.sql()+" ORDER BY start_at,id",filter.values());
+        return repo.list(SLOT_SELECT + " FROM availability_slot s" + filter.sql()
+                + " ORDER BY s.start_at,s.id", filter.values());
     }
+
+    @Transactional
+    public List<Map<String, Object>> findOpenSlots(String teacher, LocalDate from, LocalDate to) {
+        Filter filter = openSlots(teacher, from, to);
+        filter.add("a.status='ACTIVE' AND t.accepting_bookings=TRUE");
+        return repo.list("""
+                SELECT s.id, t.id teacherId, t.name teacherName, s.start_at startAt, s.end_at endAt, s.location
+                FROM availability_slot s JOIN teacher t ON t.id=s.teacher_id JOIN account a ON a.id=t.account_id
+                """ + filter.sql() + " ORDER BY s.start_at,s.id", filter.values());
+    }
+
+    private Filter openSlots(String teacher, LocalDate from, LocalDate to) {
+        repo.lockSchedule();
+        lifecycle.expireLocked();
+        Filter filter = new Filter().add("s.status='OPEN' AND s.start_at>?", now()).optional("s.teacher_id=?", teacher);
+        return ConsultationDates.filter(filter, "s.start_at", from, to);
+    }
+
     @Transactional
     public PageResult<Map<String,Object>> staffSlots(AuthPrincipal actor,PageQuery page,LocalDate from,LocalDate to,String status){
         repo.lockSchedule();lifecycle.expireLocked();

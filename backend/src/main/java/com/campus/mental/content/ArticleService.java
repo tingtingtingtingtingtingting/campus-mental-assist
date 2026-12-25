@@ -59,7 +59,8 @@ public class ArticleService {
         if (featured != null) filters.add("a.featured=?",featured);
         if (keyword != null && !keyword.isBlank()) {
             String pattern = "%" + keyword + "%";
-            filters.add("(a.title LIKE ? OR a.summary LIKE ? OR CAST(a.tags AS CHAR) LIKE ?)",pattern,pattern,pattern);
+            filters.add("(a.title LIKE ? OR a.summary LIKE ? OR a.category LIKE ? OR CAST(a.tags AS CHAR) LIKE ?)",
+                    pattern, pattern, pattern, pattern);
         }
         String order = switch (sort == null ? "" : sort) {
             case "VIEW_DESC" -> "viewCount DESC,";

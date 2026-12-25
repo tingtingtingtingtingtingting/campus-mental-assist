@@ -35,7 +35,8 @@ public class ScaleService {
         else filter.add("status='PUBLISHED' AND current_version_id IS NOT NULL");
         if(keyword!=null&&!keyword.isBlank()){
             String pattern="%"+keyword+"%";
-            filter.add("(title LIKE ? OR code LIKE ? OR description LIKE ?)",pattern,pattern,pattern);
+            filter.add("(title LIKE ? OR code LIKE ? OR description LIKE ? OR category LIKE ?)",
+                    pattern, pattern, pattern, pattern);
         }
         return repo.page(SELECT.substring(0,SELECT.lastIndexOf("FROM scale")),"FROM scale",filter,"title,id",page);
     }

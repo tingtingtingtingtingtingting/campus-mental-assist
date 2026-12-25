@@ -38,7 +38,7 @@ public class ConsultationRepository {
         Map<String,Object> row=new LinkedCaseInsensitiveMap<>(input.size(), Locale.ROOT);
         row.putAll(input);
         row.replaceAll((key,value)->value instanceof Timestamp ts?ts.toInstant():value instanceof LocalDateTime date?date.toInstant(ZoneOffset.UTC):value);
-        for(String field:List.of("specialties","emotionLabels")){
+        for(String field:List.of("specialties","emotionLabels","agentCards","agentAnswer")){
             Object value=row.get(field);
             if(value==null)continue;
             try{

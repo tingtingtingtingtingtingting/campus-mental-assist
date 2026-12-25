@@ -75,6 +75,30 @@ Page({
     }
   },
 
+  confirmDelete(event) {
+    const id = event.currentTarget.dataset.id;
+    wx.showModal({
+      title: "删除这份小结？",
+      content: "删除后无法在我的小结中恢复。已随预约共享的副本可在我的预约中撤回授权。",
+      confirmText: "删除",
+      confirmColor: "#b54444",
+      success: ({ confirm }) => {
+        if (confirm) this.deleteSummary(id);
+      },
+    });
+  },
+
+  async deleteSummary(id) {
+    try {
+      await bookingData.deleteSummary(id);
+      setSelectedIds(getSelectedIds().filter((selected) => selected !== id));
+      this.setData({ summaries: this.data.summaries.filter((item) => item.id !== id) });
+      wx.showToast({ title: "小结已删除", icon: "success" });
+    } catch (error) {
+      wx.showToast({ title: error.message, icon: "none" });
+    }
+  },
+
   confirmSelection() {
     setSelectedIds(this.data.selectedIds);
     wx.navigateBack();

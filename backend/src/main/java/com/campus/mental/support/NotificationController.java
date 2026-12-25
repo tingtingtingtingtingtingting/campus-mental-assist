@@ -30,6 +30,12 @@ public class NotificationController {
     public ApiResponse<?> count(@AuthenticationPrincipal AuthPrincipal actor){
         return ApiResponse.success(Map.of("count",notifications.unread(actor.accountId())));
     }
+    @DeleteMapping("/me/notifications/{id}")
+    public ApiResponse<?> delete(@AuthenticationPrincipal AuthPrincipal actor, @PathVariable String id) {
+        notifications.delete(actor, id);
+        return ApiResponse.success(null);
+    }
+
     @PostMapping("/me/notifications/{id}/read")
     public ApiResponse<?> read(@AuthenticationPrincipal AuthPrincipal actor,@PathVariable String id){
         return ApiResponse.success(notifications.read(actor,id));

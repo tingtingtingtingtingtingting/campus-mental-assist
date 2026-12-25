@@ -54,4 +54,10 @@ public class StudentConsultationController {
     public ApiResponse<?> summaries(@AuthenticationPrincipal AuthPrincipal actor,@Valid PageQuery page){return ApiResponse.success(sharing.summaries(actor,page));}
     @GetMapping("/me/ai-summaries/{id}")
     public ApiResponse<?> summary(@AuthenticationPrincipal AuthPrincipal actor,@PathVariable String id){return ApiResponse.success(sharing.summary(actor,id));}
+
+    @DeleteMapping("/me/ai-summaries/{id}")
+    public ApiResponse<?> deleteSummary(@AuthenticationPrincipal AuthPrincipal actor, @PathVariable String id) {
+        sharing.deleteSummary(actor, id);
+        return ApiResponse.success(null);
+    }
 }

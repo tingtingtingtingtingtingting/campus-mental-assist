@@ -129,6 +129,9 @@ async function unreadCount() {
 async function read(id) {
   return content.request("/me/notifications/" + id + "/read", "POST");
 }
+function deleteNotification(id) {
+  return content.request("/me/notifications/" + encodeURIComponent(id), "DELETE");
+}
 async function readAll() {
   return content.request("/me/notifications/read-all", "POST");
 }
@@ -156,6 +159,7 @@ module.exports = {
   unreadCount,
   read,
   readAll,
+  deleteNotification,
   preferences,
   savePreferences,
 };

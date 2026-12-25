@@ -22,6 +22,7 @@
     <view class="card-copy">{{selectMode ? "查看全文或选择授权" : "点击查看对话小结"}}</view>
     <view class="card-foot"><text>{{item.count}} 条发言</text><text>{{item.emotionText}}</text></view>
     <view wx:if="{{selectMode}}" class="preview" data-id="{{item.id}}" catchtap="previewSummary">查看全文</view>
+    <button wx:else class="delete-summary" size="mini" data-id="{{item.id}}" catchtap="confirmDelete">删除小结</button>
   </view>
 
   <view wx:if="{{selectMode}}" class="selection-bar">

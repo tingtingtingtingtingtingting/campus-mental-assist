@@ -1,5 +1,6 @@
 package com.campus.mental.chat;
 
+import com.campus.mental.agent.CampusAgent;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,13 +14,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Component
 public class ChatWorker {
     private static final Logger log = LoggerFactory.getLogger(ChatWorker.class);
+    private final CampusAgent agent;
     private final ChatJobService jobs;
     private final ChatModelClient model;
     private final AtomicBoolean running = new AtomicBoolean();
     private final ExecutorService executor = Executors.newSingleThreadExecutor(
             Thread.ofPlatform().name("ai-chat-worker").factory());
 
-    public ChatWorker(ChatJobService jobs, ChatModelClient model) {
+    public ChatWorker(ChatJobService jobs, ChatModelClient model, CampusAgent agent) {
+        this.agent = agent;
         this.jobs = jobs;
         this.model = model;
     }
@@ -55,11 +58,11 @@ public class ChatWorker {
                 jobs.cancel(job);
                 return;
             }
-            String reply = model.complete(prompt, job.isReply() ? 900 : 1200);
             if (job.isReply()) {
-                jobs.completeReply(job, reply);
+                var answer = agent.studentReply(prompt);
+                jobs.completeReply(job, answer.message(), answer.cards());
             } else {
-                jobs.completeSummary(job, jobs.parseSummary(reply), model.modelName());
+                jobs.completeSummary(job, jobs.parseSummary(model.complete(prompt, 1200)), model.modelName());
             }
         } catch (ChatModelClient.ModelFailure failure) {
             jobs.fail(job, failure.code());

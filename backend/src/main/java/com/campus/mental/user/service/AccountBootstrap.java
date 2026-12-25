@@ -53,9 +53,9 @@ public class AccountBootstrap implements ApplicationRunner {
             people.insertAccount("acc_dev_admin", "admin", hash, Role.ADMIN);
             people.insertAdmin("acc_dev_admin", "管理员");
         }
-        seedTeacher("teacher", "tea_001", "张老师", "T001", List.of("情绪管理","人际关系"), hash);
-        seedTeacher("teacher2", "tea_002", "李老师", "T002", List.of("学业压力","睡眠"), hash);
-        seedTeacher("teacher3", "tea_003", "王老师", "T003", List.of("家庭沟通"), hash);
+        seedTeacher("teacher", "tea_001", "张明远", "T001", List.of("情绪管理","人际关系"), hash);
+        seedTeacher("teacher2", "tea_002", "李舒宁", "T002", List.of("学业压力","睡眠"), hash);
+        seedTeacher("teacher3", "tea_003", "王思齐", "T003", List.of("家庭沟通"), hash);
         seedStudent("student", "stu_001","林同学","202301001","计算机学院","2023级",hash);
         seedStudent("202302018", "stu_002","陈同学","202302018","文学院","2023级",hash);
         seedStudent("202401028", "stu_003","周同学","202401028","管理学院","2024级",hash);

@@ -3,7 +3,22 @@
   <view wx:if="{{showPreferences}}" class="notice-card pref-card"><view class="notice-head"><text class="notice-heading">通知偏好</text><text bindtap="closePreferences">关闭</text></view><text class="notice-muted">普通站内消息可按需设置，必要求助通知始终保留。</text><view wx:for="{{preferenceFields}}" wx:key="key" class="pref-row"><text>{{item.label}}</text><switch checked="{{preferences[item.key]}}" data-key="{{item.key}}" bindchange="toggle" color="#218b80" /></view><button class="notice-save" bindtap="save" disabled="{{busy}}">保存偏好</button></view>
   <view class="notice-tabs"><view class="{{filter===''?'chosen':''}}" data-filter="" bindtap="changeFilter">全部</view><view class="{{filter==='true'?'chosen':''}}" data-filter="true" bindtap="changeFilter">未读</view><view class="{{filter==='false'?'chosen':''}}" data-filter="false" bindtap="changeFilter">已读</view></view>
   <view wx:for="{{rows}}" wx:key="id" class="notice-card notice-row {{!item.readAt?'unread':''}}" data-id="{{item.id}}" bindtap="open">
-    <view class="notice-icon">{{item.type==='EMERGENCY'?'!':'✉'}}</view><view class="notice-body"><view class="notice-head"><text class="notice-heading">{{item.title}}</text><view wx:if="{{!item.readAt}}" class="notice-dot"></view></view><text class="notice-copy">{{item.summary}}</text><text class="notice-muted">{{item.typeText}} · {{item.timeText}}</text></view><text class="notice-arrow">›</text>
+    <view class="notice-icon {{item.type === 'EMERGENCY' ? 'urgent' : ''}}">
+      <text class="{{item.type === 'EMERGENCY' ? 'cuIcon-warn' : 'cuIcon-message'}}"></text>
+    </view>
+    <view class="notice-body">
+      <view class="notice-head">
+        <text class="notice-heading">{{item.title}}</text>
+        <view wx:if="{{!item.readAt}}" class="notice-dot"></view>
+      </view>
+      <text class="notice-copy">{{item.summary}}</text>
+      <view class="notice-footer">
+        <text class="notice-muted">{{item.typeText}} · {{item.timeText}}</text>
+        <button class="notice-delete" data-id="{{item.id}}" catchtap="confirmDelete" aria-label="删除通知">
+          <text class="cuIcon-delete"></text>删除
+        </button>
+      </view>
+    </view>
   </view>
   <view wx:if="{{!rows.length}}" class="notice-card notice-muted">暂无通知消息</view>
 </view>

@@ -62,6 +62,24 @@ public class WorkspaceSummaryService {
         return Map.of("from",from,"to",to,"counts",counts,"todos",items,"workItems",items,"calendar",calendar,
                 "emotionCoverage",Map.of("from",from,"to",to,"withRecords",recorded,"withoutRecords",all-recorded));
     }
+    public record EmotionOverview(long students, long records, List<String> labels) {}
+
+    public EmotionOverview emotions(LocalDate from, LocalDate to) {
+        var start = ts(BusinessTime.startOfDay(from));
+        var end = ts(BusinessTime.endExclusive(to));
+        String visible = """
+                FROM emotion_record e JOIN student s ON s.id=e.student_id JOIN account a ON a.id=s.account_id
+                WHERE a.status='ACTIVE' AND e.visibility='STUDENT_AND_TEACHER'
+                  AND e.recorded_at>=? AND e.recorded_at<?
+                """;
+        var counts = repo.one("SELECT COUNT(DISTINCT e.student_id) students, COUNT(*) records " + visible, start, end);
+        var labels = repo.list("SELECT e.label, COUNT(*) amount " + visible
+                + " AND e.label IS NOT NULL AND e.label<>'' GROUP BY e.label ORDER BY amount DESC,e.label LIMIT 4",
+                start, end).stream().map(row -> row.get("label") + " " + row.get("amount") + " 条").toList();
+        return new EmotionOverview(((Number) counts.get("students")).longValue(),
+                ((Number) counts.get("records")).longValue(), labels);
+    }
+
     public Map<String,Object> management(){
         return Map.of(
                 "studentCounts",accounts("STUDENT"),"teacherCounts",accounts("TEACHER"),

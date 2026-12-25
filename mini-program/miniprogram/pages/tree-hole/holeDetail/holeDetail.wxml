@@ -19,14 +19,29 @@
           <image class="content-img" src="{{item}}" mode="aspectFill" bindtap="previewImg" data-index="{{idx}}"></image>
         </block>
       </view>
+      <view wx:if="{{topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="topic-tools">
+        <button class="topic-control topic-reaction {{topic.liked ? 'is-liked' : ''}}"
+                bindtap="onLikeClick" hover-class="topic-pressed"
+                aria-label="{{topic.liked ? '取消点赞' : '点赞'}}，当前 {{topic.likeCount || 0}} 个赞">
+          <text aria-hidden="true" class="reaction-icon {{topic.liked ? 'cuIcon-likefill' : 'cuIcon-like'}}"></text>
+          <text>{{topic.liked ? '已赞' : '点赞'}}</text>
+          <text wx:if="{{topic.likeCount > 0}}" class="reaction-count">{{topic.likeCount}}</text>
+        </button>
+        <button class="topic-control topic-reaction {{topic.bookmarked ? 'is-saved' : ''}}"
+                bindtap="onBookmarkClick" hover-class="topic-pressed"
+                aria-label="{{topic.bookmarked ? '取消收藏' : '收藏帖子'}}">
+          <text aria-hidden="true" class="reaction-icon {{topic.bookmarked ? 'cuIcon-favorfill' : 'cuIcon-favor'}}"></text>
+          <text>{{topic.bookmarked ? '已收藏' : '收藏'}}</text>
+        </button>
+        <button wx:if="{{!topic.isOwn}}" class="topic-control topic-report"
+                bindtap="onReportTopic" hover-class="topic-pressed" aria-label="举报帖子">
+          <text aria-hidden="true" class="cuIcon-warn"></text>
+          <text>举报</text>
+        </button>
+      </view>
     </view>
   </view>
 
-  <view wx:if="{{topic && topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="topic-tools">
-    <button class="topic-pill {{topic.liked ? 'liked' : ''}}" bindtap="onLikeClick"><text>{{topic.liked ? '♥' : '♡'}}</text> 点赞 {{topic.likeCount}}</button>
-    <button class="topic-pill {{topic.bookmarked ? 'saved' : ''}}" bindtap="onBookmarkClick"><text>{{topic.bookmarked ? '★' : '☆'}}</text> {{topic.bookmarked ? '已收藏' : '收藏'}}</button>
-    <button wx:if="{{!topic.isOwn}}" class="topic-report" bindtap="onReportTopic">⚑ 举报</button>
-  </view>
   <view wx:if="{{topic && topic.status !== 'HIDDEN' && topic.status !== 'DELETED'}}" class="replay-content-panel">
     <view class="title">回复信箱</view>
     <block wx:if="{{replays.length > 0}}">

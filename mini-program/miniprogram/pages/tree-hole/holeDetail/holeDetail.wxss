@@ -244,11 +244,78 @@
   }
 }
 
-.topic-tools { display:flex; align-items:center; gap:16rpx; padding:18rpx 28rpx; flex-wrap:wrap; }
-.topic-tools button { margin:0; font-size:25rpx; line-height:64rpx; border-radius:40rpx; }
-.topic-tools button::after { border:0; }
-.topic-pill { background:#edf4f3; color:#365e59; padding:0 24rpx; }
-.topic-pill text { font-size:31rpx; vertical-align:middle; }
-.topic-pill.liked { background:#fce8eb; color:#a63e58; }
-.topic-pill.saved { background:#fff1d5; color:#865c17; }
-.topic-tools .topic-report { margin-left:auto; background:transparent; color:#626d74; padding:0 12rpx; }
+.topic-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 28rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #efe7ec;
+}
+
+.topic-tools .topic-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  width: auto;
+  min-height: 76rpx;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 22rpx;
+  box-sizing: border-box;
+  border-radius: 22rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.topic-control::after {
+  border: 0;
+}
+
+.topic-reaction {
+  background: #f8f5f7;
+  color: #594e58;
+}
+
+.reaction-icon {
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.reaction-count {
+  padding-left: 10rpx;
+  border-left: 1rpx solid currentColor;
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-reaction.is-liked {
+  background: #fce6ed;
+  color: #963954;
+}
+
+.topic-reaction.is-saved {
+  background: #fff0d9;
+  color: #805514;
+}
+
+.topic-tools .topic-report {
+  gap: 6rpx;
+  margin-left: auto;
+  padding: 0 10rpx;
+  background: transparent;
+  color: #756d76;
+  font-size: 24rpx;
+}
+
+.topic-report .cuIcon-warn {
+  font-size: 28rpx;
+}
+
+.topic-control.topic-pressed {
+  opacity: 0.75;
+  transform: scale(0.97);
+}

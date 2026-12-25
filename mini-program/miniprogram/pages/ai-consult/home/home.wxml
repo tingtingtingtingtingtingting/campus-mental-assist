@@ -13,10 +13,22 @@
         <image wx:if="{{item.type === 'ai'}}" src="/images/icons/avatar.png" mode="aspectFill"></image>
         <image wx:else src="{{userInfo.avatarUrl || '/images/icons/avatar.png'}}" mode="aspectFill"></image>
       </view>
-      <view class="message-content">
+      <view class="message-content {{item.agentCards.length ? 'has-resources' : ''}}">
         <view class="message-bubble {{item.type}}" bindlongpress="onLongPress" data-content="{{item.content}}">
-          <text selectable>{{item.content}}</text>
+          <text wx:if="{{item.parts}}" selectable><text wx:for="{{item.parts}}" wx:for-item="part" wx:key="index" class="{{part.bold ? 'reply-bold' : ''}}">{{part.text}}</text></text>
+          <text wx:else selectable>{{item.content}}</text>
         </view>
+        <button wx:for="{{item.agentCards}}" wx:for-item="card" wx:key="id"
+                class="resource-card resource-{{card.kind}}" bindtap="openAgentCard"
+                data-card="{{card}}" hover-class="resource-pressed">
+          <view class="resource-heading">
+            <text class="cuIcon-{{card.icon}}"></text>
+            <text>{{card.label}}</text>
+            <text class="resource-action">{{card.action}} ›</text>
+          </view>
+          <text class="resource-title">{{card.title}}</text>
+          <text class="resource-detail">{{card.detail}}</text>
+        </button>
         <view wx:if="{{item.type === 'user' && item.status === 'FAILED'}}" class="chat-status-error">
           <text>{{item.errorText}}</text>
           <button wx:if="{{!sessionFinishing && !sessionEnded}}" class="chat-retry" size="mini" bindtap="retryMessage" disabled="{{isLoading}}">重试回复</button>
@@ -66,7 +78,7 @@
       </view>
       <scroll-view class="category-tabs" scroll-x>
         <view class="tabs-wrapper">
-          <view wx:for="{{['stress', 'emotion', 'sleep', 'relationship']}}" wx:key="*this" class="category-tab {{activeCategory === item ? 'active' : ''}}" bindtap="switchCategory" data-category="{{item}}">
+          <view wx:for="{{['campus', 'stress', 'emotion', 'sleep', 'relationship']}}" wx:key="*this" class="category-tab {{activeCategory === item ? 'active' : ''}}" bindtap="switchCategory" data-category="{{item}}">
             {{quickQuestions[item].title}}
           </view>
         </view>

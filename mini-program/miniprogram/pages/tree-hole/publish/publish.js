@@ -1,3 +1,4 @@
+const { uploadRecording } = require('./recording')
 const auth = require('../../../utils/auth')
 const content = require('../../../utils/content')
 const { PUBLISH_TAGS } = require('../../../utils/treeHoleOptions')
@@ -7,28 +8,46 @@ Page({
     pageTitle: '发布树洞', pageSubtitle: '在这里，认真听见自己的心声',
     avatarUrl: '/images/icons/avatar.png', nickname: '', isAnonymous: true, textContent: '',
     selectedTag: '', tagOptions: PUBLISH_TAGS, imageFiles: [], uploadingImages: false,
-    voiceFileId: '', voiceDurationSec: 0, recordStatus: '', isEditMode: false, topicId: '', version: null
+    voiceFileId: '', voiceDurationSec: 0, recordStatus: '', voicePhase: 'idle', isDevtools: false, previewPath: '', isEditMode: false, topicId: '', version: null
   },
   onLoad(options) {
     const profile = auth.getSession()?.profile || {}
     this.setData({ nickname: profile.nickname || '', avatarUrl: wx.getStorageSync('userAvatarUrl') || '/images/icons/avatar.png' })
     if (options.topicId) this.loadTopic(options.topicId)
-    this.recorder = wx.getRecorderManager()
-    this.onRecordingStop = async result => {
-      if (!this.active) return
-      this.setData({ recordStatus: '上传语音中…' })
-      this.uploadingVoice = true
-      try {
-        const file = await auth.upload(result.tempFilePath, 'TREE_VOICE')
-        this.setData({ voiceFileId: file.id, voiceDurationSec: Math.round((file.durationMs || result.duration || 0) / 1000), recordStatus: '录音已保存' })
-      } catch (error) { content.showError(error); this.setData({ recordStatus: '上传失败' }) }
-      finally { this.uploadingVoice = false }
-    }
+    const device = wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync()
+    this.setData({ isDevtools: device.platform === 'devtools' })
     this.active = true
-    this.recorder.onStop(this.onRecordingStop)
-    this.recorder.onError(() => { if (this.active) this.setData({ recordStatus: '录音失败' }) })
+    this.recorder = wx.getRecorderManager()
+    this.recorder.onStart(() => {
+      if (this.active && this.data.voicePhase === 'starting') {
+        this.setData({ voicePhase: 'recording', recordStatus: '录音中，点击结束' })
+      }
+    })
+    this.recorder.onStop(result => {
+      if (!this.active || !['recording', 'starting', 'stopping'].includes(this.data.voicePhase)) return
+      this.setData({
+        previewPath: result.tempFilePath, voiceFileId: '', voicePhase: 'idle',
+        voiceDurationSec: Math.round((result.duration || 0) / 1000), recordStatus: ''
+      })
+    })
+    this.recorder.onError(error => {
+      if (!this.active || this.data.voicePhase === 'idle') return
+      this.setData({ voicePhase: 'idle', recordStatus: '录音失败，请检查麦克风权限后重试。' })
+      if (/auth|permission|denied/i.test(error.errMsg || '')) {
+        wx.showModal({ title: '需要麦克风权限', content: '开启录音权限后即可录制树洞语音。',
+          confirmText: '去设置', success: res => { if (res.confirm) wx.openSetting({}) } })
+      }
+    })
   },
-  onUnload() { this.active = false },
+  onHide() {
+    if (this.audio) this.audio.stop()
+    if (this.data.voicePhase === 'recording') this.stopRecording()
+  },
+  onUnload() {
+    this.active = false
+    if (['starting', 'recording'].includes(this.data.voicePhase)) this.recorder.stop()
+    if (this.audio) this.audio.destroy()
+  },
   async loadTopic(id) {
     try {
       const item = await content.request('/tree-posts/' + id)
@@ -37,7 +56,7 @@ Page({
       this.setData({ topicId: id, version: item.version, isEditMode: true, pageTitle: '编辑树洞',
         textContent: item.content, selectedTag: item.tags[0] || '', isAnonymous: item.anonymous,
         imageFiles: images, voiceFileId: item.voiceMediaId || '', voiceDurationSec: Math.round((item.voiceDurationMs || 0) / 1000),
-        recordStatus: item.voiceMediaId ? '已保存录音' : '' })
+        recordStatus: '' })
     } catch (error) { content.showError(error); wx.navigateBack() }
   },
   onTextInput(event) { this.setData({ textContent: event.detail.value }) },
@@ -68,32 +87,87 @@ Page({
     const urls = this.data.imageFiles.map(item => item.tempFilePath)
     wx.previewImage({ current: urls[event.currentTarget.dataset.index], urls })
   },
-  onVoiceTouchStart() {
-    if (this.uploadingVoice) return
-    this.setData({ recordStatus: '录音中…松手结束' })
-    this.recorder.start({ duration: 60000, format: 'mp3' })
+  toggleRecording() {
+    if (this.data.voicePhase === 'recording') return this.stopRecording()
+    if (this.data.voicePhase !== 'idle') return
+    if (this.audio) this.audio.stop()
+    this.setData({ voicePhase: 'starting', recordStatus: '正在开启麦克风…' })
+    this.recorder.start({ duration: 60000, format: 'mp3', sampleRate: 16000,
+      numberOfChannels: 1, encodeBitRate: 48000 })
   },
-  onVoiceTouchEnd() { this.recorder.stop() },
-  clearVoice() { this.setData({ voiceFileId: '', voiceDurationSec: 0, recordStatus: '' }) },
+  stopRecording() {
+    this.setData({ voicePhase: 'stopping', recordStatus: '正在保存录音…' })
+    this.recorder.stop()
+  },
+  importVoice() {
+    if (this.data.voicePhase !== 'idle') return
+    wx.chooseMessageFile({
+      count: 1, type: 'file', extension: ['mp3', 'wav'],
+      success: result => {
+        if (this.active && result.tempFiles.length) this.setData({
+          previewPath: result.tempFiles[0].path, voiceFileId: '', voiceDurationSec: 0, recordStatus: ''
+        })
+      },
+      fail: error => {
+        if (!/cancel/i.test(error.errMsg || '')) content.showError(new Error('无法选择音频文件'))
+      }
+    })
+  },
+  async previewVoice() {
+    if (this.data.playing) return this.audio.stop()
+    const path = this.data.previewPath || await content.media(this.data.voiceFileId)
+    if (!this.active) return
+    if (!path) return content.showError(new Error('语音暂时无法加载'))
+    if (!this.audio) {
+      this.audio = wx.createInnerAudioContext()
+      const stopped = () => { if (this.active) this.setData({ playing: false }) }
+      this.audio.onPlay(() => { if (this.active) this.setData({ playing: true }) })
+      this.audio.onEnded(stopped)
+      this.audio.onStop(stopped)
+      this.audio.onError(() => {
+        stopped()
+        content.showError(new Error('无法播放此音频'))
+      })
+    }
+    this.audio.src = path
+    this.audio.play()
+  },
+  clearVoice() {
+    if (this.audio) this.audio.stop()
+    this.setData({ previewPath: '', voiceFileId: '', voiceDurationSec: 0, recordStatus: '' })
+  },
   async formSubmit() {
-    if (this.saving || this.data.uploadingImages || this.uploadingVoice) return
+    if (this.saving || this.data.uploadingImages || this.data.voicePhase !== 'idle') return
     const body = {
       content: this.data.textContent.trim(), tags: this.data.selectedTag ? [this.data.selectedTag] : [],
       imageMediaIds: this.data.imageFiles.map(item => item.fileID), voiceMediaId: this.data.voiceFileId || null,
       anonymous: this.data.isAnonymous
     }
-    if (!body.content && !body.imageMediaIds.length && !body.voiceMediaId) {
+    if (!body.content && !body.imageMediaIds.length && !body.voiceMediaId && !this.data.previewPath) {
       content.showError(new Error('请填写文字、图片或录音'))
       return
     }
     this.saving = true
+    this.setData({ voicePhase: 'submitting', recordStatus: '' })
+    if (this.audio) this.audio.stop()
     try {
+      if (!body.voiceMediaId && this.data.previewPath) {
+        const file = await uploadRecording(this.data.previewPath, this.data.isDevtools)
+        body.voiceMediaId = file.id
+        this.setData({ voiceFileId: file.id })
+      }
       if (this.data.isEditMode) {
         await content.request('/tree-posts/' + this.data.topicId, 'PATCH', { ...body, version: this.data.version })
       } else await content.request('/tree-posts', 'POST', body)
       wx.showToast({ title: '保存成功', icon: 'success' })
       wx.navigateBack()
-    } catch (error) { content.showError(error) }
-    finally { this.saving = false }
+    } catch (error) {
+      const message = error.message || error.errMsg || '发布失败，请重试'
+      this.setData({ recordStatus: message })
+      content.showError(new Error(message))
+    } finally {
+      this.saving = false
+      if (this.active) this.setData({ voicePhase: 'idle' })
+    }
   }
 })

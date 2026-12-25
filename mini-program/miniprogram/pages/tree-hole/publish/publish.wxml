@@ -61,18 +61,30 @@
           </view>
         </view>
 
-        <view class="voice-row">
-          <text class="voice-hint">按住录语音（情绪记录，最长约 60 秒）</text>
-          <view class="voice-btn-wrap">
-            <button class="voice-btn" catchtouchstart="onVoiceTouchStart" catchtouchend="onVoiceTouchEnd">按住录音</button>
-            <button class="voice-clear" type="default" size="mini" bindtap="clearVoice" wx:if="{{voiceFileId}}">清除语音</button>
+        <view class="voice-section">
+          <view class="section-row"><text class="section-title">语音</text><text class="section-desc">最长 60 秒</text></view>
+          <view class="voice-card">
+            <block wx:if="{{previewPath || voiceFileId}}">
+              <button class="voice-main" bindtap="previewVoice" disabled="{{voicePhase !== 'idle'}}" hover-class="pressed">
+                <text class="voice-disc {{playing ? 'cuIcon-stop' : 'cuIcon-playfill'}}"></text>
+                <view class="voice-copy"><text>{{playing ? '停止试听' : '试听语音'}}</text><text class="voice-caption">{{voiceDurationSec ? voiceDurationSec + ' 秒' : '语音附件'}}</text></view>
+              </button>
+              <button class="voice-side" bindtap="clearVoice" disabled="{{voicePhase !== 'idle'}}" hover-class="pressed" aria-label="移除语音"><text class="cuIcon-delete"></text>移除</button>
+            </block>
+            <block wx:else>
+              <button class="voice-main" bindtap="toggleRecording" disabled="{{voicePhase !== 'idle' && voicePhase !== 'recording'}}" hover-class="pressed">
+                <text class="voice-disc {{voicePhase === 'recording' ? 'live cuIcon-stop' : 'cuIcon-voicefill'}}"></text>
+                <view class="voice-copy"><text>{{voicePhase === 'recording' ? '结束录音' : '录一段语音'}}</text><text class="voice-caption">{{voicePhase === 'idle' ? '录好后可试听' : recordStatus}}</text></view>
+              </button>
+              <button wx:if="{{isDevtools && voicePhase === 'idle'}}" class="voice-side" bindtap="importVoice" hover-class="pressed"><text class="cuIcon-upload"></text>导入</button>
+            </block>
           </view>
-          <text class="voice-status">{{recordStatus}}</text>
+          <text wx:if="{{recordStatus && voicePhase === 'idle'}}" class="voice-error">{{recordStatus}}</text>
         </view>
       </view>
 
       <view class="btn-func">
-        <button class="btn" formType="submit" disabled="{{uploadingImages}}">{{uploadingImages ? '图片上传中...' : (isEditMode ? '保存修改' : '发布树洞')}}</button>
+        <button class="btn" formType="submit" disabled="{{uploadingImages || voicePhase !== 'idle'}}">{{voicePhase === 'submitting' ? '正在发布…' : (uploadingImages ? '图片上传中…' : (isEditMode ? '保存修改' : '发布树洞'))}}</button>
       </view>
     </form>
   </view>

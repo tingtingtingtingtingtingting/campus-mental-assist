@@ -18,16 +18,24 @@ public class SharingService {
     public SharingService(ConsultationRepository repo,AuditService audit){this.repo=repo;this.audit=audit;}
 
     public PageResult<Map<String,Object>> summaries(AuthPrincipal actor,PageQuery page){
-        return repo.page(SUMMARY,"FROM ai_summary",new Filter().add("student_id=?",actor.studentId()),"created_at DESC,id DESC",page);
+        return repo.page(SUMMARY,"FROM ai_summary",new Filter().add("student_id=? AND deleted_at IS NULL",actor.studentId()),"created_at DESC,id DESC",page);
     }
     public Map<String,Object> summary(AuthPrincipal actor,String id){
-        return repo.one(SUMMARY+",text FROM ai_summary WHERE id=? AND student_id=?",id,actor.studentId());
+        return repo.one(SUMMARY+",text FROM ai_summary WHERE id=? AND student_id=? AND deleted_at IS NULL",id,actor.studentId());
+    }
+
+    public void deleteSummary(AuthPrincipal actor, String id) {
+        int changed = repo.update("""
+                UPDATE ai_summary SET deleted_at=?, version=version+1
+                WHERE id=? AND student_id=? AND deleted_at IS NULL
+                """, now(), id, actor.studentId());
+        if (changed == 0) throw new BusinessException(ErrorCode.NOT_FOUND);
     }
     public void freeze(AuthPrincipal actor,String booking,String teacher,SharedArtifacts input){
         List<String> ids=input==null||input.summaryIds()==null?List.of():input.summaryIds();
         if(new HashSet<>(ids).size()!=ids.size())throw new BusinessException(ErrorCode.INVALID_ARGUMENT);
         for(String summaryId:ids){
-            var summary=summary(actor,summaryId);
+            var summary=repo.one(SUMMARY+",text FROM ai_summary WHERE id=? AND student_id=? AND deleted_at IS NULL FOR UPDATE",summaryId,actor.studentId());
             String artifact=id();
             repo.update("""
                     INSERT INTO shared_artifact(id,booking_id,summary_id,summary_version,title,text,summary_created_at,created_at)

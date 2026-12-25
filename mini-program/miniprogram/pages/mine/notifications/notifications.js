@@ -20,7 +20,10 @@ Page({
     if (this.data.hasMore) this.load(false);
   },
   async load(reset) {
-    if (this.loading) return;
+    if (this.loading) {
+      if (reset) this.reloadPending = true;
+      return;
+    }
     this.loading = true;
     const page = reset ? 1 : this.data.page + 1;
     try {
@@ -38,6 +41,10 @@ Page({
     } finally {
       this.loading = false;
       wx.stopPullDownRefresh();
+      if (this.reloadPending) {
+        this.reloadPending = false;
+        this.load(true);
+      }
     }
   },
   changeFilter(event) {
@@ -71,6 +78,32 @@ Page({
       this.load(true);
     } catch (error) {
       wx.showToast({ title: error.message, icon: "none" });
+    }
+  },
+  confirmDelete(event) {
+    const { id } = event.currentTarget.dataset;
+    wx.showModal({
+      title: "删除这条通知？",
+      content: "删除后将从消息列表移除，相关业务记录仍可查看。",
+      confirmText: "删除",
+      confirmColor: "#b34b50",
+      success: ({ confirm }) => {
+        if (confirm) this.deleteNotice(id);
+      },
+    });
+  },
+  async deleteNotice(id) {
+    if (this.deleting) return;
+    this.deleting = true;
+    try {
+      await support.deleteNotification(id);
+      this.setData({ rows: this.data.rows.filter((row) => row.id !== id) });
+      await this.load(true);
+      wx.showToast({ title: "已删除", icon: "success" });
+    } catch (error) {
+      wx.showToast({ title: error.message, icon: "none" });
+    } finally {
+      this.deleting = false;
     }
   },
   async readAll() {

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { apiRequest } from '../../data/auth'
 import { notificationTypes, pageRequest, post, timeText } from '../../data/supportApi'
 import BaseIcon from '../../components/BaseIcon.vue'
 import './SupportWorkspace.css'
@@ -52,6 +53,20 @@ async function open(item) {
     error.value = exception.message
   }
 }
+async function remove(item) {
+  if (busy.value || !window.confirm('删除这条通知？相关业务记录仍可查看。')) return
+  busy.value = true
+  try {
+    await apiRequest('/me/notifications/' + encodeURIComponent(item.id), { method: 'DELETE' })
+    window.dispatchEvent(new Event('campus-notifications-updated'))
+    if (rows.value.length === 1 && page.value > 1) page.value--
+    await load()
+  } catch (exception) {
+    error.value = exception.message
+  } finally {
+    busy.value = false
+  }
+}
 async function readAll() {
   if (busy.value) return
   try {
@@ -90,21 +105,24 @@ async function readAll() {
         ><span>共 {{ total }} 条</span>
       </div>
       <div class="support-queue">
-        <button
+        <div
           v-for="item in rows"
           :key="item.id"
-          class="support-queue-row notification-row"
+          class="notice-entry"
           :class="{ unread: !item.readAt }"
-          @click="open(item)"
         >
-          <span class="support-icon"
-            ><BaseIcon :name="item.type === 'EMERGENCY' ? 'heart' : 'bell'" :size="22" /></span
-          ><span class="support-queue-text"
-            ><strong>{{ item.title }} <i v-if="!item.readAt" class="unread-dot"></i></strong>
-            <p>{{ item.summary }}</p>
-            <small>{{ notificationTypes[item.type] }} · {{ timeText(item.createdAt) }}</small></span
-          ><span class="support-arrow">→</span>
-        </button>
+          <button class="support-queue-row notification-row" @click="open(item)">
+            <span class="support-icon">
+              <BaseIcon :name="item.type === 'EMERGENCY' ? 'heart' : 'bell'" :size="22" />
+            </span>
+            <span class="support-queue-text">
+              <strong>{{ item.title }} <i v-if="!item.readAt" class="unread-dot"></i></strong>
+              <p>{{ item.summary }}</p>
+              <small>{{ notificationTypes[item.type] }} · {{ timeText(item.createdAt) }}</small>
+            </span>
+          </button>
+          <button class="notice-delete" :disabled="busy" @click="remove(item)">删除</button>
+        </div>
         <p v-if="!rows.length" class="empty">{{ busy ? '加载中…' : '暂无通知' }}</p>
       </div>
       <div class="support-pagination">

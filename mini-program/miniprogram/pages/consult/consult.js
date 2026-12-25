@@ -8,19 +8,38 @@ Page({
     slots: [], dates: [], selectedSlot: null, submitting: false, consultants: [],
     selectedConsultant: null, loadingConsultants: false, selectedSummaries: [], selectedCount: 0
   },
-  onLoad() {
+  async onLoad(options = {}) {
     setSelectedIds([])
     const profile = auth.getSession()?.profile || {}
     this.setData({ studentName: profile.name || '' })
-    this.loadConsultants()
+    await this.loadConsultants()
+    if (!options.teacherId || this.data.selectedConsultant) return
+    const teacher = this.data.consultants.find(item => item.id === options.teacherId)
+    if (teacher) {
+      this.setData({ selectedConsultant: teacher })
+      const loaded = await this.loadSlots(teacher.id)
+      if (!loaded || this.data.selectedConsultant?.id !== teacher.id) return
+      if (!options.slotId) {
+        this.setData({ preferDate: this.data.dates[0] || '' })
+        return
+      }
+      const slot = this.data.slots.find(item => item.id === options.slotId)
+      if (slot) {
+        this.setData({ selectedSlot: slot, preferDate: slot.date })
+        return
+      }
+    }
+    wx.showToast({ title: teacher ? '该时段已不可预约，请重新选择' : '该老师暂不可预约', icon: 'none' })
   },
   async onShow() {
+    const returning = this.shown
+    this.shown = true
     try {
       const selected = new Set(getSelectedIds())
       const list = selected.size ? await bookingData.listSummaries() : []
       const selectedSummaries = list.filter(item => selected.has(item.id))
       this.setData({ selectedSummaries, selectedCount: selectedSummaries.length })
-      if (this.data.selectedConsultant) await this.loadSlots(this.data.selectedConsultant.id, true)
+      if (returning && this.data.selectedConsultant) await this.loadSlots(this.data.selectedConsultant.id, true)
     } catch (error) { wx.showToast({ title: error.message, icon: 'none' }) }
   },
   async loadConsultants() {
@@ -37,7 +56,11 @@ Page({
       if (sequence !== this.slotSequence || this.data.selectedConsultant?.id !== id) return
       const dates = [...new Set(slots.map(item => item.date))]
       const selectedSlot = preserve ? slots.find(item => item.id === this.data.selectedSlot?.id) || null : null
-      this.setData({ slots, dates, selectedSlot, preferDate: preserve && dates.includes(this.data.preferDate) ? this.data.preferDate : '' })
+      this.setData({
+        slots, dates, selectedSlot,
+        preferDate: preserve && dates.includes(this.data.preferDate) ? this.data.preferDate : ''
+      })
+      return true
     } catch (error) {
       if (sequence === this.slotSequence) {
         this.setData({ slots: [], dates: [], selectedSlot: null })

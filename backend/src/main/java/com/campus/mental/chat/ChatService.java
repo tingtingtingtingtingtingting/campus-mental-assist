@@ -26,12 +26,12 @@ public class ChatService {
             SELECT s.id,s.student_id studentId,s.status,s.summary_processing_status summaryProcessingStatus,
                 s.error_code errorCode,s.created_at createdAt,s.updated_at updatedAt,s.finished_at finishedAt,
                 s.discarded_at discardedAt,s.version,
-                (SELECT id FROM ai_summary WHERE session_id=s.id) summaryId
+                (SELECT id FROM ai_summary WHERE session_id=s.id AND deleted_at IS NULL) summaryId
             FROM ai_session s
             """;
     static final String MESSAGE_SELECT = """
             SELECT id,session_id sessionId,sender,client_message_id clientMessageId,text,input_modality inputModality,
-                status,error_code errorCode,reply_to_message_id replyToMessageId,sequence_no `sequence`,created_at createdAt
+                status,error_code errorCode,reply_to_message_id replyToMessageId,agent_cards agentCards,sequence_no `sequence`,created_at createdAt
             """;
     private final ConsultationRepository repo;
     private final SharingService summaries;
@@ -85,6 +85,7 @@ public class ChatService {
     }
 
     private Map<String, Object> messageView(Map<String, Object> row) {
+        if (row.get("agentCards") == null) row.remove("agentCards");
         if ("STUDENT".equals(row.get("sender"))) {
             row.put("emotionStatus", "NOT_ANALYZED");
         }
@@ -99,7 +100,8 @@ public class ChatService {
     public Map<String, Object> result(AuthPrincipal actor, String session, String message) {
         readable(session(actor, session));
         var student = studentMessage(session, message);
-        var reply = repo.optional(MESSAGE_SELECT + " FROM ai_message WHERE reply_to_message_id=?", message).orElse(null);
+        var reply = repo.optional(MESSAGE_SELECT + " FROM ai_message WHERE session_id=? AND reply_to_message_id=?",
+                session, message).map(this::messageView).orElse(null);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("id", message);
         result.put("status", student.get("status"));
